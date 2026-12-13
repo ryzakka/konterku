@@ -6,11 +6,11 @@
     {
       "nama": "Gang Konter",
       "id": "depan-konter",
-      "lebar": 5600,
+      "lebar": 8400,
       "zoom": 1,
       "garisPijak": 682,
       "titikAwal": 1635,
-      "suasana": "Kost, konter, warung kelontong, dan rumah warga berjajar menuju Jalan Besar.",
+      "suasana": "Dari kost dan konter, lewati bengkel sepeda, Taman RT, dan pos ronda untuk sampai ke Jalan Besar.",
       "skalaKarakter": {
         "acuan": "Pintu kost dan pintu konter",
         "piksel": 364,
@@ -42,8 +42,16 @@
           "label": "Lewat gang sempit"
         },
         {
+          "id": "pos-ronda",
+          "x": 7735,
+          "radius": 111,
+          "direction": 1,
+          "entryX": 105,
+          "label": "Ke Pos Ronda"
+        },
+        {
           "id": "swalayan-mandiri",
-          "x": 5481,
+          "x": 8220,
           "radius": 105,
           "direction": 1,
           "entryX": 64,
@@ -176,6 +184,79 @@
           "tinggi": 235
         },
         {
+          "aset": "permukaan-lapangan.png",
+          "kategori": "tanah",
+          "x": 6360,
+          "y": 565,
+          "tinggi": 47,
+          "lebar": 1255
+        },
+        {
+          "aset": "pohon-mangga.png",
+          "kategori": "pohon",
+          "x": 6330,
+          "y": 609,
+          "tinggi": 555
+        },
+        {
+          "aset": "rumpun-pisang.png",
+          "kategori": "pohon",
+          "x": 7350,
+          "y": 606,
+          "tinggi": 391,
+          "balik": true
+        },
+        {
+          "aset": "pohon-mangga.png",
+          "kategori": "pohon",
+          "x": 7290,
+          "y": 623,
+          "tinggi": 489,
+          "balik": true
+        },
+        {
+          "aset": "tembok-rendah.png",
+          "kategori": "pagar",
+          "x": 6240,
+          "y": 613,
+          "tinggi": 106
+        },
+        {
+          "aset": "tembok-rendah.png",
+          "kategori": "pagar",
+          "x": 7070,
+          "y": 611,
+          "tinggi": 110
+        },
+        {
+          "aset": "gang/fasad-bengkel-sepeda.webp",
+          "kategori": "bangunan",
+          "x": 5583,
+          "y": 613,
+          "tinggi": 721
+        },
+        {
+          "aset": "pos-ronda.png",
+          "kategori": "bangunan",
+          "x": 7505,
+          "y": 628,
+          "tinggi": 539
+        },
+        {
+          "aset": "gang/jalan-ke-gapura.webp",
+          "kategori": "jalan",
+          "x": 7992,
+          "y": 624,
+          "tinggi": 215
+        },
+        {
+          "aset": "gapura.png",
+          "kategori": "bangunan",
+          "x": 7950,
+          "y": 620,
+          "tinggi": 438
+        },
+        {
           "aset": "gang/jalan.webp",
           "kategori": "jalan",
           "x": 0,
@@ -187,6 +268,14 @@
           "aset": "gang/jalan.webp",
           "kategori": "jalan",
           "x": 2800,
+          "y": 602,
+          "tinggi": 208,
+          "lebar": 2800
+        },
+        {
+          "aset": "gang/jalan.webp",
+          "kategori": "jalan",
+          "x": 5600,
           "y": 602,
           "tinggi": 208,
           "lebar": 2800
@@ -299,6 +388,62 @@
           "tinggi": 60,
           "laju": 109,
           "jeda": 2.2
+        },
+        {
+          "aset": "gang/sepeda-parkir.webp",
+          "kategori": "properti",
+          "x": 6050,
+          "y": 645,
+          "tinggi": 185
+        },
+        {
+          "aset": "bangku-pendek.png",
+          "kategori": "properti",
+          "x": 6692,
+          "y": 630,
+          "tinggi": 94
+        },
+        {
+          "aset": "gang/papan-taman.webp",
+          "kategori": "properti",
+          "x": 6551,
+          "y": 630,
+          "tinggi": 114
+        },
+        {
+          "aset": "gang/pot-daun.webp",
+          "kategori": "properti",
+          "x": 6401,
+          "y": 633,
+          "tinggi": 106
+        },
+        {
+          "aset": "gang/pot-terakota.webp",
+          "kategori": "properti",
+          "x": 6805,
+          "y": 635,
+          "tinggi": 76
+        },
+        {
+          "aset": "bugenvil.png",
+          "kategori": "pohon",
+          "x": 6970,
+          "y": 627,
+          "tinggi": 201
+        },
+        {
+          "aset": "lampu-jalan.png",
+          "kategori": "properti",
+          "x": 7170,
+          "y": 631,
+          "tinggi": 415
+        },
+        {
+          "aset": "gang/pot-daun.webp",
+          "kategori": "properti",
+          "x": 7880,
+          "y": 627,
+          "tinggi": 91
         }
       ]
     },

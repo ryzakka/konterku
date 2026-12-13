@@ -105,6 +105,9 @@ function nearbyExit() {
   if (scene?.id === "swalayan-mandiri" && player.x < 185) {
     return { id: "depan-konter", direction: -1, entryX: gangDoorX("swalayan-mandiri"), label: "Kembali ke gang" };
   }
+  if (scene?.id === "pos-ronda" && player.x < 185) {
+    return { id: "depan-konter", direction: -1, entryX: gangDoorX("pos-ronda"), label: "Kembali ke Gang Konter" };
+  }
   if (player.x < 300 || player.x > 660) return null;
   switch (scene?.id) {
     case "gang-pintas": return { id: "depan-konter", direction: -1, entryX: gangDoorX("gang-pintas"), label: "Kembali ke Gang Konter" };
@@ -163,7 +166,9 @@ function neighboringScene(step) {
 
 function walkToNeighbor(step, time) {
   const next = neighboringScene(step);
-  if (next) showScene(next, step, time);
+  if (!next) return;
+  const entryX = next === "depan-konter" && scene.id === "pos-ronda" ? gangDoorX(scene.id) : undefined;
+  showScene(next, step, time, entryX);
 }
 
 function heightInScene(location, character) {
