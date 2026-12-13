@@ -1,0 +1,114 @@
+const assetFolder = "assets/lingkungan/modular/";
+const ambientOptions = {
+  kelopak: { count: 19, color: "#ffb9cd", size: 2.4, speed: 32, bottom: 562 },
+  kunang: { count: 16, color: "#ffeaa2", size: 2.1, speed: 10, bottom: 551 },
+};
+
+function drawEnvironmentLayer(ctx, layer, image, time = 0) {
+  ctx.save();
+  ctx.filter = layer.filter ?? "none";
+  if (layer.lebar) {
+    ctx.drawImage(image, layer.x, layer.y, layer.lebar, layer.tinggi);
+  } else {
+    const width = image.naturalWidth * layer.tinggi / image.naturalHeight;
+    ctx.translate(layer.x + (layer.balik ? width : 0), layer.y);
+    if (layer.balik) ctx.scale(-1, 1);
+    if (layer.gerak && time) {
+      ctx.transform(1, Math.sin(time / 1200 + layer.x) * .008, 0, 1, 0, 0);
+    }
+    ctx.drawImage(image, 0, -layer.tinggi, width, layer.tinggi);
+  }
+  ctx.restore();
+}
+
+function stageCanvas(width, height) {
+  const canvas = document.createElement("canvas");
+  canvas.width = width;
+  canvas.height = height;
+  return canvas;
+}
+
+async function loadSideEnvironment() {
+  const embedded = document.querySelector("#side-bundle");
+  const { manifest, sources } = embedded
+    ? JSON.parse(embedded.textContent)
+    : { manifest: await fetch(assetFolder + "adegan.json").then(response => {
+        if (!response.ok) throw new Error("Denah adegan gagal dimuat");
+        return response.json();
+      }), sources: {} };
+  const imageNames = new Set(manifest.adegan.flatMap(scene => scene.lapisan.map(layer => layer.aset)));
+  const assets = Object.fromEntries(await Promise.all([...imageNames].map(async name => {
+    const image = new Image();
+    image.src = sources[name] ?? assetFolder + name;
+    await image.decode();
+    return [name, image];
+  })));
+
+  const scenes = new Map(manifest.adegan.map(scene => {
+    const sky = scene.lapisan.find(layer => layer.kategori === "latar");
+    const solid = stageCanvas(manifest.lebar, manifest.tinggi);
+    const surface = solid.getContext("2d");
+    const moving = [];
+    const foreground = [];
+    for (const layer of scene.lapisan) {
+      if (layer === sky) continue;
+      if (layer.depannya) foreground.push(layer);
+      else if (layer.gerak) moving.push(layer);
+      else drawEnvironmentLayer(surface, layer, assets[layer.aset]);
+    }
+    return [scene.id, { ...scene, sky, solid, moving, foreground }];
+  }));
+  return { ...manifest, scenes, assets };
+}
+
+function environmentLight(ctx, x, y, radius, pulse) {
+  const glow = ctx.createRadialGradient(x, y, 0, x, y, radius);
+  glow.addColorStop(0, `rgba(255,210,129,${.38 * pulse})`);
+  glow.addColorStop(.42, `rgba(255,182,110,${.13 * pulse})`);
+  glow.addColorStop(1, "#ffd27d00");
+  ctx.fillStyle = glow;
+  ctx.fillRect(x - radius, y - radius, radius * 2, radius * 2);
+}
+
+function drawDriftingDetails(ctx, scene, time) {
+  const config = ambientOptions[scene.suasanaGerak];
+  if (!time || !config) return;
+  const elapsed = time / 1000;
+  ctx.save();
+  ctx.fillStyle = config.color;
+  for (let i = 0; i < config.count; i++) {
+    const x = (i * 83.19 + elapsed * config.speed) % 1440;
+    const y = config.bottom - (i * 13.21 % 205) + Math.sin(i + elapsed * .9) * 12;
+    ctx.globalAlpha = .16 + .51 * Math.max(0, Math.sin(i * 2 + elapsed * 1.7));
+    if (scene.suasanaGerak === "kunang") {
+      ctx.shadowColor = config.color;
+      ctx.shadowBlur = 9;
+    }
+    ctx.beginPath();
+    ctx.ellipse(x, y, config.size, config.size * .65, elapsed + i, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+function drawSideBackground(ctx, environment, scene, cameraX, time) {
+  const image = environment.assets[scene.sky.aset];
+  const panel = scene.sky;
+  const cropWidth = image.naturalHeight * panel.lebar / panel.tinggi;
+  const drift = scene.suasanaGerak === "awan" && time ? Math.sin(time / 7200) * 70 : 0;
+  const sourceX = Math.max(0, Math.min(image.naturalWidth - cropWidth,
+    (image.naturalWidth - cropWidth) / 2 + cameraX * .38 + drift));
+  ctx.drawImage(image, sourceX, 0, cropWidth, image.naturalHeight, panel.x, panel.y, panel.lebar, panel.tinggi);
+  ctx.drawImage(scene.solid, 0, 0);
+  for (const layer of scene.moving) drawEnvironmentLayer(ctx, layer, environment.assets[layer.aset], time);
+}
+
+function drawSideForeground(ctx, environment, scene, time) {
+  for (const layer of scene.foreground) drawEnvironmentLayer(ctx, layer, environment.assets[layer.aset], time);
+  if (scene.rona) {
+    ctx.fillStyle = scene.rona;
+    ctx.fillRect(0, 0, environment.lebar, environment.tinggi);
+  }
+  if (scene.lampu) environmentLight(ctx, ...scene.lampu, time ? .94 + .07 * Math.sin(time / 740) : 1);
+  drawDriftingDetails(ctx, scene, time);
+}

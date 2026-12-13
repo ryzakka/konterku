@@ -1,0 +1,297 @@
+const world = document.querySelector("#world");
+const context = world.getContext("2d");
+const movement = document.querySelector("#movement");
+const playerName = document.querySelector("#player-name");
+const characterButtons = [...document.querySelectorAll("[data-character]")];
+const turnButtons = [...document.querySelectorAll("[data-turn]")];
+const directionButtons = [...document.querySelectorAll("[data-move]")];
+const shortcut = document.querySelector("#shortcut");
+const shortcutLabel = shortcut.querySelector("span");
+const ambient = document.querySelector("#ambient");
+const motionPreference = matchMedia("(prefers-reduced-motion: reduce)");
+ambient.checked = !motionPreference.matches;
+const input = new Map();
+const keys = { ArrowLeft: "left", a: "left", ArrowRight: "right", d: "right" };
+const turnDuration = 152;
+const centerStart = 32;
+const centerEnd = 116;
+const walkSpeed = 160;
+const characterMeters = { alya: 1.62, arga: 1.74 };
+const player = { character: "alya", x: 474, facing: "left", phase: 0, settleAt: 0 };
+let turn = null;
+let turnPose = "down";
+let queuedFacing = null;
+const route = ["depan-konter", "pos-ronda", "lapangan", "kios-bunga-nara", "warung-bu-tatik"];
+const mainRoad = ["swalayan-mandiri", "kafe-sore", "pasar-pagi"];
+const routeLists = [...document.querySelectorAll(".side-route")];
+let environment;
+let scene;
+let fadeStarted = 0;
+let walkingPaused = false;
+
+function showScene(id, from = 0, time = 0) {
+  scene = environment.scenes.get(id);
+  player.x = from < 0 ? world.width - 64 : from > 0 ? 64 : 474;
+  fadeStarted = time;
+  document.querySelector("#scene-name").textContent = scene.nama;
+  document.querySelector("#scene-intro").textContent = id === "depan-konter"
+    ? scene.suasana + " Tekan E dekat konter untuk ke Jalan Besar."
+    : scene.suasana;
+  for (const list of routeLists) {
+    for (const row of list.children) row.dataset.active = row.dataset.scene === id;
+  }
+  for (const button of directionButtons) {
+    const destinationLabel = button.querySelector("[data-destination]");
+    if (!destinationLabel) continue;
+    const next = neighboringScene(button.dataset.move === "left" ? -1 : 1);
+    destinationLabel.textContent = next ? environment.scenes.get(next).nama : "Ujung jalan";
+  }
+  updateExitButton();
+}
+
+function nearbyExit() {
+  if (scene?.id === "swalayan-mandiri" && player.x < 185) {
+    return { id: "depan-konter", direction: 0, label: "Kembali ke gang" };
+  }
+  if (player.x < 300 || player.x > 660) return null;
+  switch (scene?.id) {
+    case "depan-konter": return { id: mainRoad[0], direction: 1, label: "Ke Jalan Besar" };
+    case "warung-bu-tatik": return { id: "gang-pintas", direction: 1, label: "Lewat gang pintas" };
+    case "lapangan": return { id: "gang-pintas", direction: -1, label: "Lewat gang pintas" };
+    default: return null;
+  }
+}
+
+function updateExitButton() {
+  const exit = nearbyExit();
+  shortcut.hidden = !exit;
+  if (exit && shortcutLabel.textContent !== exit.label) shortcutLabel.textContent = exit.label;
+}
+
+function takeExit() {
+  if (walkingPaused) return;
+  const exit = nearbyExit();
+  if (!exit) return;
+  showScene(exit.id, exit.direction, performance.now());
+  player.facing = exit.direction === 1 ? "right" : "left";
+  player.phase = 0;
+  turn = null;
+  queuedFacing = null;
+  releaseInput();
+}
+
+function neighboringScene(step) {
+  if (scene.id === "gang-pintas") {
+    return step < 0 ? "warung-bu-tatik" : "lapangan";
+  }
+  const index = mainRoad.indexOf(scene.id);
+  if (index >= 0) {
+    return mainRoad[index + step] ?? (index === 0 && step < 0 ? "depan-konter" : null);
+  }
+  return route[(route.indexOf(scene.id) + step + route.length) % route.length];
+}
+
+function walkToNeighbor(step, time) {
+  const next = neighboringScene(step);
+  if (next) showScene(next, scene.id === "swalayan-mandiri" && step < 0 ? 0 : step, time);
+}
+
+function heightInScene(location, character) {
+  const reference = location.skalaKarakter;
+  return reference ? characterMeters[character] * reference.piksel / reference.meter : 190;
+}
+
+function releaseInput() {
+  input.clear();
+  for (const button of directionButtons) button.removeAttribute("data-active");
+}
+
+function pauseSideWalk(paused) {
+  walkingPaused = paused;
+  releaseInput();
+  queuedFacing = null;
+  turn = null;
+  previousTime = undefined;
+}
+
+function reset() {
+  releaseInput();
+  Object.assign(player, { x: 474, facing: "left", phase: 0, settleAt: 0 });
+  turn = null;
+  queuedFacing = null;
+  if (environment) showScene("depan-konter");
+}
+
+function press(source, direction) {
+  input.set(source, direction);
+  queuedFacing = direction;
+}
+
+window.addEventListener("blur", () => {
+  releaseInput();
+  queuedFacing = null;
+});
+window.addEventListener("keydown", event => {
+  if (walkingPaused) return;
+  if (event.key.toLowerCase() === "e" && !event.repeat && !event.ctrlKey && !event.metaKey && !event.altKey) {
+    takeExit();
+    return;
+  }
+  const direction = keys[event.key] ?? keys[event.key.toLowerCase()];
+  if (!direction || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+  event.preventDefault();
+  if (!event.repeat) press(event.code, direction);
+});
+window.addEventListener("keyup", event => input.delete(event.code));
+
+for (const button of directionButtons) {
+  const direction = button.dataset.move;
+  button.addEventListener("pointerdown", event => {
+    if (walkingPaused || event.button !== 0) return;
+    button.setPointerCapture(event.pointerId);
+    press(event.pointerId, direction);
+    button.dataset.active = "true";
+  });
+  const release = event => {
+    input.delete(event.pointerId);
+    button.removeAttribute("data-active");
+  };
+  button.addEventListener("pointerup", release);
+  button.addEventListener("pointercancel", release);
+  button.addEventListener("lostpointercapture", release);
+  button.addEventListener("click", event => {
+    if (!walkingPaused && event.detail === 0) queuedFacing = direction;
+  });
+}
+
+for (const button of characterButtons) {
+  button.addEventListener("click", () => {
+    if (player.character === button.dataset.character) return;
+    player.character = button.dataset.character;
+    playerName.textContent = names[player.character];
+    for (const choice of characterButtons) choice.setAttribute("aria-pressed", choice === button);
+    reset();
+  });
+}
+
+for (const button of turnButtons) {
+  button.addEventListener("click", () => {
+    turnPose = button.dataset.turn;
+    for (const choice of turnButtons) choice.setAttribute("aria-pressed", choice === button);
+  });
+}
+document.querySelector("#reset").addEventListener("click", reset);
+shortcut.addEventListener("click", takeExit);
+
+function updateTurn(time, requested) {
+  if (turn && time - turn.started >= turnDuration) {
+    player.facing = turn.to;
+    turn = null;
+  }
+  if (!turn && requested && requested !== player.facing) {
+    turn = { started: time, from: player.facing, to: requested, middle: turnPose };
+    player.phase = 0;
+    player.settleAt = 0;
+  }
+  if (!turn) {
+    queuedFacing = null;
+    return null;
+  }
+
+  const elapsed = time - turn.started;
+  // Once the destination profile is visible, finish this turn before starting another.
+  if (elapsed < centerEnd) {
+    if (requested) turn.to = requested;
+    queuedFacing = null;
+  }
+  if (elapsed < centerStart) return turn.from;
+  if (elapsed < centerEnd) return turn.middle;
+  return turn.to;
+}
+
+let previousTime;
+function animate(time) {
+  if (walkingPaused) {
+    requestAnimationFrame(animate);
+    return;
+  }
+  const delta = Math.min((time - (previousTime ?? time)) / 1000, .04);
+  previousTime = time;
+  const held = [...input.values()].at(-1);
+  const requested = queuedFacing ?? held;
+  const turning = updateTurn(time, requested);
+
+  let pose = idle;
+  const facing = turning ?? player.facing;
+  let activity = turning ? "Berbalik" : "Diam";
+  if (!turning && held === player.facing) {
+    const step = held === "right" ? 1 : -1;
+    const nextX = Math.max(40, Math.min(world.width - 40,
+      player.x + step * walkSpeed * delta));
+    const distance = Math.abs(player.x - nextX);
+    if (distance > 0) {
+      player.x = nextX;
+      const stride = 87 * heightInScene(scene, player.character) / 190;
+      player.phase = (player.phase + distance / stride) % 1;
+      player.settleAt = time + 80;
+      pose = walk[Math.floor(player.phase * walk.length)];
+      activity = "Berjalan";
+    }
+    if ((step < 0 && nextX === 40) || (step > 0 && nextX === world.width - 40)) {
+      walkToNeighbor(step, time);
+    }
+  }
+  if (activity === "Diam") {
+    if (time < player.settleAt) pose = player.phase < .5 ? walk[1] : walk[4];
+    else player.phase = 0;
+  }
+  const faceLabel = facing === "down" ? "Depan" : facing === "up" ? "Belakang" : labels[facing];
+  const status = `${activity} · ${faceLabel}`;
+  if (movement.textContent !== status) movement.textContent = status;
+
+  updateExitButton();
+  const scale = world.width / environment.lebar;
+  const zoom = 1.12;
+  const cameraX = Math.max(0, Math.min(environment.lebar * (1 - 1 / zoom),
+    player.x / scale - environment.lebar / (2 * zoom)));
+  const cameraY = environment.tinggi * (1 - 1 / zoom) * .63;
+  const ambientTime = ambient.checked ? time : 0;
+  context.save();
+  context.scale(scale * zoom, scale * zoom);
+  context.translate(-cameraX, -cameraY);
+  drawSideBackground(context, environment, scene, cameraX, ambientTime);
+  const x = player.x / scale;
+  const characterHeight = heightInScene(scene, player.character);
+  ellipse(context, "#241e1d70", x, environment.garisPijak + 1, characterHeight * .126, characterHeight * .032);
+  drawSprite(context, player.character, facing, pose, x, environment.garisPijak, characterHeight);
+  drawSideForeground(context, environment, scene, ambientTime);
+  context.restore();
+  const fade = fadeStarted ? Math.max(0, 1 - (time - fadeStarted) / 230) : 0;
+  if (!motionPreference.matches && fade) {
+    context.fillStyle = `rgba(16,25,20,${fade * .72})`;
+    context.fillRect(0, 0, world.width, world.height);
+  }
+  requestAnimationFrame(animate);
+}
+
+Promise.all([loadSideEnvironment(), ...Object.values(images).map(image => image.decode())])
+  .then(([loaded]) => {
+    environment = loaded;
+    [[...route, "gang-pintas"], mainRoad].forEach((ids, index) => {
+      const list = routeLists[index];
+      if (!list) return;
+      for (const id of ids) {
+        const item = document.createElement("li");
+        item.dataset.scene = id;
+        item.textContent = environment.scenes.get(id).nama;
+        list.append(item);
+      }
+    });
+    showScene("depan-konter");
+    document.dispatchEvent(new Event("sidewalkready"));
+    requestAnimationFrame(animate);
+  })
+  .catch(() => {
+    movement.textContent = "Aset gagal dimuat";
+    document.dispatchEvent(new Event("sidewalkerror"));
+  });
