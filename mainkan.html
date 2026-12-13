@@ -134,17 +134,25 @@
             <img src="assets/konter/meja/hp-agen.webp" alt="" draggable="false">
             <span>HP agen</span>
           </button>
-          <button class="counter-object" type="button" data-object="tester">
-            <img src="assets/konter/inspeksi-kabel/alat-tes-mati.png" alt="" draggable="false">
-            <span>Alat tes kabel</span>
-          </button>
-          <button class="counter-object" type="button" data-object="test-phone">
-            <img src="assets/konter/power-bank/hp-uji.webp" alt="" draggable="false">
-            <span>HP uji</span>
-          </button>
-          <button class="counter-object" type="button" data-object="cash">
-            <img src="assets/konter/meja/baki-kasir.webp" alt="" draggable="false">
-            <span>Baki kasir</span>
+          <div class="counter-handoff" aria-hidden="true">
+            <img src="assets/konter/kasir/alas-serah-terima.png" alt="" class="handoff-mat">
+            <div id="handoff-item" hidden></div>
+          </div>
+          <div class="counter-printer" aria-hidden="true">
+            <img src="assets/konter/kasir/printer.png" alt="">
+            <img class="printed-paper" src="assets/konter/kasir/kertas-struk.png" alt="">
+          </div>
+          <button class="counter-object cash-drawer" type="button" data-object="cash">
+            <img class="drawer-closed" src="assets/konter/kasir/laci-tertutup.png" alt="">
+            <img class="drawer-open" src="assets/konter/kasir/laci-terbuka.png" alt="">
+            <div class="drawer-money" aria-hidden="true">
+              <img src="assets/konter/kasir/rp-2000.png" alt="">
+              <img src="assets/konter/kasir/rp-5000.png" alt="">
+              <img src="assets/konter/kasir/rp-10000.png" alt="">
+              <img src="assets/konter/kasir/rp-500.png" alt="">
+              <img src="assets/konter/kasir/rp-1000.png" alt="">
+            </div>
+            <span>Laci kasir</span>
           </button>
         </div>
       </div>
@@ -367,6 +375,16 @@
         <div id="shelf-scene" class="shelf-scene" aria-label="Barang di rak dan etalase samping">
           <img class="shelf-wall" src="assets/konter/sisi-kanan/latar.webp" alt="">
           <img class="shelf-board" src="assets/konter/sisi-kanan/papan-rak.png" alt="">
+          <div id="side-test-tools" role="group" aria-label="Alat untuk memeriksa barang">
+            <button class="counter-object side-tool" type="button" data-object="tester">
+              <img src="assets/konter/inspeksi-kabel/alat-tes-mati.png" alt="">
+              <span>Alat tes kabel</span>
+            </button>
+            <button class="counter-object side-tool" type="button" data-object="test-phone">
+              <img src="assets/konter/power-bank/hp-uji.webp" alt="">
+              <span>HP uji</span>
+            </button>
+          </div>
           <div id="shelf-groups"></div>
           <button id="open-stock-basket" class="stock-basket" type="button" aria-label="Keranjang stok"
                   aria-controls="stock-basket-tray" aria-expanded="false">

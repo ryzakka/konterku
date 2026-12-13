@@ -54,6 +54,8 @@ const profileIconSources = Object.fromEntries(
 );
 const counterStep = document.querySelector("#counter-step");
 const counterObjects = document.querySelector("#counter-objects");
+const sideTestTools = document.querySelector("#side-test-tools");
+const handoffItem = document.querySelector("#handoff-item");
 const objectStatus = document.querySelector("#counter-object-status");
 const powerBankUnits = [
   { box: "PB10-K031", device: "PB10-K013", charges: true },
@@ -321,8 +323,19 @@ function currentOrder() {
 }
 
 function updateCounterObjects() {
-  for (const button of counterObjects.querySelectorAll("button[data-object]")) {
-    button.disabled = customerMoment !== "standing";
+  for (const station of [counterObjects, sideTestTools]) {
+    for (const button of station.querySelectorAll("button[data-object]")) {
+      button.disabled = customerMoment !== "standing";
+    }
+  }
+  const { picked, stage, toolOpen } = counterRun;
+  const onCounter = picked && (
+    ["inspection", "checkout", "payment"].includes(stage) || (stage === "warranty" && toolOpen)
+  );
+  handoffItem.hidden = !onCounter;
+  if (onCounter && handoffItem.dataset.product !== picked.id) {
+    handoffItem.replaceChildren(productImage(picked.id));
+    handoffItem.dataset.product = picked.id;
   }
   updateShelf();
 }
@@ -521,7 +534,10 @@ function resetCounter() {
 }
 setupShelf();
 resetCounter();
-counterObjects.addEventListener("click", event => {
+counterObjects.addEventListener("click", useCounterObject);
+sideTestTools.addEventListener("click", useCounterObject);
+
+function useCounterObject(event) {
   const button = event.target.closest("[data-object]");
   if (!button) return;
   const id = button.dataset.object;
@@ -539,6 +555,7 @@ counterObjects.addEventListener("click", event => {
     inspection.step = "test";
     renderInspection();
     renderCounterStage();
+    showShelfFace(false, false, false);
     testerPorts[0].focus();
     return;
   }
@@ -546,6 +563,7 @@ counterObjects.addEventListener("click", event => {
     warranty.phase = "connected";
     renderWarranty();
     renderCounterStage();
+    showShelfFace(false, false, false);
     warrantyTest.focus();
     return;
   }
@@ -557,7 +575,8 @@ counterObjects.addEventListener("click", event => {
     return;
   }
   objectStatus.textContent = "Benda itu belum diperlukan untuk langkah ini.";
-});
+  if (!shelfView.hidden) shelfStatus.textContent = objectStatus.textContent;
+}
 
 function deliverShelfItem() {
   const { picked } = counterRun;
@@ -720,7 +739,7 @@ const inspectionInstructions = {
   compare: "Bandingkan ujung kabel pilihan dengan kabel lama Bu Tatik.",
   permission: "Ujung kabelnya cocok. Minta izin Bu Tatik sebelum membuka segel.",
   sealed: "Bu Tatik sudah mengizinkan. Buka segel untuk mengambil kabel.",
-  bench: "Segel terbuka. Pilih alat tes di atas etalase.",
+  bench: "Segel terbuka. Buka rak kanan dan pilih alat tes.",
   test: "Ketuk port yang sesuai dengan ujung kabel.",
   passed: "Lampu hijau menyala. Kabel lulus tes dan siap dijual.",
 };
@@ -831,7 +850,7 @@ function powerBankUnit(index) {
 const warrantyInstructions = {
   serials: "Bandingkan nomor seri di kotak dan bodi power bank.",
   mismatch: "Seri kotak dan perangkat berbeda. Pisahkan unit ini.",
-  connect: "Seri cocok. Pilih HP uji di atas etalase untuk menyambungkannya.",
+  connect: "Seri cocok. Buka rak kanan dan pilih HP uji.",
   connected: "HP uji tersambung. Nyalakan power bank dan lihat apakah HP mengisi daya.",
   failed: "HP uji tidak mengisi daya. Pisahkan unit ini.",
   receipt: "HP uji mengisi daya. Salin nomor seri perangkat ke struk garansi.",
@@ -935,7 +954,7 @@ function openPayment(product, phone = "") {
   document.querySelector("#receipt-tender").textContent = rupiah(order.tender);
   paymentForm.reset();
   setCounterStage("checkout");
-  objectStatus.textContent = "Pilih baki kasir untuk menerima pembayaran.";
+  objectStatus.textContent = "Buka laci kasir untuk menerima pembayaran.";
   counterStep.focus();
 }
 

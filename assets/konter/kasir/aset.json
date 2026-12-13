@@ -1,0 +1,92 @@
+{
+  "aset": {
+    "rp-100.png": [
+      104,
+      104
+    ],
+    "rp-10000.png": [
+      240,
+      111
+    ],
+    "rp-5000.png": [
+      240,
+      111
+    ],
+    "rp-500.png": [
+      104,
+      104
+    ],
+    "kertas-struk.png": [
+      377,
+      324
+    ],
+    "rp-2000.png": [
+      240,
+      111
+    ],
+    "laci-tertutup.png": [
+      460,
+      310
+    ],
+    "rp-200.png": [
+      104,
+      104
+    ],
+    "rp-20000.png": [
+      240,
+      111
+    ],
+    "rp-50000.png": [
+      240,
+      111
+    ],
+    "rp-1000.png": [
+      104,
+      104
+    ],
+    "printer.png": [
+      377,
+      324
+    ],
+    "alas-serah-terima.png": [
+      460,
+      226
+    ],
+    "laci-terbuka.png": [
+      460,
+      310
+    ],
+    "rp-100000.png": [
+      240,
+      111
+    ]
+  },
+  "lapisanLaci": [
+    "laci-tertutup.png",
+    "laci-terbuka.png"
+  ],
+  "lapisanPrinter": [
+    "printer.png",
+    "kertas-struk.png"
+  ],
+  "pecahanRupiah": {
+    "100": "rp-100.png",
+    "200": "rp-200.png",
+    "500": "rp-500.png",
+    "1000": "rp-1000.png",
+    "2000": "rp-2000.png",
+    "5000": "rp-5000.png",
+    "10000": "rp-10000.png",
+    "20000": "rp-20000.png",
+    "50000": "rp-50000.png",
+    "100000": "rp-100000.png"
+  },
+  "tataLetak": {
+    "kiri": "HP agen",
+    "tengah": "alas-serah-terima.png",
+    "kanan": [
+      "laci-tertutup.png",
+      "printer.png"
+    ]
+  }
+}

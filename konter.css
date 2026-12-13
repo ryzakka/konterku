@@ -387,13 +387,6 @@
 .counter-object:hover span, .counter-object:focus-visible span { opacity:1; }
 .counter-object:is([data-lifted="true"],[data-empty="true"]) img { visibility:hidden; }
 .counter-object[data-empty="true"] span::after { content:" · Habis"; }
-.counter-object[data-object="usb-c"] { --x:76.3%; --y:37%; --w:6.2%; }
-.counter-object[data-object="micro-usb"] { --x:84.2%; --y:38%; --w:6.2%; }
-.counter-object[data-object="power-bank"] { --x:78.5%; --y:61%; --w:6.4%; }
-.counter-object[data-object="phone"] { --x:54%; --y:79.5%; --w:6.4%; }
-.counter-object[data-object="test-phone"] { --x:63.2%; --y:80.5%; --w:4.7%; }
-.counter-object[data-object="tester"] { --x:72.2%; --y:81%; --w:8.2%; }
-.counter-object[data-object="cash"] { --x:82.7%; --y:84%; --w:8.4%; }
 .counter-customer { pointer-events:none; }
 #counter-object-status { color:#ffda92; font-size:.84rem; font-weight:700; }
 #counter-object-status:empty { display:none; }
@@ -407,14 +400,41 @@
     background:#152820;
   }
   .counter-scene { position:relative; z-index:0; grid-row:2; aspect-ratio:16 / 9; }
-  .counter-object[data-object="usb-c"] { --x:72%; --y:38%; }
-  .counter-object[data-object="micro-usb"] { --x:85%; --y:38%; }
-  .counter-object[data-object="power-bank"] { --x:82%; --y:61%; }
-  .counter-object[data-object="phone"] { --x:48%; --y:84%; }
-  .counter-object[data-object="test-phone"] { --x:59%; --y:90%; }
-  .counter-object[data-object="tester"] { --x:72%; --y:90%; }
-  .counter-object[data-object="cash"] { --x:86%; --y:92%; }
 }
+/* Place the tools against the same image coordinates as the counter art. */
+.counter-object[data-object="phone"] { --x:33%; --y:83%; --w:6.8%; }
+.counter-object[data-object="cash"] { --x:79%; --y:91.5%; --w:15.3%; }
+.counter-handoff, .counter-printer {
+  position:absolute; translate:-50% -100%; pointer-events:none;
+}
+.counter-handoff { left:54%; top:86%; width:17%; }
+.counter-handoff .handoff-mat { display:block; width:100%; height:auto; filter:drop-shadow(1px 4px 4px #1115108e); }
+#handoff-item { position:absolute; width:37%; height:140%; left:31.5%; bottom:35%; }
+#handoff-item img { width:100%; height:100%; object-fit:contain; }
+.counter-printer { left:84%; top:81.5%; width:7.2%; filter:drop-shadow(1px 4px 4px #11151092); }
+.counter-printer img { display:block; width:100%; height:auto; }
+.counter-printer .printed-paper { display:none; position:absolute; inset:0; }
+.counter-screen[data-stage="success"] .printed-paper { display:block; animation:print-receipt .34s ease-out both; }
+@keyframes print-receipt { from { opacity:0; transform:translate(1%,8%); } }
+.cash-drawer .drawer-open, .drawer-money { display:none; }
+.counter-screen[data-stage="payment"] .cash-drawer .drawer-closed { display:none; }
+.counter-screen[data-stage="payment"] .cash-drawer .drawer-open { display:block; }
+.counter-screen[data-stage="payment"] .drawer-money { position:absolute; inset:3px; display:block; pointer-events:none; }
+.counter-object.cash-drawer .drawer-money img { position:absolute; width:12%; rotate:16deg; filter:none; }
+.cash-drawer .drawer-money img:nth-child(1) { left:12%; top:53%; }
+.cash-drawer .drawer-money img:nth-child(2) { left:28%; top:59%; }
+.cash-drawer .drawer-money img:nth-child(3) { left:44%; top:64%; }
+.counter-object.cash-drawer .drawer-money img:nth-child(4) { left:62%; top:71%; width:6%; }
+.counter-object.cash-drawer .drawer-money img:nth-child(5) { left:69%; top:69%; width:7%; }
+.side-tool[data-object="tester"] { --x:56%; --y:68%; --w:7.8%; z-index:2; }
+.side-tool[data-object="test-phone"] { --x:67%; --y:68%; --w:4.3%; z-index:2; }
+@media (max-width:850px), (max-aspect-ratio:4/3) {
+  .counter-object[data-object="phone"] { --x:28%; --y:84%; }
+  .counter-object[data-object="cash"] { --x:81%; --y:93%; }
+  .counter-handoff { left:52%; top:87%; }
+  .counter-printer { left:87%; top:82%; }
+}
+@media (prefers-reduced-motion:reduce) { .counter-screen[data-stage="success"] .printed-paper { animation:none; } }
 @media (prefers-reduced-motion:reduce) { .counter-object img { transition:none; } }
 .counter-object:disabled { cursor:default; }
 .counter-object:disabled:hover img { transform:none; filter:drop-shadow(2px 5px 3px #111a13ab); }
@@ -500,4 +520,11 @@
 .shelf-drag-ghost {
   position:fixed; z-index:8; inset:0 auto auto 0; width:clamp(42px,6vw,85px); height:105px;
   object-fit:contain; pointer-events:none; filter:drop-shadow(0 6px 6px #20160caa);
+}
+
+@media (min-width:851px) and (min-aspect-ratio:4/3) {
+  .counter-screen:is([data-stage="payment"],[data-stage="success"]) .counter-panel {
+    align-self:center;
+    margin-bottom:clamp(112px,25vh,230px);
+  }
 }
