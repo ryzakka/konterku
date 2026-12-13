@@ -134,7 +134,7 @@ shelfGroups.addEventListener("click", event => {
   }
   counterRun.picked = { id, unit: Number(button.dataset.unit) };
   updateShelf();
-  carryButton.focus();
+  carryButton.focus({ preventScroll: true });
 });
 
 function renderSupplier() {
