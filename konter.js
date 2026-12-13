@@ -12,6 +12,10 @@ const agentNominals = document.querySelector("#agent-nominals");
 const agentReview = document.querySelector("#agent-review");
 const agentFeedback = document.querySelector("#agent-feedback");
 const paymentForm = document.querySelector("#pulse-payment");
+const cashierView = document.querySelector("#cashier-view");
+const cashierCheckout = document.querySelector("#cashier-checkout");
+const lookDown = document.querySelector("#look-down");
+const lookUp = document.querySelector("#look-up");
 const successPanel = document.querySelector("#pulse-success");
 const counterQueue = document.querySelector("#counter-queue");
 const counterNext = document.querySelector("#counter-next");
@@ -36,6 +40,8 @@ const editOrder = document.querySelector("#pulse-edit");
 const receiptPhoneRow = document.querySelector("#receipt-phone-row");
 const changeField = document.querySelector("#pulse-change");
 const feedback = document.querySelector("#counter-feedback span");
+const frontFeedback = document.querySelector("#front-counter-feedback");
+const cashierFeedback = document.querySelector("#cashier-feedback");
 const customerLine = document.querySelector("#customer-line");
 const customerMessage = customerLine.parentElement;
 const customerActor = document.querySelector(".customer-portrait");
@@ -344,6 +350,7 @@ function updateBalances() {
   document.querySelector("#counter-cash").textContent = rupiah(counterRun.cash);
   document.querySelector("#counter-float").textContent = rupiah(counterRun.float);
   shelfCash.textContent = rupiah(counterRun.cash);
+  document.querySelector("#cashier-cash").textContent = rupiah(counterRun.cash);
 }
 
 function renderCounterStage() {
@@ -359,7 +366,10 @@ function renderCounterStage() {
   const shopping = customerMoment === "standing" && !counterRun.toolOpen && (stage === "order" || stage === "warranty");
   counterScreen.dataset.stage = shopping || lookingForObject ? "desk" : stage;
   updateCounterObjects();
-  paymentForm.hidden = stage !== "payment" || customerMoment !== "standing";
+  const takingPayment = stage === "payment" && customerMoment === "standing";
+  paymentForm.hidden = !takingPayment;
+  cashierCheckout.hidden = !takingPayment;
+  lookDown.classList.toggle("payment-ready", stage === "checkout" || takingPayment);
   successPanel.hidden = stage !== "success";
   counterSummary.hidden = stage !== "summary";
   counterNext.hidden = stage !== "success" || customerMoment !== "gone";
@@ -546,11 +556,6 @@ function useCounterObject(event) {
   objectStatus.textContent = "";
   if (customerMoment !== "standing") return;
 
-  if (stage === "checkout" && id === "cash") {
-    setCounterStage("payment");
-    changeField.focus();
-    return;
-  }
   if (stage === "inspection" && inspection.step === "bench" && id === "tester") {
     inspection.step = "test";
     renderInspection();
@@ -658,12 +663,35 @@ function restoreCounter(save) {
   }
 }
 
+function openCashierView() {
+  if (counterScreen.hidden || counterFront.hidden) return;
+  cashierView.hidden = false;
+  counterFront.hidden = true;
+  cashierFeedback.append(feedback.parentElement);
+  if (counterRun.stage === "checkout" && customerMoment === "standing") setCounterStage("payment");
+  if (paymentForm.hidden || matchMedia("(pointer: coarse)").matches) lookUp.focus();
+  else changeField.focus({ preventScroll: true });
+}
+
+function closeCashierView(focus = true) {
+  if (cashierView.hidden) return;
+  cashierView.hidden = true;
+  counterFront.hidden = false;
+  frontFeedback.append(feedback.parentElement);
+  if (focus) lookDown.focus();
+}
+
+lookDown.addEventListener("click", openCashierView);
+lookUp.addEventListener("click", () => closeCashierView());
+counterSwipe(document.querySelector(".counter-scene"), "y", 1, openCashierView);
+counterSwipe(document.querySelector(".cashier-art"), "y", -1, () => closeCashierView());
 
 function openCounter() {
   if (!playing || walkingPaused || gameScreen.hidden || counterEntry.hidden) return;
   pauseSideWalk(true);
   gameScreen.hidden = true;
   counterScreen.hidden = false;
+  closeCashierView(false);
   showShelfFace(false, false, false);
   counterHeading.focus();
   if (customerMoment === "pending") admitCustomer();
@@ -678,6 +706,7 @@ function admitCustomer() {
 
 function leaveCounter() {
   finishShelfDrag(null, true);
+  closeCashierView(false);
   cancelCustomerMotion();
   if (customerMoment === "arriving") setCustomerMoment("pending");
   if (customerMoment === "thanking" || customerMoment === "leaving") setCustomerMoment("gone");
@@ -691,7 +720,15 @@ counterEntry.addEventListener("click", openCounter);
 leaveCounterButton.addEventListener("click", leaveCounter);
 window.addEventListener("keydown", event => {
   if (naraDialog.open || supplier.open || event.repeat || event.altKey || event.ctrlKey || event.metaKey) return;
-  if (event.key.toLowerCase() === "f" && !gameScreen.hidden && !counterEntry.hidden) {
+  if (!cashierView.hidden && (event.key === "Escape" ||
+      (event.key === "ArrowUp" && !event.target.matches("input, select, textarea")))) {
+    event.preventDefault();
+    closeCashierView();
+  } else if (event.key === "ArrowDown" && !counterScreen.hidden && !counterFront.hidden &&
+      !event.target.matches("input, select, textarea")) {
+    event.preventDefault();
+    openCashierView();
+  } else if (event.key.toLowerCase() === "f" && !gameScreen.hidden && !counterEntry.hidden) {
     event.preventDefault();
     openCounter();
   } else if (event.key === "Escape" && !counterScreen.hidden) {
@@ -954,11 +991,12 @@ function openPayment(product, phone = "") {
   document.querySelector("#receipt-tender").textContent = rupiah(order.tender);
   paymentForm.reset();
   setCounterStage("checkout");
-  objectStatus.textContent = "Buka laci kasir untuk menerima pembayaran.";
+  objectStatus.textContent = "Lihat ke bawah untuk menerima pembayaran.";
   counterStep.focus();
 }
 
 editOrder.addEventListener("click", () => {
+  closeCashierView(false);
   counterRun.draft = null;
   if (counterRun.warranty?.phase === "receipt") {
     setCounterStage("warranty");
@@ -1021,6 +1059,7 @@ paymentForm.addEventListener("submit", event => {
   customerLine.textContent = `“${order.thanks}”`;
   setCounterStage("success");
   setCustomerMoment("thanking");
+  closeCashierView(false);
   updateBalances();
   if (order.id === "nara") document.dispatchEvent(new Event("nara-served"));
   saveShift();

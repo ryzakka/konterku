@@ -403,7 +403,6 @@
 }
 /* Keep the front edges of the props parallel to the glass counter. */
 .counter-object[data-object="phone"] { --x:34.5%; --y:81%; --w:5.6%; }
-.counter-object[data-object="cash"] { --x:77%; --y:83.4%; --w:13%; }
 .counter-handoff, .counter-printer {
   position:absolute; translate:-50% -100%; pointer-events:none;
 }
@@ -416,16 +415,6 @@
 .counter-printer .printed-paper { display:none; position:absolute; inset:0; }
 .counter-screen[data-stage="success"] .printed-paper { display:block; animation:print-receipt .34s ease-out both; }
 @keyframes print-receipt { from { opacity:0; transform:translate(1%,8%); } }
-.cash-drawer .drawer-open, .drawer-money { display:none; }
-.counter-screen[data-stage="payment"] .cash-drawer .drawer-closed { display:none; }
-.counter-screen[data-stage="payment"] .cash-drawer .drawer-open { display:block; }
-.counter-screen[data-stage="payment"] .drawer-money { position:absolute; inset:3px; display:block; pointer-events:none; }
-.counter-object.cash-drawer .drawer-money img { position:absolute; width:12%; transform:scaleY(.57); filter:none; }
-.cash-drawer .drawer-money img:nth-child(1) { left:11%; top:55%; }
-.cash-drawer .drawer-money img:nth-child(2) { left:33%; top:55%; }
-.cash-drawer .drawer-money img:nth-child(3) { left:53%; top:55%; }
-.counter-object.cash-drawer .drawer-money img:nth-child(4) { left:74%; top:59%; width:6%; }
-.counter-object.cash-drawer .drawer-money img:nth-child(5) { left:81%; top:55%; width:7%; }
 /* The props stay on the surface when hovered or focused. */
 .counter-objects .counter-object img { transform:none; filter:drop-shadow(0 2px 2px #171511a3); }
 .counter-objects .counter-object:enabled:is(:hover,:focus-visible) > img {
@@ -436,7 +425,6 @@
 .side-tool[data-object="test-phone"] { --x:67%; --y:68%; --w:4.3%; z-index:2; }
 @media (max-width:850px), (max-aspect-ratio:4/3) {
   .counter-object[data-object="phone"] { --x:28%; --y:81%; }
-  .counter-object[data-object="cash"] { --x:80%; --y:84%; }
   .counter-handoff { left:52%; top:82%; }
   .counter-printer { left:91%; top:80%; }
 }
@@ -445,8 +433,60 @@
 .counter-object:disabled { cursor:default; }
 .counter-object:disabled:hover img { transform:none; filter:drop-shadow(2px 5px 3px #111a13ab); }
 
-#open-counter-shelf { margin-left:auto; white-space:nowrap; }
-.counter-scene, .shelf-header { touch-action:pan-y; }
+.counter-camera-actions { display:flex; gap:6px; margin-left:auto; }
+.counter-camera-actions button { white-space:nowrap; }
+#look-down.payment-ready {
+  background:#eed5a1; border-color:#eed5a1; color:#292d23;
+}
+.counter-scene, .cashier-art { touch-action:none; }
+.shelf-header { touch-action:pan-y; }
+
+.cashier-view {
+  width:100%; min-height:100dvh;
+  background:radial-gradient(ellipse at 46% 10%,#77634770,transparent 70%),
+    repeating-linear-gradient(177deg,#322a22 0 5px,#342c23 6px 9px,#362d23 10px 22px);
+}
+.cashier-header {
+  display:flex; align-items:center; flex-wrap:wrap; gap:8px 16px;
+  padding:12px clamp(12px,3vw,32px); background:#172a22; border-bottom:1px solid var(--edge);
+}
+.cashier-header h2 { margin:0; font:700 clamp(1.04rem,2.5vw,1.45rem) Georgia,serif; }
+#cashier-cash { margin-left:auto; color:var(--gold); font-weight:700; white-space:nowrap; }
+.cashier-work {
+  max-width:1440px; margin:0 auto; padding:clamp(10px,2.5vw,32px);
+  display:grid; align-items:center; gap:clamp(10px,2vw,24px);
+}
+.cashier-art {
+  position:relative; width:min(100%,960px,max(600px,115dvh)); margin:0 auto;
+  filter:drop-shadow(0 12px 12px #16120dc0);
+}
+.cashier-art > img { display:block; width:100%; height:auto; user-select:none; }
+.drawer-money { position:absolute; inset:0; pointer-events:none; }
+.drawer-money img {
+  position:absolute; width:9%; transform:rotate(-90deg);
+  filter:drop-shadow(0 1px 1px #1f1d1a);
+}
+.drawer-money img:nth-child(1) { left:22.7%; top:68%; }
+.drawer-money img:nth-child(2) { left:38%; top:68%; }
+.drawer-money img:nth-child(3) { left:53%; top:68%; }
+.drawer-money img:nth-child(4) { left:25%; top:80.8%; width:3.2%; }
+.drawer-money img:nth-child(5) { left:40.5%; top:80.5%; width:3.5%; }
+.cashier-checkout #pulse-payment { display:grid; gap:8px; }
+#pulse-change {
+  min-width:0; width:100%; box-sizing:border-box; border:1px solid #927955; border-radius:4px;
+  background:#fffaec; padding:8px 10px; font:inherit; color:#302b20;
+}
+#cashier-feedback #counter-feedback { color:#ffd29b; }
+.cashier-view:not([hidden]) .cashier-art { animation:cashier-look .25s ease-out both; }
+@keyframes cashier-look { from { opacity:0; transform:translateY(14px); } }
+@media (min-width:720px) {
+  .cashier-work:has(.cashier-checkout:not([hidden])) {
+    grid-template-columns:minmax(0,1fr) minmax(245px,27%);
+  }
+}
+@media (prefers-reduced-motion:reduce) {
+  .cashier-view:not([hidden]) .cashier-art { animation:none; }
+}
 .counter-shelf { width:100%; min-height:100dvh; background:#172a22; }
 .shelf-header, .shelf-actions {
   display:flex; align-items:center; gap:8px 13px; flex-wrap:wrap; padding:12px clamp(12px,3vw,32px);
@@ -505,7 +545,7 @@
 @media (max-width:850px) {
   .counter-header { display:grid; grid-template-columns:minmax(0,1fr) auto; }
   .counter-balances { grid-column:1/-1; }
-  #open-counter-shelf { padding:6px; font-size:.77rem; }
+  .counter-camera-actions button, .cashier-header button { padding:6px; font-size:.77rem; }
 }
 .counter-screen { grid-template-columns:minmax(0,1fr); }
 .counter-shelf, .shelf-scroll { min-width:0; max-width:100%; }
@@ -529,7 +569,7 @@
 }
 
 @media (min-width:851px) and (min-aspect-ratio:4/3) {
-  .counter-screen:is([data-stage="payment"],[data-stage="success"]) .counter-panel {
+  .counter-screen[data-stage="success"] .counter-panel {
     align-self:center;
     margin-bottom:clamp(112px,25vh,230px);
   }

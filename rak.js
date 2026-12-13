@@ -425,7 +425,7 @@ buyStock.addEventListener("click", () => {
   if (counterRun.stage === "summary") showShiftSummary();
 });
 
-function shelfSwipe(surface, direction, action) {
+function counterSwipe(surface, axis, direction, action) {
   let start;
   surface.addEventListener("touchstart", event => {
     if (event.touches.length !== 1) {
@@ -439,13 +439,16 @@ function shelfSwipe(surface, direction, action) {
   surface.addEventListener("touchend", event => {
     if (!start) return;
     const point = event.changedTouches[0];
-    const horizontal = (point.clientX - start.x) * direction;
-    if (horizontal > 50 && horizontal > Math.abs(point.clientY - start.y) * 1.5) action();
+    const dx = point.clientX - start.x;
+    const dy = point.clientY - start.y;
+    const distance = (axis === "x" ? dx : dy) * direction;
+    const crossDistance = Math.abs(axis === "x" ? dy : dx);
+    if (distance > 50 && distance > crossDistance * 1.5) action();
     start = null;
   }, { passive: true });
 }
-shelfSwipe(document.querySelector(".counter-scene"), 1, () => showShelfFace(true));
-shelfSwipe(document.querySelector(".shelf-header"), -1, () => showShelfFace(false));
+counterSwipe(document.querySelector(".counter-scene"), "x", 1, () => showShelfFace(true));
+counterSwipe(document.querySelector(".shelf-header"), "x", -1, () => showShelfFace(false));
 
 window.addEventListener("keydown", event => {
   if (counterScreen.hidden || document.querySelector("dialog[open]") ||
@@ -454,7 +457,7 @@ window.addEventListener("keydown", event => {
     event.preventDefault();
     event.stopImmediatePropagation();
     finishShelfDrag(null, true);
-  } else if (event.key === "ArrowRight" && shelfView.hidden) {
+  } else if (event.key === "ArrowRight" && !counterFront.hidden) {
     event.preventDefault();
     showShelfFace(true);
   } else if (event.key === "ArrowLeft" && !shelfView.hidden) {

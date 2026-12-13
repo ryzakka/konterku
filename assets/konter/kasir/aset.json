@@ -12,6 +12,10 @@
       348,
       280
     ],
+    "laci-menunduk.png": [
+      960,
+      680
+    ],
     "laci-terbuka.png": [
       446,
       215
@@ -88,10 +92,8 @@
   "tataLetak": {
     "kiri": "hp-agen-depan.png",
     "tengah": "alas-serah-terima.png",
-    "kanan": [
-      "laci-tertutup.png",
-      "printer.png"
-    ]
+    "kanan": "printer.png",
+    "menunduk": "laci-menunduk.png"
   },
-  "sudutPandang": "Tampak depan dengan sedikit bidang atas. Sisi depan peralatan sejajar dengan bibir etalase."
+  "sudutPandang": "Peralatan di etalase terlihat dari depan. Laci terlihat dari atas saat kamera menunduk."
 }
