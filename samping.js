@@ -7,6 +7,7 @@ const turnButtons = [...document.querySelectorAll("[data-turn]")];
 const directionButtons = [...document.querySelectorAll("[data-move]")];
 const shortcut = document.querySelector("#shortcut");
 const shortcutLabel = shortcut.querySelector("span");
+const counterEntry = document.querySelector("#counter-entry");
 const ambient = document.querySelector("#ambient");
 const motionPreference = matchMedia("(prefers-reduced-motion: reduce)");
 ambient.checked = !motionPreference.matches;
@@ -66,6 +67,7 @@ function updateExitButton() {
   const exit = nearbyExit();
   shortcut.hidden = !exit;
   if (exit && shortcutLabel.textContent !== exit.label) shortcutLabel.textContent = exit.label;
+  if (counterEntry) counterEntry.hidden = scene?.id !== "depan-konter" || player.x < 300 || player.x > 660;
 }
 
 function takeExit() {

@@ -7,10 +7,12 @@
   <title>Konterku · Jelajah Komplek</title>
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="mainkan.css">
+  <link rel="stylesheet" href="konter.css">
   <script src="sprites.js" defer></script>
   <script src="side-environment.js" defer></script>
   <script src="samping.js" defer></script>
   <script src="mainkan.js" defer></script>
+  <script src="konter.js" defer></script>
 </head>
 <body class="play-page">
   <div hidden>
@@ -51,9 +53,12 @@
           <span id="scene-intro" class="visually-hidden"></span>
         </div>
         <button id="pause" class="hud-button pause-button" type="button" aria-keyshortcuts="Escape">Jeda <kbd>Esc</kbd></button>
-        <button id="shortcut" class="hud-button portal-button" type="button" aria-keyshortcuts="E" hidden>
-          <kbd>E</kbd> <span>Lewat gang pintas</span>
-        </button>
+        <div class="game-actions">
+          <button id="counter-entry" class="hud-button portal-button" type="button" aria-keyshortcuts="F" hidden><kbd>F</kbd> Jaga konter</button>
+          <button id="shortcut" class="hud-button portal-button" type="button" aria-keyshortcuts="E" hidden>
+            <kbd>E</kbd> <span>Lewat gang pintas</span>
+          </button>
+        </div>
       </div>
       <div class="game-controls">
         <div class="game-player">
@@ -74,6 +79,66 @@
       </div>
     </section>
   </main>
+
+  <section id="counter-screen" class="counter-screen" aria-labelledby="counter-title" hidden>
+    <div class="counter-view">
+      <div class="counter-scene" aria-hidden="true">
+        <img class="counter-art" src="assets/konter/interior.webp" alt="">
+        <div class="customer-portrait" hidden>
+          <img class="customer-idle" src="assets/konter/nara.webp" alt="">
+          <canvas id="customer-walk" width="656" height="1199" hidden></canvas>
+          <img id="customer-walk-sheet" src="assets/konter/nara-jalan.webp" alt="" hidden>
+        </div>
+        <img class="counter-display" src="assets/konter/etalase.webp" alt="">
+      </div>
+      <header class="counter-header">
+        <h2 id="counter-title" tabindex="-1">Jaga Konter</h2>
+        <dl class="counter-balances">
+          <div><dt>Kas</dt><dd id="counter-cash"></dd></div>
+          <div><dt>Saldo agen</dt><dd id="counter-float"></dd></div>
+        </dl>
+      </header>
+      <div class="counter-customer">
+        <div class="customer-message" hidden>
+          <strong>Nara</strong>
+          <p id="customer-line" aria-live="polite">“Tolong isi pulsa Rp10.000 ke 0812 0000 2416, ya. Aku bayar pakai uang Rp20.000.”</p>
+        </div>
+      </div>
+      <section class="counter-panel" aria-labelledby="counter-step">
+        <h3 id="counter-step">Isi pulsa</h3>
+        <form id="pulse-order" novalidate>
+          <label for="pulse-phone">Nomor tujuan</label>
+          <input id="pulse-phone" type="tel" inputmode="tel" autocomplete="off" placeholder="08…" maxlength="24" required>
+          <label for="pulse-nominal">Nominal pulsa</label>
+          <select id="pulse-nominal" required></select>
+          <div class="counter-price">Harga jual <strong id="pulse-price">—</strong></div>
+          <button class="primary" type="submit">Lanjut ke pembayaran</button>
+        </form>
+        <form id="pulse-payment" novalidate hidden>
+          <dl class="pulse-receipt">
+            <div><dt>Nomor tujuan</dt><dd id="receipt-phone"></dd></div>
+            <div><dt>Nominal pulsa</dt><dd id="receipt-nominal"></dd></div>
+            <div><dt>Harga jual</dt><dd id="receipt-price"></dd></div>
+            <div><dt>Uang Nara</dt><dd id="receipt-tender"></dd></div>
+          </dl>
+          <label for="pulse-change">Kembalian (Rp)</label>
+          <input id="pulse-change" type="text" inputmode="numeric" autocomplete="off" placeholder="Masukkan jumlah" maxlength="12" required>
+          <button class="primary" type="submit">Kirim pulsa &amp; simpan transaksi</button>
+          <button id="pulse-edit" class="hud-button" type="button">Ubah pesanan</button>
+        </form>
+        <div id="pulse-success" hidden>
+          <p class="counter-success">Pulsa berhasil dikirim.</p>
+          <dl class="pulse-receipt">
+            <div><dt>Kas bertambah</dt><dd id="receipt-cash-change"></dd></div>
+            <div><dt>Saldo agen terpakai</dt><dd id="receipt-float-change"></dd></div>
+            <div><dt>Laba</dt><dd id="receipt-profit"></dd></div>
+          </dl>
+        </div>
+        <p id="counter-feedback" role="status"></p>
+        <button id="counter-leave" class="hud-button" type="button">Kembali ke gang</button>
+      </section>
+    </div>
+  </section>
 
   <dialog class="pause-menu" id="pause-menu" aria-labelledby="pause-title">
     <h2 id="pause-title">Jeda</h2>

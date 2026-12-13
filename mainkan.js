@@ -31,14 +31,14 @@ startButton.addEventListener("click", () => {
 });
 
 function openPause() {
-  if (!playing || pauseMenu.open) return;
+  if (!playing || gameScreen.hidden || pauseMenu.open) return;
   pauseSideWalk(true);
   pauseMenu.showModal();
 }
 
 document.querySelector("#pause").addEventListener("click", openPause);
 window.addEventListener("keydown", event => {
-  if (event.key !== "Escape" || !playing || pauseMenu.open || event.repeat) return;
+  if (event.key !== "Escape" || !playing || gameScreen.hidden || pauseMenu.open || event.repeat) return;
   event.preventDefault();
   openPause();
 });
