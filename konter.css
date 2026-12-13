@@ -462,15 +462,21 @@
 }
 .cashier-art > img { display:block; width:100%; height:auto; user-select:none; }
 .drawer-money { position:absolute; inset:0; pointer-events:none; }
-.drawer-money img {
-  position:absolute; width:9%; transform:rotate(-90deg);
-  filter:drop-shadow(0 1px 1px #1f1d1a);
+.drawer-notes {
+  position:absolute; inset:0 6.4%; display:grid; grid-template-columns:repeat(6,minmax(0,1fr));
 }
-.drawer-money img:nth-child(1) { left:22.7%; top:68%; }
-.drawer-money img:nth-child(2) { left:38%; top:68%; }
-.drawer-money img:nth-child(3) { left:53%; top:68%; }
-.drawer-money img:nth-child(4) { left:25%; top:80.8%; width:3.2%; }
-.drawer-money img:nth-child(5) { left:40.5%; top:80.5%; width:3.5%; }
+.drawer-money img { display:block; filter:drop-shadow(0 1px 1px #1f1d1a); }
+.drawer-notes img {
+  position:relative; justify-self:center; align-self:start; top:58.5%;
+  width:113%; translate:0 -50%; rotate:-90deg;
+}
+.drawer-coins {
+  position:absolute; top:80%; left:50%; translate:-50% -50%;
+  display:flex; align-items:center; justify-content:center; gap:34%; width:24%;
+}
+.drawer-coins img { width:21%; }
+.drawer-coins img:first-child { rotate:-10deg; }
+.drawer-coins img:last-child { rotate:12deg; }
 .cashier-checkout #pulse-payment { display:grid; gap:8px; }
 #pulse-change {
   min-width:0; width:100%; box-sizing:border-box; border:1px solid #927955; border-radius:4px;
