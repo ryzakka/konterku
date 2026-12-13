@@ -325,7 +325,8 @@
             <dl class="pulse-receipt">
               <div id="receipt-phone-row"><dt>Nomor tujuan</dt><dd id="receipt-phone"></dd></div>
               <div><dt>Produk</dt><dd id="receipt-product"></dd></div>
-              <div><dt>Harga jual</dt><dd id="receipt-price"></dd></div>
+              <div id="receipt-topup-fee-row" hidden><dt>Biaya admin</dt><dd id="receipt-topup-fee"></dd></div>
+              <div><dt id="receipt-price-label">Harga jual</dt><dd id="receipt-price"></dd></div>
               <div><dt>Uang pelanggan</dt><dd id="receipt-tender"></dd></div>
               <div id="receipt-warranty-preview" hidden><dt>Nomor seri</dt><dd id="receipt-warranty-preview-serial"></dd></div>
             </dl>
@@ -487,6 +488,13 @@
             <ol id="agent-history-items"></ol>
           </section>
           <form id="agent-entry" novalidate>
+            <fieldset class="agent-wallet-options" id="agent-wallet-options" hidden>
+              <legend>Dompet digital</legend>
+              <label><input type="radio" name="topup-wallet" value="dana"> DANA</label>
+              <label><input type="radio" name="topup-wallet" value="gopay"> GoPay</label>
+              <label><input type="radio" name="topup-wallet" value="ovo"> OVO</label>
+              <label><input type="radio" name="topup-wallet" value="shopeepay"> ShopeePay</label>
+            </fieldset>
             <label for="agent-number">Nomor tujuan</label>
             <input id="agent-number" type="tel" inputmode="none" autocomplete="off" placeholder="08…" aria-describedby="agent-feedback">
             <div class="agent-keypad" id="agent-keypad" role="group" aria-label="Keypad nomor tujuan">
@@ -504,7 +512,7 @@
               <button type="button" data-key="delete" aria-label="Hapus satu angka">⌫</button>
             </div>
             <fieldset class="agent-nominals" id="agent-nominals">
-              <legend>Nominal pulsa</legend>
+              <legend id="agent-nominal-label">Nominal pulsa</legend>
             </fieldset>
             <button type="submit" class="agent-primary">Cek ulang pesanan</button>
           </form>
@@ -540,10 +548,12 @@
           <section id="agent-review" aria-labelledby="agent-review-title" hidden>
             <h4 id="agent-review-title" tabindex="-1">Cek ulang pesanan</h4>
             <dl class="agent-receipt">
+              <div id="agent-review-wallet-row" hidden><dt>Dompet digital</dt><dd id="agent-review-wallet"></dd></div>
               <div><dt>Nomor tujuan</dt><dd id="agent-review-number"></dd></div>
               <div><dt id="agent-review-type">Nominal pulsa</dt><dd id="agent-review-nominal"></dd></div>
               <div id="agent-review-validity" hidden><dt>Masa aktif</dt><dd id="agent-review-days"></dd></div>
-              <div><dt>Harga jual</dt><dd id="agent-review-price"></dd></div>
+              <div id="agent-review-fee-row" hidden><dt>Biaya admin</dt><dd id="agent-review-fee"></dd></div>
+              <div><dt id="agent-review-price-label">Harga jual</dt><dd id="agent-review-price"></dd></div>
             </dl>
             <div class="agent-review-actions">
               <button type="button" class="agent-primary" id="agent-confirm">Konfirmasi &amp; lanjut bayar</button>

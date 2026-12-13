@@ -16,6 +16,9 @@ const dataProductsBody = document.querySelector("#data-products");
 const agentEntry = document.querySelector("#agent-entry");
 const agentNumber = document.querySelector("#agent-number");
 const agentNominals = document.querySelector("#agent-nominals");
+const agentWalletOptions = document.querySelector("#agent-wallet-options");
+const walletNames = { dana: "DANA", gopay: "GoPay", ovo: "OVO", shopeepay: "ShopeePay" };
+const topUpFee = 2000;
 const agentReview = document.querySelector("#agent-review");
 const agentFeedback = document.querySelector("#agent-feedback");
 const paymentForm = document.querySelector("#pulse-payment");
@@ -80,6 +83,8 @@ const powerBankUnits = [
   { box: "PB10-K034", device: "PB10-K034", charges: false },
   { box: "PB10-K043", device: "PB10-K043", charges: true },
 ];
+const rupiahFormatter = new Intl.NumberFormat("id-ID", { maximumFractionDigits: 0 });
+const rupiah = amount => `Rp${rupiahFormatter.format(amount)}`;
 const products = [
   { id: "pulsa-5", category: "pulsa", name: "Pulsa Rp5.000", nominal: 5000, cost: 4800, price: 6500 },
   { id: "pulsa-10", category: "pulsa", name: "Pulsa Rp10.000", nominal: 10000, cost: 9800, price: 12000 },
@@ -88,6 +93,10 @@ const products = [
   { id: "data-6", category: "data", name: "6 GB · 14 hari", quota: 6, days: 14, cost: 17500, price: 22000 },
   { id: "data-8", category: "data", name: "8 GB · 30 hari", quota: 8, days: 30, cost: 23500, price: 28000 },
   { id: "data-12", category: "data", name: "12 GB · 30 hari", quota: 12, days: 30, cost: 31500, price: 38000 },
+  ...[10000, 20000, 50000].map(nominal => ({
+    id: `topup-${nominal}`, category: "topup", nominal, cost: nominal, price: nominal + topUpFee,
+    name: `Isi saldo ${rupiah(nominal)}`,
+  })),
   ...shelfStock.map(product => ({ ...product, category: "aksesori" })),
 ];
 const orders = [
@@ -123,9 +132,13 @@ const orders = [
     request: "Ibu sekalian beli kepala charger USB-C, yang port-nya kecil dan oval. Ini Rp50.000.",
     thanks: "Yang ini cocok sama kabel yang tadi. Makasih, ya.",
   },
+  {
+    id: "rafi-topup", portrait: "rafi", name: "Rafi", agentPhone: "topup",
+    phone: "085300007312", wallet: "gopay", product: "topup-20000", tender: 25000,
+    request: "Bisa isi saldo GoPay Rp20.000 ke 0853 0000 7312? Ini Rp25.000, ya.",
+    thanks: "Sip, saldo GoPay-nya sudah masuk. Makasih!",
+  },
 ];
-const rupiahFormatter = new Intl.NumberFormat("id-ID", { maximumFractionDigits: 0 });
-const rupiah = amount => `Rp${rupiahFormatter.format(amount)}`;
 const denominations = drawerPieces.map(piece => Number(piece.dataset.change));
 const startingDrawer = { 100000: 0, 50000: 0, 20000: 1, 10000: 1, 5000: 1, 2000: 5, 1000: 4, 500: 2 };
 let counterRun;
@@ -134,11 +147,12 @@ let motionVersion = 0;
 let motionFrame;
 let departureTimer;
 
-const agentProducts = products.filter(product => product.category === "pulsa");
+const agentProducts = products.filter(product => ["pulsa", "topup"].includes(product.category));
 for (const product of agentProducts) {
   const button = document.createElement("button");
   button.type = "button";
   button.dataset.nominal = product.id;
+  button.dataset.service = product.category;
   button.setAttribute("aria-pressed", "false");
   button.textContent = rupiah(product.nominal);
   agentNominals.append(button);
@@ -240,6 +254,7 @@ const localPhoneDigits = value => value.replace(/\D/g, "").slice(0, 13);
 function clearAgentError() {
   agentFeedback.textContent = "";
   agentNumber.removeAttribute("aria-invalid");
+  agentWalletOptions.removeAttribute("aria-invalid");
 }
 
 function renderAgentPhone() {
@@ -248,7 +263,8 @@ function renderAgentPhone() {
   const app = agentPhone.dataset.app;
   const home = app === "home";
   const isData = app === "data";
-  const isService = app === "pulsa" || isData;
+  const isTopUp = app === "topup";
+  const isService = app === "pulsa" || isData || isTopUp;
   const canTransact = stage === "order" && customerMoment === "standing" && order.agentPhone === app;
   agentHome.hidden = !home;
   agentAppScreen.hidden = home;
@@ -264,7 +280,9 @@ function renderAgentPhone() {
   agentServiceMessage.textContent = customerMoment === "standing" && order.agentPhone && stage === "order"
     ? `${order.name} memesan ${agentAppNames[order.agentPhone]}. Buka aplikasi yang sesuai dari beranda.`
     : "Layanan ini bisa dipakai saat ada pesanan yang sesuai.";
-  document.querySelector("#agent-topup").hidden = app !== "topup";
+  document.querySelector("#agent-topup").hidden = !isTopUp || canTransact;
+  agentWalletOptions.hidden = !isTopUp;
+  document.querySelector("#agent-nominal-label").textContent = isTopUp ? "Nominal saldo" : "Nominal pulsa";
   document.querySelector("#agent-wallet").hidden = app !== "saldo";
   document.querySelector("#agent-history").hidden = app !== "riwayat";
   document.querySelector("#agent-balance").textContent = rupiah(float);
@@ -272,15 +290,21 @@ function renderAgentPhone() {
   if (app === "riwayat") renderAgentHistory();
   if (canTransact && isData) renderDataAgent();
   for (const button of agentNominals.querySelectorAll("button")) {
+    button.hidden = button.dataset.service !== app;
     button.setAttribute("aria-pressed", String(button.dataset.nominal === agentProduct?.id));
   }
   if (agentReview.hidden) return;
   document.querySelector("#agent-review-number").textContent = formatDestination(agentDraft.phone);
-  document.querySelector("#agent-review-type").textContent = isData ? "Kuota" : "Nominal pulsa";
+  document.querySelector("#agent-review-wallet-row").hidden = !isTopUp;
+  document.querySelector("#agent-review-wallet").textContent = walletNames[agentDraft.wallet] ?? "";
+  document.querySelector("#agent-review-type").textContent = isData ? "Kuota" : isTopUp ? "Saldo yang masuk" : "Nominal pulsa";
   document.querySelector("#agent-review-validity").hidden = !isData;
   document.querySelector("#agent-review-nominal").textContent = isData ? `${agentDraft.product.quota} GB` : rupiah(agentDraft.product.nominal);
   document.querySelector("#agent-review-days").textContent = isData ? `${agentDraft.product.days} hari` : "";
-  document.querySelector("#agent-edit").textContent = isData ? "Kembali ke perbandingan" : "Ubah nomor atau nominal";
+  document.querySelector("#agent-review-fee-row").hidden = !isTopUp;
+  document.querySelector("#agent-review-fee").textContent = rupiah(topUpFee);
+  document.querySelector("#agent-review-price-label").textContent = isTopUp ? "Total bayar" : "Harga jual";
+  document.querySelector("#agent-edit").textContent = isData ? "Kembali ke perbandingan" : isTopUp ? "Ubah detail top up" : "Ubah nomor atau nominal";
   document.querySelector("#agent-review-price").textContent = rupiah(agentDraft.product.price);
 }
 
@@ -292,7 +316,7 @@ function renderAgentHistory() {
     const row = document.createElement("li");
     const detail = document.createElement("strong");
     const value = document.createElement("span");
-    detail.textContent = `${order.name} · ${agentAppNames[order.agentPhone] ?? products.find(product => product.id === order.product)?.name ?? "Penjualan"}`;
+    detail.textContent = `${order.name} · ${walletNames[receipt.wallet] ?? agentAppNames[order.agentPhone] ?? products.find(product => product.id === order.product)?.name ?? "Penjualan"}`;
     value.textContent = rupiah(receipt.price);
     row.append(detail, value);
     return row;
@@ -374,6 +398,8 @@ agentNumber.addEventListener("input", () => {
   clearAgentError();
 });
 
+agentWalletOptions.addEventListener("change", clearAgentError);
+
 agentNominals.addEventListener("click", event => {
   const id = event.target.closest("button")?.dataset.nominal;
   if (!id) return;
@@ -385,6 +411,14 @@ agentNominals.addEventListener("click", event => {
 agentEntry.addEventListener("submit", event => {
   event.preventDefault();
   if (!agentPhone.open || agentEntry.hidden || counterRun.agentDraft) return;
+  const isTopUp = agentPhone.dataset.app === "topup";
+  const wallet = isTopUp ? agentEntry.elements.namedItem("topup-wallet").value : "";
+  if (isTopUp && !walletNames[wallet]) {
+    agentFeedback.textContent = "Pilih dompet digital pelanggan terlebih dahulu.";
+    agentWalletOptions.setAttribute("aria-invalid", "true");
+    agentWalletOptions.querySelector("input").focus();
+    return;
+  }
   const phone = agentNumber.value;
   if (!/^08\d{8,11}$/.test(phone)) {
     agentFeedback.textContent = "Masukkan nomor HP yang diawali 08 dan berisi 10–13 angka.";
@@ -392,16 +426,16 @@ agentEntry.addEventListener("submit", event => {
     agentNumber.focus();
     return;
   }
-  if (!counterRun.agentProduct) {
-    agentFeedback.textContent = "Pilih nominal pulsa terlebih dahulu.";
-    agentNominals.querySelector("button").focus();
+  if (counterRun.agentProduct?.category !== agentPhone.dataset.app) {
+    agentFeedback.textContent = isTopUp ? "Pilih nominal saldo terlebih dahulu." : "Pilih nominal pulsa terlebih dahulu.";
+    agentNominals.querySelector("button:not([hidden])").focus();
     return;
   }
-  showAgentReview(phone, counterRun.agentProduct);
+  showAgentReview(phone, counterRun.agentProduct, wallet);
 });
 
-function showAgentReview(phone, product) {
-  counterRun.agentDraft = { phone, product };
+function showAgentReview(phone, product, wallet = "") {
+  counterRun.agentDraft = { phone, product, wallet };
   clearAgentError();
   renderAgentPhone();
   document.querySelector("#agent-review-title").focus();
@@ -411,18 +445,24 @@ document.querySelector("#agent-edit").addEventListener("click", () => {
   counterRun.agentDraft = null;
   clearAgentError();
   renderAgentPhone();
-  (currentOrder().agentPhone === "data" ? dataTitle : agentNumber).focus();
+  const app = currentOrder().agentPhone;
+  const walletField = agentWalletOptions.querySelector("input:checked");
+  (app === "data" ? dataTitle : app === "topup" ? walletField : agentNumber).focus();
 });
 
 document.querySelector("#agent-confirm").addEventListener("click", () => {
   if (!agentPhone.open || agentReview.hidden || !counterRun.agentDraft) return;
-  const { phone, product } = counterRun.agentDraft;
+  const { phone, product, wallet } = counterRun.agentDraft;
   const order = currentOrder();
   if (order.agentPhone === "pulsa" && (phone !== order.phone || product.id !== order.product)) {
     agentFeedback.textContent = "Nomor atau nominalnya belum sesuai dengan pesanan Nara. Periksa lagi sebelum lanjut.";
     return;
   }
-  if (canSell(product)) openPayment(product, phone);
+  if (order.agentPhone === "topup" && (wallet !== order.wallet || phone !== order.phone || product.id !== order.product)) {
+    agentFeedback.textContent = `Dompet digital, nomor, atau nominal belum sesuai dengan pesanan ${order.name}.`;
+    return;
+  }
+  if (canSell(product, agentFeedback)) openPayment(product, phone, wallet);
 });
 
 function currentOrder() {
@@ -921,17 +961,17 @@ window.addEventListener("keydown", event => {
   }
 });
 
-function canSell(product) {
+function canSell(product, status = feedback) {
   if (product.stock !== undefined && counterRun.stock[product.id] < 1) {
-    feedback.textContent = "Stok barang ini sudah habis.";
+    status.textContent = "Stok barang ini sudah habis.";
     return false;
   }
   if (product.stock === undefined && product.cost > counterRun.float) {
-    feedback.textContent = "Saldo agen belum cukup untuk mengirim pesanan ini.";
+    status.textContent = "Saldo agen belum cukup untuk mengirim pesanan ini.";
     return false;
   }
   if (product.price > currentOrder().tender) {
-    feedback.textContent = "Uang pelanggan belum cukup untuk pesanan ini.";
+    status.textContent = "Uang pelanggan belum cukup untuk pesanan ini.";
     return false;
   }
   return true;
@@ -1144,7 +1184,7 @@ warrantyReceipt.addEventListener("submit", event => {
   openPayment(product);
 });
 
-function openPayment(product, phone = "") {
+function openPayment(product, phone = "", wallet = "") {
   closeAgentPhone(false);
   const order = currentOrder();
   counterRun.draft = product;
@@ -1153,12 +1193,16 @@ function openPayment(product, phone = "") {
   document.querySelector("#counter-payment-submit").textContent = {
     pulsa: "Kirim pulsa & selesaikan",
     data: "Kirim paket data & selesaikan",
+    topup: "Isi saldo & selesaikan",
   }[order.agentPhone] ?? "Selesaikan penjualan";
   receiptPhoneRow.hidden = !order.phone;
   document.querySelector("#receipt-warranty-preview").hidden = !product.warrantyMonths;
   document.querySelector("#receipt-warranty-preview-serial").textContent = counterRun.warranty?.receiptSerial ?? "";
   document.querySelector("#receipt-phone").textContent = formatDestination(phone);
-  document.querySelector("#receipt-product").textContent = product.name;
+  document.querySelector("#receipt-product").textContent = wallet ? `${walletNames[wallet]} · ${rupiah(product.nominal)}` : product.name;
+  document.querySelector("#receipt-topup-fee-row").hidden = !wallet;
+  document.querySelector("#receipt-price-label").textContent = wallet ? "Total bayar" : "Harga jual";
+  document.querySelector("#receipt-topup-fee").textContent = rupiah(topUpFee);
   document.querySelector("#receipt-price").textContent = rupiah(product.price);
   document.querySelector("#receipt-tender").textContent = rupiah(order.tender);
   counterRun.change = [];
@@ -1211,6 +1255,7 @@ paymentForm.addEventListener("submit", event => {
   if (physical) consumeHeldStock(product.id);
   else counterRun.float -= product.cost;
   const receipt = { customer: order.id, price: product.price, profit };
+  if (product.category === "topup") receipt.wallet = counterRun.agentDraft.wallet;
   if (product.warrantyMonths) {
     receipt.serial = counterRun.warranty.receiptSerial;
     receipt.warrantyMonths = product.warrantyMonths;
@@ -1225,6 +1270,7 @@ paymentForm.addEventListener("submit", event => {
   document.querySelector("#receipt-message").textContent = {
     pulsa: "Pulsa berhasil dikirim.",
     data: "Paket data berhasil dikirim.",
+    topup: `Saldo ${walletNames[receipt.wallet]} ${rupiah(product.nominal)} berhasil diisi.`,
     aksesori: "Aksesori terjual.",
   }[product.category];
   if (receipt.serial) document.querySelector("#receipt-message").textContent = "Power bank terjual.";

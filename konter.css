@@ -263,6 +263,20 @@
   min-height:35px; padding:4px 6px; font:inherit; font-weight:700; cursor:pointer;
 }
 .agent-keypad :is([data-key="clear"],[data-key="delete"]) { font-size:.76rem; }
+.agent-wallet-options {
+  display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px;
+  min-width:0; margin:0 0 4px; padding:0; border:0;
+}
+.agent-wallet-options legend {
+  padding:0 0 4px; font-size:.76rem; font-weight:750; color:#24473a;
+}
+.agent-wallet-options label {
+  display:flex; align-items:center; gap:4px; min-height:34px; padding:0 6px;
+  border:1px solid #9aad91; border-radius:7px; background:#fbfaeb; cursor:pointer;
+}
+.agent-wallet-options input { margin:0; accent-color:#17543f; }
+.agent-wallet-options label:has(:checked) { background:#f1cd75; border-color:#8b6828; }
+.agent-wallet-options[aria-invalid="true"] label { border-color:#af342e; }
 .agent-nominals {
   border:0; padding:0; margin:4px 0; min-width:0;
   display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:4px;
