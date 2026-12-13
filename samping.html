@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#17241f">
+  <title>Konterku · Jalan di Depan Konter</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="sprites.js" defer></script>
+  <script src="side-environment.js" defer></script>
+  <script src="samping.js" defer></script>
+</head>
+<body>
+  <header class="header">
+    <div class="brand"><span class="logo" aria-hidden="true">K</span> Konterku</div>
+    <a class="download" href="mainkan.html">Mainkan uji jalan</a>
+  </header>
+  <div hidden>
+    <img data-art="alya-poses" src="assets/alya-poses.webp" alt="">
+    <img data-art="alya-langkah" src="assets/alya-langkah.webp" alt="">
+    <img data-art="arga-poses" src="assets/arga-poses.webp" alt="">
+    <img data-art="arga-langkah" src="assets/arga-langkah.webp" alt="">
+    <img data-art="alya-transisi" src="assets/alya-transisi.webp" alt="">
+    <img data-art="arga-transisi" src="assets/arga-transisi.webp" alt="">
+    <img data-art="alya-tumpuan" src="assets/alya-tumpuan.webp" alt="">
+    <img data-art="arga-tumpuan" src="assets/arga-tumpuan.webp" alt="">
+  </div>
+  <main>
+    <div class="intro">
+      <h1>Jelajah Komplek</h1>
+      <p id="scene-intro">Tahan arah jalan sampai ujung layar untuk berpindah ruas.</p>
+    </div>
+    <div class="layout">
+      <section class="stage" aria-label="Area uji jalan tampak samping">
+        <div class="scene side-scene">
+          <canvas id="world" width="960" height="540" aria-label="Jalan tampak samping di depan konter pulsa"></canvas>
+          <div class="scene-label"><span aria-hidden="true"></span><b id="scene-name">Depan Konter</b></div>
+          <button class="inspect" id="shortcut" type="button" hidden aria-keyshortcuts="E"><kbd>E</kbd> <span>Lewat gang pintas</span></button>
+          <div class="status"><strong id="player-name">Alya</strong><span id="movement">Memuat adegan…</span></div>
+        </div>
+        <div class="stage-controls">
+          <div class="instructions"><strong>Kontrol gerak</strong><span>A / D atau ← / → untuk berjalan.</span></div>
+          <div class="dpad" role="group" aria-label="Kontrol arah">
+            <button type="button" data-move="left" aria-label="Jalan ke kiri">←</button>
+            <button type="button" data-move="right" aria-label="Jalan ke kanan">→</button>
+          </div>
+          <button type="button" class="reset" id="reset">Kembali ke konter</button>
+        </div>
+      </section>
+      <aside aria-label="Karakter dan pilihan putaran">
+        <h2>Karakter</h2>
+        <div class="characters" role="group" aria-label="Pilih karakter">
+          <button type="button" data-character="alya" aria-pressed="true">
+            <span class="portrait"><img src="assets/alya.png" alt=""></span><strong>Alya</strong>
+          </button>
+          <button type="button" data-character="arga" aria-pressed="false">
+            <span class="portrait"><img src="assets/arga.png" alt=""></span><strong>Arga</strong>
+          </button>
+        </div>
+        <div class="turn-options">
+          <h2>Pose tengah saat berbalik</h2>
+          <div class="turn-choices" role="group" aria-label="Pilih pose tengah">
+            <button type="button" data-turn="down" aria-pressed="true">Depan</button>
+            <button type="button" data-turn="up" aria-pressed="false">Belakang</button>
+          </div>
+        </div>
+        <label class="environment-motion"><input id="ambient" type="checkbox" checked> Gerak suasana</label>
+        <div class="place-heading"><h2>Rute keliling</h2></div>
+        <ol class="places side-route" aria-label="Rute keliling komplek"></ol>
+        <div class="place-heading"><h2>Jalan Besar</h2></div>
+        <ol class="places side-route main-road" aria-label="Lokasi di Jalan Besar"></ol>
+      </aside>
+    </div>
+  </main>
+</body>
+</html>

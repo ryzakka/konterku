@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#14241c">
+  <title>Konterku · Jelajah Komplek</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="mainkan.css">
+  <script src="sprites.js" defer></script>
+  <script src="side-environment.js" defer></script>
+  <script src="samping.js" defer></script>
+  <script src="mainkan.js" defer></script>
+</head>
+<body class="play-page">
+  <div hidden>
+    <img data-art="alya-poses" src="assets/alya-poses.webp" alt="">
+    <img data-art="alya-langkah" src="assets/alya-langkah.webp" alt="">
+    <img data-art="arga-poses" src="assets/arga-poses.webp" alt="">
+    <img data-art="arga-langkah" src="assets/arga-langkah.webp" alt="">
+    <img data-art="alya-transisi" src="assets/alya-transisi.webp" alt="">
+    <img data-art="arga-transisi" src="assets/arga-transisi.webp" alt="">
+    <img data-art="alya-tumpuan" src="assets/alya-tumpuan.webp" alt="">
+    <img data-art="arga-tumpuan" src="assets/arga-tumpuan.webp" alt="">
+  </div>
+  <section class="title-screen" id="title-screen" aria-labelledby="game-title">
+    <img class="title-art" src="assets/gang.webp" alt="">
+    <div class="title-content">
+      <h1 id="game-title">Konterku</h1>
+      <p class="title-subtitle">Jelajah Komplek</p>
+      <h2>Pilih karakter</h2>
+      <div class="character-picker" role="group" aria-label="Pilih karakter">
+        <button type="button" data-character="alya" aria-pressed="true">
+          <span class="selection-portrait"><img src="assets/alya.png" alt=""></span><strong>Alya</strong>
+        </button>
+        <button type="button" data-character="arga" aria-pressed="false">
+          <span class="selection-portrait"><img src="assets/arga.png" alt=""></span><strong>Arga</strong>
+        </button>
+      </div>
+      <button type="button" class="primary" id="start" disabled>Mulai menjelajah</button>
+      <p id="load-status" role="status">Memuat lingkungan…</p>
+    </div>
+  </section>
+
+  <main id="game-screen" class="game-screen" hidden>
+    <section class="game-view" aria-label="Jelajah Komplek">
+      <div class="game-viewport">
+        <canvas id="world" width="960" height="540" tabindex="-1" aria-label="Area jalan tampak samping"></canvas>
+        <div class="game-location">
+          <span id="scene-name" aria-live="polite">Depan Konter</span>
+          <span id="scene-intro" class="visually-hidden"></span>
+        </div>
+        <button id="pause" class="hud-button pause-button" type="button" aria-keyshortcuts="Escape">Jeda <kbd>Esc</kbd></button>
+        <button id="shortcut" class="hud-button portal-button" type="button" aria-keyshortcuts="E" hidden>
+          <kbd>E</kbd> <span>Lewat gang pintas</span>
+        </button>
+      </div>
+      <div class="game-controls">
+        <div class="game-player">
+          <span class="hud-face" aria-hidden="true">
+            <img id="hud-portrait" src="assets/alya.png" data-alternate="assets/arga.png" alt="">
+          </span>
+          <div><strong id="player-name">Alya</strong><small>A / D atau ← / → untuk jalan</small></div>
+          <span id="movement" class="visually-hidden">Memuat adegan…</span>
+        </div>
+        <div class="walk-buttons" role="group" aria-label="Kontrol jalan">
+          <button class="hud-button walk-button" type="button" data-move="left" aria-label="Jalan ke kiri">
+            <span aria-hidden="true">←</span><small data-destination></small>
+          </button>
+          <button class="hud-button walk-button" type="button" data-move="right" aria-label="Jalan ke kanan">
+            <small data-destination></small><span aria-hidden="true">→</span>
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <dialog class="pause-menu" id="pause-menu" aria-labelledby="pause-title">
+    <h2 id="pause-title">Jeda</h2>
+    <button type="button" class="primary" id="resume" autofocus>Lanjut jalan</button>
+    <button type="button" class="hud-button" id="reset">Kembali ke konter</button>
+    <button type="button" class="hud-button" id="return-title">Kembali ke judul</button>
+    <label class="pause-motion"><input id="ambient" type="checkbox" checked> Animasi lingkungan</label>
+  </dialog>
+</body>
+</html>
