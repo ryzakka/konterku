@@ -42,7 +42,7 @@ function showScene(id, from = 0, time = 0, entryX) {
   fadeStarted = time;
   document.querySelector("#scene-name").textContent = scene.nama;
   document.querySelector("#scene-intro").textContent = id === "depan-konter"
-    ? scene.suasana + " Rumah ada di kiri. Tekan E saat pilihan masuk muncul."
+    ? scene.suasana + " Kost ada di kiri. Tekan E saat pilihan masuk muncul."
     : scene.suasana;
   for (const list of routeLists) {
     for (const row of list.children) row.dataset.active = row.dataset.scene === id;
@@ -59,12 +59,12 @@ function showScene(id, from = 0, time = 0, entryX) {
 
 function nearbyExit() {
   if (scene?.id === "depan-konter" && player.x < 228) {
-    return { id: "rumah-pemain", direction: 1, entryX: 174, label: "Masuk rumah" };
+    return { id: "rumah-pemain", direction: 1, entryX: 110, label: "Masuk kost" };
   }
   if (scene?.id === "rumah-pemain") {
-    if (player.x < 247) return { id: "depan-konter", direction: 1, entryX: 180, label: "Keluar ke gang" };
-    if (player.x >= 505 && player.x <= 590) return { action: "catatan", label: "Baca catatan" };
-    if (player.x > 721) return { action: "istirahat", label: "Istirahat" };
+    if (player.x < 143) return { id: "depan-konter", direction: 1, entryX: 180, label: "Keluar ke gang" };
+    if (player.x >= 416 && player.x <= 543) return { action: "catatan", label: "Baca catatan" };
+    if (player.x >= 175 && player.x <= 358) return { action: "istirahat", label: "Istirahat" };
     return null;
   }
   if (scene?.id === "swalayan-mandiri" && player.x < 185) {
@@ -305,8 +305,9 @@ function animate(time) {
   sideSceneProps?.draw(context, scene.id, ambientTime);
   const x = player.x / scale;
   const characterHeight = heightInScene(scene, player.character);
-  ellipse(context, "#241e1d70", x, environment.garisPijak + 1, characterHeight * .126, characterHeight * .032);
-  drawSprite(context, player.character, facing, pose, x, environment.garisPijak, characterHeight);
+  const groundY = scene.garisPijak ?? environment.garisPijak;
+  ellipse(context, "#241e1d70", x, groundY + 1, characterHeight * .126, characterHeight * .032);
+  drawSprite(context, player.character, facing, pose, x, groundY, characterHeight);
   drawSideForeground(context, environment, scene, ambientTime);
   context.restore();
   const fade = fadeStarted ? Math.max(0, 1 - (time - fadeStarted) / 230) : 0;
