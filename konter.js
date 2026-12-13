@@ -11,12 +11,8 @@ const agentNumber = document.querySelector("#agent-number");
 const agentNominals = document.querySelector("#agent-nominals");
 const agentReview = document.querySelector("#agent-review");
 const agentFeedback = document.querySelector("#agent-feedback");
-const orderForm = document.querySelector("#pulse-order");
 const paymentForm = document.querySelector("#pulse-payment");
 const successPanel = document.querySelector("#pulse-success");
-const phoneField = document.querySelector("#pulse-phone");
-const productShelf = document.querySelector("#counter-products");
-const categoryButtons = [...document.querySelectorAll(".product-categories button")];
 const counterQueue = document.querySelector("#counter-queue");
 const counterNext = document.querySelector("#counter-next");
 const counterSummary = document.querySelector("#counter-summary");
@@ -36,7 +32,6 @@ const warrantyTest = document.querySelector("#warranty-test");
 const warrantyReplace = document.querySelector("#warranty-replace");
 const warrantyReceipt = document.querySelector("#warranty-receipt");
 const warrantySerial = document.querySelector("#warranty-serial");
-const orderNext = document.querySelector("#counter-order-next");
 const editOrder = document.querySelector("#pulse-edit");
 const receiptPhoneRow = document.querySelector("#receipt-phone-row");
 const changeField = document.querySelector("#pulse-change");
@@ -58,30 +53,22 @@ const profileIconSources = Object.fromEntries(
     .map(image => [image.dataset.variant, image]),
 );
 const counterStep = document.querySelector("#counter-step");
-const counterTool = document.querySelector("#counter-tool");
-const toolLabel = document.querySelector("#counter-tool-label");
-const toolArt = document.querySelector("#counter-tool-art");
-const counterTools = {
-  phone: "Ambil HP agen",
-  cable: "Lihat rak kabel",
-  bank: "Ambil power bank",
-};
+const counterObjects = document.querySelector("#counter-objects");
+const objectStatus = document.querySelector("#counter-object-status");
 const powerBankUnits = [
   { box: "PB10-K031", device: "PB10-K013", charges: true },
   { box: "PB10-K034", device: "PB10-K034", charges: false },
   { box: "PB10-K043", device: "PB10-K043", charges: true },
 ];
 const products = [
-  { id: "pulsa-5", category: "pulsa", art: "pulsa", name: "Pulsa Rp5.000", nominal: 5000, cost: 4800, price: 6500 },
-  { id: "pulsa-10", category: "pulsa", art: "pulsa", name: "Pulsa Rp10.000", nominal: 10000, cost: 9800, price: 12000 },
-  { id: "pulsa-20", category: "pulsa", art: "pulsa", name: "Pulsa Rp20.000", nominal: 20000, cost: 19600, price: 22000 },
-  { id: "data-3", category: "data", art: "data", name: "3 GB · 7 hari", quota: 3, days: 7, cost: 12500, price: 15000 },
-  { id: "data-6", category: "data", art: "data", name: "6 GB · 14 hari", quota: 6, days: 14, cost: 17500, price: 22000 },
-  { id: "data-8", category: "data", art: "data", name: "8 GB · 30 hari", quota: 8, days: 30, cost: 23500, price: 28000 },
-  { id: "data-12", category: "data", art: "data", name: "12 GB · 30 hari", quota: 12, days: 30, cost: 31500, price: 38000 },
-  { id: "usb-c", category: "aksesori", art: "usb-c", name: "Kabel USB-C", cost: 13500, price: 22000, stock: 2 },
-  { id: "micro-usb", category: "aksesori", art: "micro-usb", name: "Kabel Micro-USB", cost: 9500, price: 16000, stock: 2 },
-  { id: "power-bank", category: "aksesori", name: "Power bank 10.000 mAh", cost: 74000, price: 95000, stock: powerBankUnits.length, warrantyMonths: 6 },
+  { id: "pulsa-5", category: "pulsa", name: "Pulsa Rp5.000", nominal: 5000, cost: 4800, price: 6500 },
+  { id: "pulsa-10", category: "pulsa", name: "Pulsa Rp10.000", nominal: 10000, cost: 9800, price: 12000 },
+  { id: "pulsa-20", category: "pulsa", name: "Pulsa Rp20.000", nominal: 20000, cost: 19600, price: 22000 },
+  { id: "data-3", category: "data", name: "3 GB · 7 hari", quota: 3, days: 7, cost: 12500, price: 15000 },
+  { id: "data-6", category: "data", name: "6 GB · 14 hari", quota: 6, days: 14, cost: 17500, price: 22000 },
+  { id: "data-8", category: "data", name: "8 GB · 30 hari", quota: 8, days: 30, cost: 23500, price: 28000 },
+  { id: "data-12", category: "data", name: "12 GB · 30 hari", quota: 12, days: 30, cost: 31500, price: 38000 },
+  ...shelfStock.map(product => ({ ...product, category: "aksesori" })),
 ];
 const orders = [
   {
@@ -105,6 +92,16 @@ const orders = [
     warranty: true,
     request: "Aku balik lagi. Ada power bank 10.000 mAh yang bergaransi? Tolong dites dulu, ya. Ini seratus ribu.",
     thanks: "Sip, HP-ku bisa ngecas. Struk garansinya aku simpan, ya.",
+  },
+  {
+    id: "nara-voucher", portrait: "nara", name: "Nara", product: "voucher-gim", tender: 25000,
+    request: "Mau satu voucher gim Rp20.000 buat hadiah. Ini uang Rp25.000, ya.",
+    thanks: "Terima kasih! Aku simpan vouchernya buat hadiah.",
+  },
+  {
+    id: "bu-tatik-charger", portrait: "bu-tatik", name: "Bu Tatik", product: "charger-usb-c", tender: 50000,
+    request: "Ibu sekalian beli kepala charger USB-C, yang port-nya kecil dan oval. Ini Rp50.000.",
+    thanks: "Yang ini cocok sama kabel yang tadi. Makasih, ya.",
   },
 ];
 const rupiahFormatter = new Intl.NumberFormat("id-ID", { maximumFractionDigits: 0 });
@@ -323,81 +320,44 @@ function currentOrder() {
   return orders[counterRun.index];
 }
 
-function renderProducts() {
-  for (const button of categoryButtons) {
-    button.setAttribute("aria-pressed", String(button.dataset.category === counterRun.category));
+function updateCounterObjects() {
+  for (const button of counterObjects.querySelectorAll("button[data-object]")) {
+    button.disabled = customerMoment !== "standing";
   }
-  const visibleProducts = products.filter(product => product.category === counterRun.category && !product.warrantyMonths);
-  productShelf.replaceChildren(...visibleProducts.map(product => {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = "product-card";
-    button.dataset.product = product.id;
-    button.setAttribute("aria-pressed", String(counterRun.product === product.id));
-    const art = counterAssets.querySelector(`[data-product-art="${product.art}"]`).cloneNode();
-    const name = document.createElement("strong");
-    name.textContent = product.name;
-    const price = document.createElement("span");
-    price.textContent = rupiah(product.price);
-    button.append(art, name, price);
-    if (product.stock !== undefined) {
-      const stock = document.createElement("small");
-      stock.textContent = `Stok ${counterRun.stock[product.id]}`;
-      button.disabled = counterRun.stock[product.id] === 0;
-      button.append(stock);
-    }
-    return button;
-  }));
+  updateShelf();
 }
-
-function selectProduct(productId) {
-  counterRun.product = productId;
-  const product = products.find(item => item.id === productId);
-  document.querySelector("#pulse-price").textContent = product ? rupiah(product.price) : "—";
-  for (const button of productShelf.querySelectorAll("button")) {
-    button.setAttribute("aria-pressed", String(button.dataset.product === productId));
-  }
-  productShelf.removeAttribute("aria-invalid");
-  feedback.textContent = "";
-}
-
-categoryButtons.forEach(button => button.addEventListener("click", () => {
-  if (counterRun.category === button.dataset.category) return;
-  counterRun.category = button.dataset.category;
-  selectProduct(null);
-  renderProducts();
-}));
-productShelf.addEventListener("click", event => {
-  const button = event.target.closest("[data-product]");
-  if (button) selectProduct(button.dataset.product);
-});
 
 function updateBalances() {
   document.querySelector("#counter-cash").textContent = rupiah(counterRun.cash);
   document.querySelector("#counter-float").textContent = rupiah(counterRun.float);
+  shelfCash.textContent = rupiah(counterRun.cash);
 }
 
 function renderCounterStage() {
   const { stage } = counterRun;
   const takingOrder = stage === "order" && customerMoment === "standing" && counterRun.toolOpen;
   const order = currentOrder();
-  orderForm.hidden = !takingOrder || Boolean(order.agentPhone);
   agentPhone.hidden = !takingOrder || !order.agentPhone;
   inspectionPanel.hidden = stage !== "inspection" || customerMoment !== "standing";
   warrantyBench.hidden = stage !== "warranty" || customerMoment !== "standing" || !counterRun.toolOpen;
-  counterTool.hidden = customerMoment !== "standing" || counterRun.toolOpen || (stage !== "order" && stage !== "warranty");
-  counterScreen.dataset.stage = counterTool.hidden ? stage : "desk";
+  const lookingForObject = stage === "checkout" ||
+    (stage === "inspection" && counterRun.inspection?.step === "bench") ||
+    (stage === "warranty" && counterRun.warranty?.phase === "connect" && counterRun.toolOpen);
+  const shopping = customerMoment === "standing" && !counterRun.toolOpen && (stage === "order" || stage === "warranty");
+  counterScreen.dataset.stage = shopping || lookingForObject ? "desk" : stage;
+  updateCounterObjects();
   paymentForm.hidden = stage !== "payment" || customerMoment !== "standing";
   successPanel.hidden = stage !== "success";
   counterSummary.hidden = stage !== "summary";
   counterNext.hidden = stage !== "success" || customerMoment !== "gone";
   counterNext.textContent = counterRun.index === orders.length - 1 ? "Lihat ringkasan giliran" : "Pelanggan berikutnya";
   counterQueue.textContent = stage === "summary" ? "Giliran selesai" : `Pelanggan ${counterRun.index + 1} / ${orders.length}`;
-  counterStep.hidden = !counterTool.hidden;
+  counterStep.hidden = shopping;
   counterStep.querySelector("span").textContent = {
-    order: takingOrder ? ({ pulsa: "Isi pulsa Nara", data: "Paket data Rafi" }[order.agentPhone] ?? "Katalog konter") : "Menunggu pelanggan",
+    order: takingOrder ? ({ pulsa: "Isi pulsa Nara", data: "Paket data Rafi" }[order.agentPhone] ?? "Pilih barang di rak") : "Menunggu pelanggan",
     inspection: "Periksa kabel",
     warranty: customerMoment === "standing" ? "Power bank bergaransi" : "Menunggu pelanggan",
+    checkout: "Terima pembayaran",
     payment: "Pembayaran",
     success: "Transaksi selesai",
     summary: "Ringkasan giliran",
@@ -443,7 +403,8 @@ function setCounterStage(stage) {
   counterRun.stage = stage;
   renderCounterStage();
   feedback.textContent = "";
-  for (const input of [phoneField, productShelf, changeField]) input.removeAttribute("aria-invalid");
+  objectStatus.textContent = "";
+  changeField.removeAttribute("aria-invalid");
 }
 
 function setCustomerMoment(moment) {
@@ -523,16 +484,12 @@ async function walkCustomer(direction) {
 function prepareCustomer() {
   cancelCustomerMotion();
   const order = currentOrder();
-  orderForm.reset();
   paymentForm.reset();
   counterRun.toolOpen = false;
-  const tool = order.agentPhone ? "phone" : order.warranty ? "bank" : "cable";
-  toolArt.src = counterAssets.querySelector(`[data-tool="${tool}"]`).src;
-  toolLabel.textContent = counterTools[tool];
-  counterRun.category = order.agentPhone || order.warranty ? "pulsa" : "aksesori";
+  counterRun.picked = null;
   counterRun.draft = null;
   counterRun.inspection = null;
-  counterRun.warranty = order.warranty ? { index: 0, phase: "serials", receiptSerial: "" } : null;
+  counterRun.warranty = order.warranty ? { index: counterRun.warrantyIndex, phase: "serials", receiptSerial: "" } : null;
   if (order.warranty) {
     warrantyReceipt.reset();
     renderWarranty();
@@ -544,10 +501,6 @@ function prepareCustomer() {
   agentEntry.reset();
   clearAgentError();
   renderAgentPhone();
-  orderNext.textContent = order.phone ? "Lanjut ke pembayaran" : "Periksa kabel";
-  selectProduct(null);
-  renderProducts();
-  document.querySelector("#counter-phone").hidden = !order.phone;
   customerName.textContent = order.name;
   customerLine.textContent = `“${order.request}”`;
   customerIdle.src = counterAssets.querySelector(`[data-customer="${order.portrait ?? order.id}"]`).src;
@@ -555,22 +508,84 @@ function prepareCustomer() {
   setCounterStage(order.warranty ? "warranty" : "order");
 }
 
+const startingStock = Object.fromEntries(shelfStock.map(product => [product.id, product.stock]));
+
 function resetCounter() {
-  const startingStock = products.filter(product => product.stock !== undefined)
-    .map(product => [product.id, product.stock]);
   counterRun = {
     cash: 50000, float: 100000, stage: "order", draft: null,
-    index: 0, receipts: [], stock: Object.fromEntries(startingStock),
+    index: 0, receipts: [], stock: { ...startingStock }, warrantyIndex: 0, restockSpent: 0,
+    displays: initialDisplays(startingStock),
   };
   prepareCustomer();
   updateBalances();
 }
+setupShelf();
 resetCounter();
-counterTool.addEventListener("click", () => {
-  counterRun.toolOpen = true;
-  renderCounterStage();
-  counterStep.focus();
+counterObjects.addEventListener("click", event => {
+  const button = event.target.closest("[data-object]");
+  if (!button) return;
+  const id = button.dataset.object;
+  const { stage, inspection, warranty } = counterRun;
+  const order = currentOrder();
+  objectStatus.textContent = "";
+  if (customerMoment !== "standing") return;
+
+  if (stage === "checkout" && id === "cash") {
+    setCounterStage("payment");
+    changeField.focus();
+    return;
+  }
+  if (stage === "inspection" && inspection.step === "bench" && id === "tester") {
+    inspection.step = "test";
+    renderInspection();
+    renderCounterStage();
+    testerPorts[0].focus();
+    return;
+  }
+  if (stage === "warranty" && counterRun.toolOpen && warranty.phase === "connect" && id === "test-phone") {
+    warranty.phase = "connected";
+    renderWarranty();
+    renderCounterStage();
+    warrantyTest.focus();
+    return;
+  }
+
+  if (stage === "order" && !counterRun.toolOpen && order.agentPhone && id === "phone") {
+    counterRun.toolOpen = true;
+    renderCounterStage();
+    counterStep.focus();
+    return;
+  }
+  objectStatus.textContent = "Benda itu belum diperlukan untuk langkah ini.";
 });
+
+function deliverShelfItem() {
+  const { picked } = counterRun;
+  const order = currentOrder();
+  if (!picked || picked.slot === null || customerMoment !== "standing") {
+    shelfStatus.textContent = "Tunggu pelanggan mendekat ke etalase.";
+    return false;
+  }
+  const product = products.find(item => item.id === picked.id);
+  const requested = products.find(item => item.id === order.product);
+  if (order.agentPhone || (requested?.cable ? !product.cable : product.id !== order.product)) {
+    shelfStatus.textContent = `Barang itu berbeda dari pesanan ${order.name}.`;
+    return false;
+  }
+  if (!canSell(product)) {
+    shelfStatus.textContent = feedback.textContent;
+    return false;
+  }
+  if (order.warranty) {
+    counterRun.toolOpen = true;
+    renderCounterStage();
+  } else if (product.cable) {
+    openCableInspection(product);
+  } else {
+    openPayment(product);
+  }
+  return true;
+}
 
 const shiftSaveKey = "konterku.shift.v1";
 
@@ -581,9 +596,10 @@ function readShiftSave(slot) {
     const save = JSON.parse(slotValue ?? legacyValue);
     if (!save || !["alya", "arga"].includes(save.character) || !Array.isArray(save.receipts) ||
         save.receipts.length > orders.length || !Number.isInteger(save.cash) || !Number.isInteger(save.float) ||
-        !save.stock || !products.filter(product => product.stock !== undefined).every(product =>
-          Number.isInteger(save.stock[product.id]) && save.stock[product.id] >= 0) ||
-        !Number.isInteger(save.warrantyIndex) || save.warrantyIndex < 0 || save.warrantyIndex >= powerBankUnits.length) return null;
+        !save.stock || !shelfStock.every(({ id }) =>
+          save.stock[id] === undefined || (Number.isSafeInteger(save.stock[id]) && save.stock[id] >= 0)) ||
+        !Number.isInteger(save.warrantyIndex) || save.warrantyIndex < 0 ||
+        (save.restockSpent !== undefined && (!Number.isInteger(save.restockSpent) || save.restockSpent < 0))) return null;
     if (!save.receipts.every((receipt, index) =>
       receipt?.customer === orders[index].id && Number.isInteger(receipt.price) && Number.isInteger(receipt.profit))) return null;
     return save;
@@ -594,11 +610,11 @@ function readShiftSave(slot) {
 
 function saveShift() {
   if (!playing || activeSaveSlot === null) return;
-  const { cash, float, stock, receipts, warranty } = counterRun;
+  const { cash, float, stock, receipts, warrantyIndex, restockSpent, displays } = counterRun;
   try {
     localStorage.setItem(`${shiftSaveKey}.${activeSaveSlot}`, JSON.stringify({
       character: player.character, cash, float, stock, receipts,
-      warrantyIndex: warranty?.index ?? 0,
+      warrantyIndex, restockSpent, displays,
       lanterns: { state: lanternStory, hung: [...hungLanterns] },
     }));
   } catch {
@@ -608,13 +624,14 @@ function saveShift() {
 
 function restoreCounter(save) {
   cancelCustomerMotion();
-  const { cash, float, stock, receipts, warrantyIndex } = save;
-  counterRun = { cash, float, stock, receipts, index: Math.min(receipts.length, orders.length - 1), stage: "order" };
+  const { cash, float, receipts, warrantyIndex, restockSpent = 0 } = save;
+  const stock = { ...startingStock, ...save.stock };
+  counterRun = {
+    cash, float, stock, receipts, warrantyIndex, restockSpent,
+    displays: restoreDisplays(save.displays, stock),
+    index: Math.min(receipts.length, orders.length - 1), stage: "order",
+  };
   prepareCustomer();
-  if (counterRun.warranty) {
-    counterRun.warranty.index = warrantyIndex;
-    renderWarranty();
-  }
   updateBalances();
   if (receipts.length === orders.length) {
     setCustomerMoment("gone");
@@ -628,6 +645,7 @@ function openCounter() {
   pauseSideWalk(true);
   gameScreen.hidden = true;
   counterScreen.hidden = false;
+  showShelfFace(false, false, false);
   counterHeading.focus();
   if (customerMoment === "pending") admitCustomer();
 }
@@ -652,7 +670,7 @@ function leaveCounter() {
 counterEntry.addEventListener("click", openCounter);
 leaveCounterButton.addEventListener("click", leaveCounter);
 window.addEventListener("keydown", event => {
-  if (naraDialog.open || event.repeat || event.altKey || event.ctrlKey || event.metaKey) return;
+  if (naraDialog.open || supplier.open || event.repeat || event.altKey || event.ctrlKey || event.metaKey) return;
   if (event.key.toLowerCase() === "f" && !gameScreen.hidden && !counterEntry.hidden) {
     event.preventDefault();
     openCounter();
@@ -668,7 +686,7 @@ function rejectCounterInput(field, message) {
   field.focus();
 }
 
-for (const input of [phoneField, changeField]) {
+for (const input of [changeField]) {
   input.addEventListener("input", () => {
     input.removeAttribute("aria-invalid");
     feedback.textContent = "";
@@ -701,6 +719,7 @@ const inspectionInstructions = {
   compare: "Bandingkan ujung kabel pilihan dengan kabel lama Bu Tatik.",
   permission: "Ujung kabelnya cocok. Minta izin Bu Tatik sebelum membuka segel.",
   sealed: "Bu Tatik sudah mengizinkan. Buka segel untuk mengambil kabel.",
+  bench: "Segel terbuka. Pilih alat tes di atas etalase.",
   test: "Ketuk port yang sesuai dengan ujung kabel.",
   passed: "Lampu hijau menyala. Kabel lulus tes dan siap dijual.",
 };
@@ -709,9 +728,10 @@ function renderInspection(message) {
   const { step, product, back } = counterRun.inspection;
   const comparison = ["compare", "permission", "sealed"].includes(step);
   const testing = step === "test" || step === "passed";
+  const opened = testing || step === "bench";
   inspectionArt(document.querySelector("#inspection-box"), `${product.id}-${back ? "belakang" : "depan"}`, product.name);
   document.querySelector("#inspection-side").textContent = `Kemasan ${back ? "belakang" : "depan"}`;
-  inspectionSeal.hidden = !back || testing;
+  inspectionSeal.hidden = !back || opened;
   document.querySelector("#inspection-comparison").hidden = !comparison;
   document.querySelector("#inspection-tester").hidden = !testing;
   document.querySelector("#inspection-led").hidden = step !== "passed";
@@ -723,8 +743,8 @@ function renderInspection(message) {
     port.disabled = step === "passed";
     port.setAttribute("aria-pressed", String(step === "passed" && port.dataset.port === product.id));
   }
-  inspectionPackageFlip.disabled = testing;
-  inspectionBack.hidden = testing;
+  inspectionPackageFlip.disabled = opened;
+  inspectionBack.hidden = opened;
   inspectionAction.textContent = {
     compare: "Cocokkan ujung kabel", permission: "Minta izin Bu Tatik",
     sealed: "Buka segel", passed: "Lanjut ke pembayaran",
@@ -752,9 +772,10 @@ inspectionPackageFlip.addEventListener("click", () => {
 
 inspectionBack.addEventListener("click", () => {
   counterRun.inspection = null;
+  counterRun.picked = null;
   customerLine.textContent = `“${currentOrder().request}”`;
   setCounterStage("order");
-  productShelf.querySelector('[aria-pressed="true"]')?.focus();
+  showShelfFace(true);
 });
 
 inspectionAction.addEventListener("click", () => {
@@ -762,7 +783,7 @@ inspectionAction.addEventListener("click", () => {
   switch (inspection.step) {
     case "compare":
       if (inspection.product.id !== currentOrder().product) {
-        renderInspection("Ujung kabel ini berbeda dari kabel lama Bu Tatik. Kembali ke katalog untuk pilih kabel lain.");
+        renderInspection("Ujung kabel ini berbeda dari kabel lama Bu Tatik. Kembalikan ke rak dan ambil kabel lain.");
         return;
       }
       inspection.step = "permission";
@@ -772,14 +793,17 @@ inspectionAction.addEventListener("click", () => {
       inspection.step = "sealed";
       break;
     case "sealed":
-      inspection.step = "test";
+      inspection.step = "bench";
       break;
     case "passed":
       openPayment(inspection.product);
       return;
   }
   renderInspection();
-  if (inspection.step === "test") testerPorts[0].focus();
+  if (inspection.step === "bench") {
+    renderCounterStage();
+    counterStep.focus();
+  }
 });
 
 for (const port of testerPorts) {
@@ -796,10 +820,17 @@ for (const port of testerPorts) {
   });
 }
 
+function powerBankUnit(index) {
+  const unit = powerBankUnits[index];
+  if (unit) return unit;
+  const serial = `PB10-K${String(index + 51).padStart(3, "0")}`;
+  return { box: serial, device: serial, charges: true };
+}
+
 const warrantyInstructions = {
   serials: "Bandingkan nomor seri di kotak dan bodi power bank.",
   mismatch: "Seri kotak dan perangkat berbeda. Pisahkan unit ini.",
-  connect: "Seri cocok. Sambungkan power bank ke HP uji.",
+  connect: "Seri cocok. Pilih HP uji di atas etalase untuk menyambungkannya.",
   connected: "HP uji tersambung. Nyalakan power bank dan lihat apakah HP mengisi daya.",
   failed: "HP uji tidak mengisi daya. Pisahkan unit ini.",
   receipt: "HP uji mengisi daya. Salin nomor seri perangkat ke struk garansi.",
@@ -807,8 +838,8 @@ const warrantyInstructions = {
 
 function renderWarranty(message) {
   const { index, phase } = counterRun.warranty;
-  const unit = powerBankUnits[index];
-  const testing = ["connect", "connected", "failed", "receipt"].includes(phase);
+  const unit = powerBankUnit(index);
+  const testing = ["connected", "failed", "receipt"].includes(phase);
   document.querySelector("#warranty-box-serial").textContent = unit.box;
   document.querySelector("#warranty-device-serial").textContent = unit.device;
   document.querySelector("#warranty-box").hidden = testing;
@@ -818,8 +849,8 @@ function renderWarranty(message) {
   warrantyBench.dataset.phase = phase;
   warrantyCompare.hidden = phase !== "serials";
   warrantyReplace.hidden = phase !== "mismatch" && phase !== "failed";
-  warrantyTest.hidden = phase !== "connect" && phase !== "connected";
-  warrantyTest.textContent = phase === "connect" ? "Sambungkan HP uji" : "Nyalakan power bank";
+  warrantyTest.hidden = phase !== "connected";
+  warrantyTest.textContent = "Nyalakan power bank";
   warrantyReceipt.hidden = phase !== "receipt";
   warrantyStatus.textContent = message ?? warrantyInstructions[phase];
 }
@@ -828,7 +859,7 @@ warrantyCompare.addEventListener("click", event => {
   const answer = event.target.closest("[data-serial-match]")?.dataset.serialMatch;
   if (!answer || warrantyBench.hidden || warrantyCompare.hidden) return;
   const warranty = counterRun.warranty;
-  const { box, device } = powerBankUnits[warranty.index];
+  const { box, device } = powerBankUnit(warranty.index);
   const matches = box === device;
   if (matches !== (answer === "yes")) {
     renderWarranty("Baca lagi kedua label, termasuk urutan angka di bagian akhir.");
@@ -836,29 +867,29 @@ warrantyCompare.addEventListener("click", event => {
   }
   warranty.phase = matches ? "connect" : "mismatch";
   renderWarranty();
-  (matches ? warrantyTest : warrantyReplace).focus();
+  renderCounterStage();
+  (matches ? counterStep : warrantyReplace).focus();
 });
 
 warrantyReplace.addEventListener("click", () => {
   const warranty = counterRun.warranty;
   if (warrantyBench.hidden || !["mismatch", "failed"].includes(warranty.phase)) return;
-  counterRun.stock[currentOrder().product]--;
+  consumeHeldStock(currentOrder().product);
   warranty.index++;
+  counterRun.warrantyIndex = warranty.index;
   warranty.phase = "serials";
+  counterRun.toolOpen = false;
+  renderWarranty();
+  renderCounterStage();
   saveShift();
-  renderWarranty("Unit tadi dipisahkan dari stok jual. Periksa seri pada unit berikutnya.");
-  warrantyCompare.querySelector("button").focus();
+  showShelfFace(true);
+  shelfStatus.textContent = "Unit tadi dipisahkan. Ambil power bank berikutnya dari etalase.";
 });
 
 warrantyTest.addEventListener("click", () => {
   if (warrantyBench.hidden || warrantyTest.hidden) return;
   const warranty = counterRun.warranty;
-  if (warranty.phase === "connect") {
-    warranty.phase = "connected";
-    renderWarranty();
-    return;
-  }
-  warranty.phase = powerBankUnits[warranty.index].charges ? "receipt" : "failed";
+  warranty.phase = powerBankUnit(warranty.index).charges ? "receipt" : "failed";
   renderWarranty();
   (warranty.phase === "receipt" ? warrantySerial : warrantyReplace).focus();
 });
@@ -872,7 +903,7 @@ warrantyReceipt.addEventListener("submit", event => {
   event.preventDefault();
   if (warrantyBench.hidden || counterRun.warranty?.phase !== "receipt") return;
   const warranty = counterRun.warranty;
-  const expected = powerBankUnits[warranty.index].device;
+  const expected = powerBankUnit(warranty.index).device;
   if (warrantySerial.value.trim().toUpperCase() !== expected) {
     warrantySerial.setAttribute("aria-invalid", "true");
     renderWarranty("Nomor pada struk harus sama dengan nomor seri perangkat.");
@@ -885,32 +916,11 @@ warrantyReceipt.addEventListener("submit", event => {
   openPayment(product);
 });
 
-orderForm.addEventListener("submit", event => {
-  event.preventDefault();
-  if (orderForm.hidden) return;
-  const order = currentOrder();
-  const product = products.find(item => item.id === counterRun.product);
-  if (!order.phone && product?.stock !== undefined) {
-    if (canSell(product)) openCableInspection(product);
-    return;
-  }
-  if (product?.id !== order.product) {
-    rejectCounterInput(productShelf, `Pilih produk sesuai permintaan ${order.name}.`);
-    return;
-  }
-  const phone = phoneField.value.trim().replace(/[\s-]/g, "");
-  if (order.phone && phone !== order.phone) {
-    rejectCounterInput(phoneField, `Cek lagi nomor tujuan yang disebut ${order.name}.`);
-    return;
-  }
-  if (canSell(product)) openPayment(product, phone);
-});
-
 function openPayment(product, phone = "") {
   const order = currentOrder();
   counterRun.draft = product;
   editOrder.textContent = order.warranty ? "Kembali ke struk garansi" :
-    order.agentPhone ? "Kembali ke HP agen" : order.phone ? "Ubah pesanan" : "Kembali ke alat tes";
+    order.agentPhone ? "Kembali ke HP agen" : counterRun.inspection ? "Kembali ke alat tes" : "Kembalikan ke rak";
   document.querySelector("#counter-payment-submit").textContent = {
     pulsa: "Kirim pulsa & selesaikan",
     data: "Kirim paket data & selesaikan",
@@ -923,8 +933,9 @@ function openPayment(product, phone = "") {
   document.querySelector("#receipt-price").textContent = rupiah(product.price);
   document.querySelector("#receipt-tender").textContent = rupiah(order.tender);
   paymentForm.reset();
-  setCounterStage("payment");
-  changeField.focus();
+  setCounterStage("checkout");
+  objectStatus.textContent = "Pilih baki kasir untuk menerima pembayaran.";
+  counterStep.focus();
 }
 
 editOrder.addEventListener("click", () => {
@@ -940,7 +951,12 @@ editOrder.addEventListener("click", () => {
     return;
   }
   setCounterStage("order");
-  (currentOrder().agentPhone ? document.querySelector("#agent-review-title") : currentOrder().phone ? phoneField : productShelf).focus();
+  if (currentOrder().agentPhone) {
+    document.querySelector("#agent-review-title").focus();
+  } else {
+    counterRun.picked = null;
+    showShelfFace(true);
+  }
 });
 
 paymentForm.addEventListener("submit", event => {
@@ -958,7 +974,7 @@ paymentForm.addEventListener("submit", event => {
   const physical = product.stock !== undefined;
   const profit = product.price - product.cost;
   counterRun.cash += product.price;
-  if (physical) counterRun.stock[product.id]--;
+  if (physical) consumeHeldStock(product.id);
   else counterRun.float -= product.cost;
   const receipt = { customer: order.id, price: product.price, profit };
   if (product.warrantyMonths) {
@@ -969,6 +985,7 @@ paymentForm.addEventListener("submit", event => {
     document.querySelector("#receipt-warranty-period").textContent = `${receipt.warrantyMonths} bulan`;
   }
   counterRun.receipts.push(receipt);
+  counterRun.picked = null;
   document.querySelector("#receipt-warranty").hidden = !receipt.serial;
   counterRun.draft = null;
   document.querySelector("#receipt-message").textContent = {
@@ -1016,17 +1033,18 @@ counterNext.addEventListener("click", () => {
 });
 
 function showShiftSummary() {
-  const { receipts, stock } = counterRun;
+  const { receipts, stock, warrantyIndex, restockSpent } = counterRun;
   const revenue = receipts.reduce((total, receipt) => total + receipt.price, 0);
   const profit = receipts.reduce((total, receipt) => total + receipt.profit, 0);
   fillCounterSummary("#counter-totals", [
     ["Transaksi", `${receipts.length} / ${orders.length}`],
     ["Omzet", rupiah(revenue)],
-    ["Laba", rupiah(profit)],
+    ["Laba penjualan", rupiah(profit)],
+    ["Belanja stok", rupiah(restockSpent)],
   ]);
   const stockRows = products.filter(product => product.stock !== undefined)
     .map(product => [product.name, `${stock[product.id]} unit`]);
-  if (counterRun.warranty?.index) stockRows.push(["Power bank dipisahkan", `${counterRun.warranty.index} unit`]);
+  if (warrantyIndex) stockRows.push(["Power bank dipisahkan", `${warrantyIndex} unit`]);
   fillCounterSummary("#counter-stock", stockRows);
   const warrantySale = receipts.find(receipt => receipt.serial);
   const warrantyBook = document.querySelector("#counter-warranty-book");

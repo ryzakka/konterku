@@ -1,0 +1,153 @@
+{
+  "ukuranAdegan": [
+    1672,
+    941
+  ],
+  "latar": "latar.webp",
+  "papan": {
+    "aset": "papan-rak.png",
+    "x": 254,
+    "y": 158,
+    "lebar": 1142,
+    "tinggi": 413
+  },
+  "asetKait": "kait.png",
+  "ukuranKait": [
+    35,
+    21
+  ],
+  "kelompok": [
+    {
+      "id": "usb-c",
+      "nama": "USB-C",
+      "aset": "../inspeksi-kabel/usb-c-depan.png",
+      "label": [
+        520,
+        204
+      ],
+      "kait": [
+        [
+          416,
+          237
+        ],
+        [
+          520,
+          237
+        ],
+        [
+          624,
+          237
+        ]
+      ],
+      "tinggi": 112,
+      "awal": 3
+    },
+    {
+      "id": "micro-usb",
+      "nama": "Micro-USB",
+      "aset": "../inspeksi-kabel/micro-usb-depan.png",
+      "label": [
+        1130,
+        204
+      ],
+      "kait": [
+        [
+          1026,
+          237
+        ],
+        [
+          1130,
+          237
+        ],
+        [
+          1234,
+          237
+        ]
+      ],
+      "tinggi": 112,
+      "awal": 2
+    },
+    {
+      "id": "aplikasi",
+      "nama": "Voucher aplikasi",
+      "nominal": "Rp50.000",
+      "aset": "voucher-aplikasi.png",
+      "label": [
+        468,
+        383
+      ],
+      "kait": [
+        [
+          416,
+          416
+        ],
+        [
+          520,
+          416
+        ]
+      ],
+      "tinggi": 110,
+      "awal": 2
+    },
+    {
+      "id": "gim",
+      "nama": "Voucher gim",
+      "nominal": "Rp20.000",
+      "aset": "voucher-gim.png",
+      "label": [
+        824,
+        383
+      ],
+      "kait": [
+        [
+          772,
+          416
+        ],
+        [
+          876,
+          416
+        ]
+      ],
+      "tinggi": 110,
+      "awal": 1
+    },
+    {
+      "id": "internet",
+      "nama": "Voucher internet",
+      "nominal": "Rp15.000",
+      "aset": "voucher-internet.png",
+      "label": [
+        1182,
+        383
+      ],
+      "kait": [
+        [
+          1130,
+          416
+        ],
+        [
+          1234,
+          416
+        ]
+      ],
+      "tinggi": 110,
+      "awal": 2
+    }
+  ],
+  "properti": [
+    {
+      "aset": "../inspeksi-kabel/alat-tes-mati.png",
+      "x": 293,
+      "y": 540,
+      "lebar": 158,
+      "tinggi": 115
+    },
+    {
+      "aset": "../power-bank/kotak.webp",
+      "x": 1483,
+      "y": 527,
+      "lebar": 64,
+      "tinggi": 85
+    }
+  ]
+}

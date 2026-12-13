@@ -1,0 +1,117 @@
+{
+  "satuanJangkar": "proporsi gambar, dari kiri atas",
+  "produk": [
+    {
+      "id": "charger-usb-a",
+      "nama": "Charger USB-A",
+      "aset": "charger-usb-a.png",
+      "tempat": "gantung",
+      "ukuran": [
+        347,
+        448
+      ],
+      "jangkar": [
+        0.5,
+        0.108
+      ]
+    },
+    {
+      "id": "charger-usb-c",
+      "nama": "Charger USB-C",
+      "aset": "charger-usb-c.png",
+      "tempat": "gantung",
+      "ukuran": [
+        330,
+        448
+      ],
+      "jangkar": [
+        0.5,
+        0.112
+      ]
+    },
+    {
+      "id": "adaptor-otg",
+      "nama": "Adaptor OTG",
+      "aset": "adaptor-otg.png",
+      "tempat": "gantung",
+      "ukuran": [
+        215,
+        448
+      ],
+      "jangkar": [
+        0.5,
+        0.113
+      ]
+    },
+    {
+      "id": "tempered-glass",
+      "nama": "Tempered glass",
+      "aset": "tempered-glass.png",
+      "tempat": "gantung",
+      "ukuran": [
+        226,
+        448
+      ],
+      "jangkar": [
+        0.5,
+        0.088
+      ]
+    },
+    {
+      "id": "casing",
+      "nama": "Casing HP",
+      "aset": "casing.png",
+      "tempat": "gantung",
+      "ukuran": [
+        273,
+        448
+      ],
+      "jangkar": [
+        0.5,
+        0.086
+      ]
+    },
+    {
+      "id": "earphone-kabel",
+      "nama": "Earphone kabel",
+      "aset": "earphone-kabel.png",
+      "tempat": "gantung",
+      "ukuran": [
+        218,
+        448
+      ],
+      "jangkar": [
+        0.5,
+        0.091
+      ]
+    },
+    {
+      "id": "earbuds-tws",
+      "nama": "Earbuds TWS",
+      "aset": "earbuds-tws.png",
+      "tempat": "etalase",
+      "ukuran": [
+        384,
+        401
+      ],
+      "jangkar": [
+        0.5,
+        0.96
+      ]
+    },
+    {
+      "id": "dudukan-hp",
+      "nama": "Dudukan HP",
+      "aset": "dudukan-hp.png",
+      "tempat": "etalase",
+      "ukuran": [
+        384,
+        431
+      ],
+      "jangkar": [
+        0.5,
+        0.97
+      ]
+    }
+  ]
+}
