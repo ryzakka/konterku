@@ -38,7 +38,12 @@ const warrantyReceipt = document.querySelector("#warranty-receipt");
 const warrantySerial = document.querySelector("#warranty-serial");
 const editOrder = document.querySelector("#pulse-edit");
 const receiptPhoneRow = document.querySelector("#receipt-phone-row");
-const changeField = document.querySelector("#pulse-change");
+const counterScene = document.querySelector(".counter-scene");
+const cashierScene = document.querySelector(".cashier-scene");
+const drawerPieces = [...document.querySelectorAll("[data-change]")];
+const changeTotal = document.querySelector("#change-total");
+const undoChange = document.querySelector("#undo-change");
+const exchangeChange = document.querySelector("#exchange-change");
 const feedback = document.querySelector("#counter-feedback span");
 const frontFeedback = document.querySelector("#front-counter-feedback");
 const cashierFeedback = document.querySelector("#cashier-feedback");
@@ -114,6 +119,8 @@ const orders = [
 ];
 const rupiahFormatter = new Intl.NumberFormat("id-ID", { maximumFractionDigits: 0 });
 const rupiah = amount => `Rp${rupiahFormatter.format(amount)}`;
+const denominations = drawerPieces.map(piece => Number(piece.dataset.change));
+const startingDrawer = { 100000: 0, 50000: 0, 20000: 1, 10000: 1, 5000: 1, 2000: 5, 1000: 4, 500: 2 };
 let counterRun;
 let customerMoment;
 let motionVersion = 0;
@@ -353,6 +360,82 @@ function updateBalances() {
   document.querySelector("#cashier-cash").textContent = rupiah(counterRun.cash);
 }
 
+function selectedChange() {
+  return counterRun.change.reduce((total, value) => total + value, 0);
+}
+
+function addToDrawer(stock, amount) {
+  for (const value of denominations) {
+    stock[value] += Math.floor(amount / value);
+    amount %= value;
+  }
+}
+
+function canMakeChange(amount) {
+  if (amount === 0) return true;
+  const totals = new Set([0]);
+  for (const value of denominations) {
+    const count = Math.min(counterRun.drawer[value], Math.floor(amount / value));
+    for (const total of [...totals]) {
+      for (let n = 1; n <= count && total + n * value <= amount; n++) totals.add(total + n * value);
+    }
+    if (totals.has(amount)) return true;
+  }
+  return false;
+}
+
+function renderDrawer(takingPayment) {
+  const { drawer, change } = counterRun;
+  changeTotal.value = rupiah(selectedChange());
+  for (const piece of drawerPieces) {
+    const value = Number(piece.dataset.change);
+    const remaining = drawer[value] - change.filter(selected => selected === value).length;
+    piece.dataset.count = remaining;
+    piece.style.setProperty("--stack-depth", Math.min(12, Math.max(0, remaining - 1)));
+    piece.querySelector(".drawer-count").textContent = remaining;
+    const unit = value < 2000 ? "koin" : "lembar";
+    piece.setAttribute("aria-label", `Ambil ${rupiah(value)}, tersisa ${remaining} ${unit}`);
+    piece.disabled = !takingPayment || remaining === 0;
+  }
+  undoChange.disabled = change.length === 0;
+  exchangeChange.hidden = !takingPayment || canMakeChange(currentOrder().tender - counterRun.draft.price);
+}
+
+function updateSelectedChange() {
+  feedback.textContent = "";
+  renderDrawer(true);
+}
+
+for (const piece of drawerPieces) {
+  piece.addEventListener("click", () => {
+    if (cashierView.hidden || piece.disabled) return;
+    counterRun.change.push(Number(piece.dataset.change));
+    updateSelectedChange();
+    if (piece.disabled) undoChange.focus({ preventScroll: true });
+  });
+}
+
+undoChange.addEventListener("click", () => {
+  if (cashierView.hidden || undoChange.disabled) return;
+  const value = counterRun.change.pop();
+  updateSelectedChange();
+  if (undoChange.disabled) drawerPieces.find(piece => Number(piece.dataset.change) === value).focus({ preventScroll: true });
+});
+
+exchangeChange.addEventListener("click", () => {
+  if (cashierView.hidden || exchangeChange.hidden) return;
+  const due = currentOrder().tender - counterRun.draft.price;
+  const total = denominations.reduce((sum, value) => sum + value * counterRun.drawer[value], 0);
+  if (total < due) return;
+  counterRun.drawer = Object.fromEntries(denominations.map(value => [value, 0]));
+  addToDrawer(counterRun.drawer, due);
+  addToDrawer(counterRun.drawer, total - due);
+  counterRun.change = [];
+  updateSelectedChange();
+  saveShift();
+  drawerPieces.find(piece => !piece.disabled).focus({ preventScroll: true });
+});
+
 function renderCounterStage() {
   const { stage } = counterRun;
   const takingOrder = stage === "order" && customerMoment === "standing" && counterRun.toolOpen;
@@ -369,6 +452,7 @@ function renderCounterStage() {
   const takingPayment = stage === "payment" && customerMoment === "standing";
   paymentForm.hidden = !takingPayment;
   cashierCheckout.hidden = !takingPayment;
+  renderDrawer(takingPayment);
   lookDown.classList.toggle("payment-ready", stage === "checkout" || takingPayment);
   successPanel.hidden = stage !== "success";
   counterSummary.hidden = stage !== "summary";
@@ -427,7 +511,6 @@ function setCounterStage(stage) {
   renderCounterStage();
   feedback.textContent = "";
   objectStatus.textContent = "";
-  changeField.removeAttribute("aria-invalid");
 }
 
 function setCustomerMoment(moment) {
@@ -507,7 +590,7 @@ async function walkCustomer(direction) {
 function prepareCustomer() {
   cancelCustomerMotion();
   const order = currentOrder();
-  paymentForm.reset();
+  counterRun.change = [];
   counterRun.toolOpen = false;
   counterRun.picked = null;
   counterRun.draft = null;
@@ -536,6 +619,7 @@ const startingStock = Object.fromEntries(shelfStock.map(product => [product.id, 
 function resetCounter() {
   counterRun = {
     cash: 50000, float: 100000, stage: "order", draft: null,
+    drawer: { ...startingDrawer },
     index: 0, receipts: [], stock: { ...startingStock }, warrantyIndex: 0, restockSpent: 0,
     displays: initialDisplays(startingStock),
   };
@@ -634,11 +718,11 @@ function readShiftSave(slot) {
 
 function saveShift() {
   if (!playing || activeSaveSlot === null) return;
-  const { cash, float, stock, receipts, warrantyIndex, restockSpent, displays } = counterRun;
+  const { cash, float, stock, receipts, warrantyIndex, restockSpent, displays, drawer } = counterRun;
   try {
     localStorage.setItem(`${shiftSaveKey}.${activeSaveSlot}`, JSON.stringify({
       character: player.character, cash, float, stock, receipts,
-      warrantyIndex, restockSpent, displays,
+      warrantyIndex, restockSpent, displays, drawer,
       lanterns: { state: lanternStory, hung: [...hungLanterns] },
     }));
   } catch {
@@ -652,6 +736,10 @@ function restoreCounter(save) {
   const stock = { ...startingStock, ...save.stock };
   counterRun = {
     cash, float, stock, receipts, warrantyIndex, restockSpent,
+    drawer: Object.fromEntries(denominations.map(value => {
+      const count = save.drawer?.[value];
+      return [value, Number.isSafeInteger(count) && count >= 0 ? count : startingDrawer[value]];
+    })),
     displays: restoreDisplays(save.displays, stock),
     index: Math.min(receipts.length, orders.length - 1), stage: "order",
   };
@@ -667,16 +755,19 @@ function openCashierView() {
   if (counterScreen.hidden || counterFront.hidden) return;
   cashierView.hidden = false;
   counterFront.hidden = true;
+  cashierScene.append(counterScene);
+  counterScene.inert = true;
   cashierFeedback.append(feedback.parentElement);
   if (counterRun.stage === "checkout" && customerMoment === "standing") setCounterStage("payment");
-  if (paymentForm.hidden || matchMedia("(pointer: coarse)").matches) lookUp.focus();
-  else changeField.focus({ preventScroll: true });
+  lookUp.focus({ preventScroll: true });
 }
 
 function closeCashierView(focus = true) {
   if (cashierView.hidden) return;
   cashierView.hidden = true;
   counterFront.hidden = false;
+  counterFront.prepend(counterScene);
+  counterScene.inert = false;
   frontFeedback.append(feedback.parentElement);
   if (focus) lookDown.focus();
 }
@@ -736,19 +827,6 @@ window.addEventListener("keydown", event => {
     leaveCounter();
   }
 });
-
-function rejectCounterInput(field, message) {
-  feedback.textContent = message;
-  field.setAttribute("aria-invalid", "true");
-  field.focus();
-}
-
-for (const input of [changeField]) {
-  input.addEventListener("input", () => {
-    input.removeAttribute("aria-invalid");
-    feedback.textContent = "";
-  });
-}
 
 function canSell(product) {
   if (product.stock !== undefined && counterRun.stock[product.id] < 1) {
@@ -989,7 +1067,7 @@ function openPayment(product, phone = "") {
   document.querySelector("#receipt-product").textContent = product.name;
   document.querySelector("#receipt-price").textContent = rupiah(product.price);
   document.querySelector("#receipt-tender").textContent = rupiah(order.tender);
-  paymentForm.reset();
+  counterRun.change = [];
   setCounterStage("checkout");
   objectStatus.textContent = "Lihat ke bawah untuk menerima pembayaran.";
   counterStep.focus();
@@ -998,6 +1076,7 @@ function openPayment(product, phone = "") {
 editOrder.addEventListener("click", () => {
   closeCashierView(false);
   counterRun.draft = null;
+  counterRun.change = [];
   if (counterRun.warranty?.phase === "receipt") {
     setCounterStage("warranty");
     warrantySerial.focus();
@@ -1022,15 +1101,18 @@ paymentForm.addEventListener("submit", event => {
   if (counterRun.stage !== "payment" || customerMoment !== "standing") return;
   const order = currentOrder();
   const product = counterRun.draft;
-  const change = changeField.value.trim().replace(/[.\s]/g, "");
-  if (!/^\d+$/.test(change) || Number(change) !== order.tender - product.price) {
-    rejectCounterInput(changeField, `Kembaliannya belum pas. Kurangi uang ${order.name} dengan harga jual.`);
+  const due = order.tender - product.price;
+  if (selectedChange() !== due) {
+    feedback.textContent = `Kembaliannya belum pas. ${order.name} perlu menerima ${rupiah(due)}.`;
     return;
   }
   if (!canSell(product)) return;
 
   const physical = product.stock !== undefined;
   const profit = product.price - product.cost;
+  for (const value of counterRun.change) counterRun.drawer[value]--;
+  addToDrawer(counterRun.drawer, order.tender);
+  counterRun.change = [];
   counterRun.cash += product.price;
   if (physical) consumeHeldStock(product.id);
   else counterRun.float -= product.cost;

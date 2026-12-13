@@ -345,6 +345,7 @@
       </section>
     </div>
     <section id="cashier-view" class="cashier-view" aria-labelledby="cashier-title" hidden>
+      <div class="cashier-scene" aria-hidden="true"></div>
       <header class="cashier-header">
         <button id="look-up" class="hud-button" type="button" aria-keyshortcuts="ArrowUp Escape">↑ Etalase depan</button>
         <h2 id="cashier-title">Laci kasir</h2>
@@ -353,18 +354,42 @@
       <div class="cashier-work">
         <figure class="cashier-art" aria-label="Laci kasir dilihat dari atas">
           <img src="assets/konter/kasir/laci-menunduk.png" width="960" height="680" alt="Laci terbuka dengan enam slot uang kertas dan satu kompartemen koin">
-          <div class="drawer-money" aria-hidden="true">
+          <div class="drawer-money" role="group" aria-label="Pecahan uang di laci">
             <div class="drawer-notes">
-              <div class="drawer-note"><img src="assets/konter/kasir/rp-100000.png" alt=""></div>
-              <div class="drawer-note"><img src="assets/konter/kasir/rp-50000.png" alt=""></div>
-              <div class="drawer-note"><img src="assets/konter/kasir/rp-20000.png" alt=""></div>
-              <div class="drawer-note"><img src="assets/konter/kasir/rp-10000.png" alt=""></div>
-              <div class="drawer-note"><img src="assets/konter/kasir/rp-5000.png" alt=""></div>
-              <div class="drawer-note"><img src="assets/konter/kasir/rp-2000.png" alt=""></div>
+              <button class="drawer-piece" type="button" data-change="100000" aria-label="Ambil Rp100.000" disabled>
+                <span class="drawer-stack"><img src="assets/konter/kasir/rp-100000.png" alt="" draggable="false"></span>
+                <span class="drawer-count" aria-hidden="true"></span>
+              </button>
+              <button class="drawer-piece" type="button" data-change="50000" aria-label="Ambil Rp50.000" disabled>
+                <span class="drawer-stack"><img src="assets/konter/kasir/rp-50000.png" alt="" draggable="false"></span>
+                <span class="drawer-count" aria-hidden="true"></span>
+              </button>
+              <button class="drawer-piece" type="button" data-change="20000" aria-label="Ambil Rp20.000" disabled>
+                <span class="drawer-stack"><img src="assets/konter/kasir/rp-20000.png" alt="" draggable="false"></span>
+                <span class="drawer-count" aria-hidden="true"></span>
+              </button>
+              <button class="drawer-piece" type="button" data-change="10000" aria-label="Ambil Rp10.000" disabled>
+                <span class="drawer-stack"><img src="assets/konter/kasir/rp-10000.png" alt="" draggable="false"></span>
+                <span class="drawer-count" aria-hidden="true"></span>
+              </button>
+              <button class="drawer-piece" type="button" data-change="5000" aria-label="Ambil Rp5.000" disabled>
+                <span class="drawer-stack"><img src="assets/konter/kasir/rp-5000.png" alt="" draggable="false"></span>
+                <span class="drawer-count" aria-hidden="true"></span>
+              </button>
+              <button class="drawer-piece" type="button" data-change="2000" aria-label="Ambil Rp2.000" disabled>
+                <span class="drawer-stack"><img src="assets/konter/kasir/rp-2000.png" alt="" draggable="false"></span>
+                <span class="drawer-count" aria-hidden="true"></span>
+              </button>
             </div>
             <div class="drawer-coins">
-              <img src="assets/konter/kasir/rp-1000.png" alt="">
-              <img src="assets/konter/kasir/rp-500.png" alt="">
+              <button class="drawer-piece" type="button" data-change="1000" aria-label="Ambil Rp1.000" disabled>
+                <span class="drawer-stack"><img src="assets/konter/kasir/rp-1000.png" alt="" draggable="false"></span>
+                <span class="drawer-count" aria-hidden="true"></span>
+              </button>
+              <button class="drawer-piece" type="button" data-change="500" aria-label="Ambil Rp500" disabled>
+                <span class="drawer-stack"><img src="assets/konter/kasir/rp-500.png" alt="" draggable="false"></span>
+                <span class="drawer-count" aria-hidden="true"></span>
+              </button>
             </div>
           </div>
           <img class="drawer-foreground" src="assets/konter/kasir/laci-lapisan-depan.png" width="960" height="680" alt="">
@@ -378,8 +403,14 @@
               <div><dt>Uang pelanggan</dt><dd id="receipt-tender"></dd></div>
               <div id="receipt-warranty-preview" hidden><dt>Nomor seri</dt><dd id="receipt-warranty-preview-serial"></dd></div>
             </dl>
-            <label for="pulse-change">Kembalian (Rp)</label>
-            <input id="pulse-change" type="text" inputmode="numeric" autocomplete="off" placeholder="Masukkan jumlah" maxlength="12" required>
+            <div class="change-total">
+              <span>Kembalian diambil</span>
+              <output id="change-total" aria-live="polite">Rp0</output>
+            </div>
+            <div class="change-actions">
+              <button id="undo-change" class="hud-button" type="button" disabled>Kembalikan terakhir</button>
+              <button id="exchange-change" class="hud-button" type="button" hidden>Tukar pecahan</button>
+            </div>
             <button id="counter-payment-submit" class="primary" type="submit">Selesaikan penjualan</button>
             <button id="pulse-edit" class="hud-button" type="button">Ubah pesanan</button>
           </form>
