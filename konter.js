@@ -658,6 +658,7 @@ function admitCustomer() {
 }
 
 function leaveCounter() {
+  finishShelfDrag(null, true);
   cancelCustomerMotion();
   if (customerMoment === "arriving") setCustomerMoment("pending");
   if (customerMoment === "thanking" || customerMoment === "leaving") setCustomerMoment("gone");

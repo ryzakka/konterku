@@ -17,7 +17,7 @@ const shelfStock = [
 
 const counterFront = document.querySelector(".counter-view");
 const shelfView = document.querySelector("#counter-shelf");
-const shelfScene = document.querySelector("#shelf-scene");
+const shelfScroller = document.querySelector(".shelf-scroll");
 const shelfGroups = document.querySelector("#shelf-groups");
 const shelfStatus = document.querySelector("#shelf-status");
 const shelfCash = document.querySelector("#shelf-cash");
@@ -40,9 +40,13 @@ const shelfSlots = [
 ];
 const shelfButtons = [];
 const basketButtons = new Map();
+let shelfDrag = null;
+let suppressShelfClick = false;
 
 function productImage(id) {
-  return shelfAssets.querySelector(`[data-rack="${id}"]`).cloneNode();
+  const image = shelfAssets.querySelector(`[data-rack="${id}"]`).cloneNode();
+  image.draggable = false;
+  return image;
 }
 
 function initialDisplays(stock) {
@@ -127,6 +131,11 @@ function renderPile(pile, id, quantity) {
   }
 }
 
+function spotAcceptsProduct(index, product) {
+  const stack = counterRun.displays[index];
+  return Boolean(product.glass) === shelfSlots[index].glass && (!stack || stack.id === product.id);
+}
+
 function updateShelf() {
   const { picked, cash, displays } = counterRun;
   shelfCash.textContent = rupiah(cash);
@@ -145,8 +154,7 @@ function updateShelf() {
     const name = stack ? shelfStock.find(item => item.id === stack.id).name : "";
     button.dataset.sku = stack?.id ?? "";
     button.dataset.count = String(quantity);
-    button.dataset.accepts = String(Boolean(heldProduct) && Boolean(heldProduct.glass) === shelfSlots[index].glass &&
-      (!stack || stack.id === heldProduct.id));
+    button.dataset.accepts = String(Boolean(heldProduct) && spotAcceptsProduct(index, heldProduct));
     button.setAttribute("aria-label", quantity ? `${name}, ${quantity} unit` : `Tempat kosong ${index + 1}`);
     renderPile(pile, stack?.id, quantity);
   }
@@ -183,6 +191,7 @@ function consumeHeldStock(productId) {
 }
 
 function showShelfFace(show, carry = false, focus = true) {
+  if (!show && shelfDrag) finishShelfDrag(null, true);
   if (!show && carry && !carryButton.hidden && !deliverShelfItem()) return;
   counterFront.hidden = show;
   shelfView.hidden = !show;
@@ -208,11 +217,7 @@ document.querySelector("#leave-from-shelf").addEventListener("click", () => leav
 basket.addEventListener("click", () => {
   const { picked } = counterRun;
   if (picked && shelfEditable()) {
-    if (picked.slot !== null) removeDisplayedUnit(picked.slot);
-    counterRun.picked = null;
-    updateShelf();
-    saveShift();
-    shelfStatus.textContent = "Barang disimpan di keranjang.";
+    putHeldInBasket();
     return;
   }
   basketTray.hidden = !basketTray.hidden;
@@ -234,30 +239,162 @@ shelfGroups.addEventListener("click", event => {
   const button = event.target.closest("[data-slot-index]");
   if (!button || !shelfEditable()) return;
   const index = Number(button.dataset.slotIndex);
+  if (counterRun.picked) {
+    if (!placeHeldOnShelf(index)) {
+      shelfStatus.textContent = "Pilih tempat kosong yang sesuai atau tumpukan dengan produk yang sama.";
+    }
+    return;
+  }
+  const target = counterRun.displays[index];
+  if (!target) return;
+  counterRun.picked = { id: target.id, slot: index };
+  updateShelf();
+});
+
+function placeHeldOnShelf(index) {
   const { picked, displays } = counterRun;
-  const target = displays[index];
-  if (!picked) {
-    if (!target) return;
-    counterRun.picked = { id: target.id, slot: index };
-    updateShelf();
-    return;
-  }
-  if (picked.slot === index) {
-    counterRun.picked = null;
-    updateShelf();
-    return;
-  }
   const product = shelfStock.find(item => item.id === picked.id);
-  if (Boolean(product.glass) !== shelfSlots[index].glass || (target && target.id !== picked.id)) {
-    shelfStatus.textContent = "Pilih tempat kosong yang sesuai atau tumpukan dengan produk yang sama.";
-    return;
+  if (!spotAcceptsProduct(index, product)) return false;
+  if (picked.slot !== index) {
+    if (picked.slot !== null) removeDisplayedUnit(picked.slot);
+    const quantity = (displays[index]?.quantity ?? 0) + 1;
+    displays[index] = { id: picked.id, quantity };
+    saveShift();
   }
-  if (picked.slot !== null) removeDisplayedUnit(picked.slot);
-  displays[index] = { id: picked.id, quantity: (target?.quantity ?? 0) + 1 };
+  counterRun.picked = null;
+  updateShelf();
+  return true;
+}
+
+function putHeldInBasket() {
+  if (counterRun.picked.slot !== null) removeDisplayedUnit(counterRun.picked.slot);
   counterRun.picked = null;
   updateShelf();
   saveShift();
+  shelfStatus.textContent = "Barang disimpan di keranjang.";
+}
+
+function dragShelfSource(target) {
+  const fromBasket = target.closest("[data-basket-product]");
+  if (fromBasket && !fromBasket.hidden) return { id: fromBasket.dataset.basketProduct, slot: null };
+  const fromShelf = target.closest("[data-slot-index]");
+  if (!fromShelf) return null;
+  const slot = Number(fromShelf.dataset.slotIndex);
+  const stack = counterRun.displays[slot];
+  return stack ? { id: stack.id, slot } : null;
+}
+
+function shelfDropTarget(x, y) {
+  const button = document.elementFromPoint(x, y)?.closest("[data-slot-index],#open-stock-basket");
+  return button && shelfView.contains(button) ? button : null;
+}
+
+function trackShelfDrag() {
+  const drag = shelfDrag;
+  if (!drag?.ghost) return;
+  const bounds = shelfScroller.getBoundingClientRect();
+  if (drag.y >= bounds.top && drag.y <= bounds.bottom) {
+    const edge = 48;
+    if (drag.x >= bounds.left && drag.x < bounds.left + edge) {
+      shelfScroller.scrollLeft -= (bounds.left + edge - drag.x) / 4;
+    } else if (drag.x <= bounds.right && drag.x > bounds.right - edge) {
+      shelfScroller.scrollLeft += (drag.x - bounds.right + edge) / 4;
+    }
+  }
+  const target = shelfDropTarget(drag.x, drag.y);
+  if (drag.target !== target) {
+    drag.target?.removeAttribute("data-drag-over");
+    drag.target = target;
+    if (target) target.dataset.dragOver = target === basket || target.dataset.accepts === "true" ? "valid" : "invalid";
+  }
+  drag.frame = requestAnimationFrame(trackShelfDrag);
+}
+
+function shelfGhostPosition(x, y) {
+  return `translate(${x}px, ${y}px) translate(-50%, -50%)`;
+}
+
+shelfView.addEventListener("pointerdown", event => {
+  if (!event.isPrimary || event.button !== 0 || shelfDrag) return;
+  suppressShelfClick = false;
+  if (!shelfEditable() || counterRun.picked) return;
+  const item = dragShelfSource(event.target);
+  if (!item) return;
+  shelfDrag = {
+    pointerId: event.pointerId, item,
+    startX: event.clientX, startY: event.clientY,
+  };
 });
+
+shelfView.addEventListener("pointermove", event => {
+  const drag = shelfDrag;
+  if (!drag || event.pointerId !== drag.pointerId) return;
+  if (!drag.ghost) {
+    if (Math.hypot(event.clientX - drag.startX, event.clientY - drag.startY) < 7) return;
+    shelfView.setPointerCapture(event.pointerId);
+    suppressShelfClick = true;
+    shelfView.dataset.dragging = "true";
+    counterRun.picked = drag.item;
+    drag.ghost = productImage(drag.item.id);
+    drag.ghost.className = "shelf-drag-ghost";
+    shelfView.append(drag.ghost);
+    updateShelf();
+    drag.frame = requestAnimationFrame(trackShelfDrag);
+  }
+  drag.x = event.clientX;
+  drag.y = event.clientY;
+  drag.ghost.style.transform = shelfGhostPosition(drag.x, drag.y);
+});
+
+function finishShelfDrag(event, cancelled = false) {
+  const drag = shelfDrag;
+  if (!drag || (event && event.pointerId !== drag.pointerId)) return;
+  shelfDrag = null;
+  if (!drag.ghost) return;
+  // On phones, restoring the action buttons can shift the shelf below the pointer.
+  const target = cancelled || !shelfEditable() ? null : shelfDropTarget(event.clientX, event.clientY);
+  cancelAnimationFrame(drag.frame);
+  drag.target?.removeAttribute("data-drag-over");
+  delete shelfView.dataset.dragging;
+  if (shelfView.hasPointerCapture(drag.pointerId)) shelfView.releasePointerCapture(drag.pointerId);
+
+  if (target === basket) {
+    putHeldInBasket();
+    drag.ghost.remove();
+    return;
+  }
+  if (target && placeHeldOnShelf(Number(target.dataset.slotIndex))) {
+    drag.ghost.remove();
+    return;
+  }
+
+  counterRun.picked = null;
+  updateShelf();
+  if (!cancelled) shelfStatus.textContent = "Paket kembali ke tempat semula.";
+  const origin = drag.item.slot === null ? basketButtons.get(drag.item.id) : shelfButtons[drag.item.slot].button;
+  const bounds = origin.getBoundingClientRect();
+  if (motionPreference.matches || !bounds.width || !bounds.height) {
+    drag.ghost.remove();
+    return;
+  }
+  drag.ghost.animate(
+    [{ transform: drag.ghost.style.transform }, { transform: shelfGhostPosition(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2), opacity: 0 }],
+    { duration: 160, easing: "ease-out" },
+  ).finished.then(() => drag.ghost.remove(), () => drag.ghost.remove());
+}
+
+window.addEventListener("pointerup", event => finishShelfDrag(event));
+window.addEventListener("pointercancel", event => finishShelfDrag(event, true));
+shelfView.addEventListener("lostpointercapture", event => {
+  if (event.target === shelfView) finishShelfDrag(event, true);
+});
+window.addEventListener("blur", () => finishShelfDrag(null, true));
+shelfView.addEventListener("click", event => {
+  if (!suppressShelfClick || !event.detail) return;
+  suppressShelfClick = false;
+  event.preventDefault();
+  event.stopPropagation();
+}, true);
 
 function renderSupplier() {
   const product = shelfStock.find(item => item.id === supplierProduct.value);
@@ -313,7 +450,11 @@ shelfSwipe(document.querySelector(".shelf-header"), -1, () => showShelfFace(fals
 window.addEventListener("keydown", event => {
   if (counterScreen.hidden || document.querySelector("dialog[open]") ||
       event.target.matches("input,select,textarea") || event.altKey || event.ctrlKey || event.metaKey) return;
-  if (event.key === "ArrowRight" && shelfView.hidden) {
+  if (event.key === "Escape" && shelfDrag?.ghost) {
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    finishShelfDrag(null, true);
+  } else if (event.key === "ArrowRight" && shelfView.hidden) {
     event.preventDefault();
     showShelfFace(true);
   } else if (event.key === "ArrowLeft" && !shelfView.hidden) {
