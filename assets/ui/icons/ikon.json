@@ -1,0 +1,89 @@
+{
+  "ukuran": [
+    24,
+    48,
+    96
+  ],
+  "ikon": [
+    {
+      "id": "panah-kiri",
+      "label": "Kiri",
+      "grup": "Navigasi"
+    },
+    {
+      "id": "panah-kanan",
+      "label": "Kanan",
+      "grup": "Navigasi"
+    },
+    {
+      "id": "jeda",
+      "label": "Jeda",
+      "grup": "Navigasi"
+    },
+    {
+      "id": "pengaturan",
+      "label": "Pengaturan",
+      "grup": "Navigasi"
+    },
+    {
+      "id": "peta",
+      "label": "Peta",
+      "grup": "Navigasi"
+    },
+    {
+      "id": "keluar",
+      "label": "Keluar",
+      "grup": "Navigasi"
+    },
+    {
+      "id": "dialog",
+      "label": "Dialog",
+      "grup": "Navigasi"
+    },
+    {
+      "id": "konter",
+      "label": "Konter",
+      "grup": "Navigasi"
+    },
+    {
+      "id": "pulsa",
+      "label": "Pulsa",
+      "grup": "Transaksi dan status"
+    },
+    {
+      "id": "kas",
+      "label": "Kas",
+      "grup": "Transaksi dan status"
+    },
+    {
+      "id": "saldo-agen",
+      "label": "Saldo agen",
+      "grup": "Transaksi dan status"
+    },
+    {
+      "id": "struk",
+      "label": "Struk",
+      "grup": "Transaksi dan status"
+    },
+    {
+      "id": "berhasil",
+      "label": "Berhasil",
+      "grup": "Transaksi dan status"
+    },
+    {
+      "id": "peringatan",
+      "label": "Peringatan",
+      "grup": "Transaksi dan status"
+    },
+    {
+      "id": "waktu",
+      "label": "Waktu",
+      "grup": "Transaksi dan status"
+    },
+    {
+      "id": "belanja",
+      "label": "Belanja",
+      "grup": "Transaksi dan status"
+    }
+  ]
+}

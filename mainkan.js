@@ -1,17 +1,28 @@
 const titleScreen = document.querySelector("#title-screen");
 const gameScreen = document.querySelector("#game-screen");
 const startButton = document.querySelector("#start");
+const splashScreen = document.querySelector("#splash-screen");
+const homeMenu = document.querySelector("#home-menu");
+const saveMenu = document.querySelector("#save-menu");
+const newGameMenu = document.querySelector("#new-game-menu");
+const openSaves = document.querySelector("#open-saves");
+const saveSlots = [...document.querySelectorAll(".save-slot")];
 const loadStatus = document.querySelector("#load-status");
 const pauseMenu = document.querySelector("#pause-menu");
+const mapMenu = document.querySelector("#map-menu");
 const portrait = document.querySelector("#hud-portrait");
 const portraits = { alya: portrait.getAttribute("src"), arga: portrait.dataset.alternate };
 let playing = false;
+let activeSaveSlot = null;
+let worldReady = false;
 
 pauseSideWalk(true);
 
 function enableStart() {
   loadStatus.textContent = "";
   startButton.disabled = false;
+  worldReady = true;
+  if (!saveMenu.hidden) renderSaveSlots();
 }
 
 document.addEventListener("sidewalkready", enableStart);
@@ -20,7 +31,51 @@ document.addEventListener("sidewalkerror", () => {
 });
 if (environment) enableStart();
 
-startButton.addEventListener("click", () => {
+function showTitlePage(page, focusTarget) {
+  titleScreen.hidden = false;
+  for (const menu of [homeMenu, saveMenu, newGameMenu]) menu.hidden = menu !== page;
+  focusTarget.focus();
+}
+
+function finishSplash() {
+  if (splashScreen.hidden) return;
+  clearTimeout(splashTimer);
+  splashScreen.hidden = true;
+  showTitlePage(homeMenu, openSaves);
+}
+
+const splashTimer = setTimeout(finishSplash, motionPreference.matches ? 600 : 1300);
+document.querySelector("#skip-splash").addEventListener("click", finishSplash);
+
+function renderSaveSlots() {
+  for (const button of saveSlots) {
+    const save = readShiftSave(Number(button.dataset.slot));
+    const slotPortrait = button.querySelector(".slot-portrait");
+    const progress = button.querySelector(".slot-progress");
+    button.disabled = !worldReady;
+    button.dataset.occupied = String(Boolean(save));
+    slotPortrait.hidden = !save;
+    progress.hidden = !save;
+    button.querySelector(".slot-name").textContent = save ? names[save.character] : "Kosong";
+    button.querySelector(".slot-action").textContent = save ? "Lanjutkan" : "Permainan baru";
+    if (!save) continue;
+    slotPortrait.querySelector("img").src = portraits[save.character];
+    progress.textContent = save.receipts.length === orders.length
+      ? "Giliran selesai"
+      : `${save.receipts.length} / ${orders.length} transaksi`;
+  }
+}
+
+function openSaveMenu() {
+  renderSaveSlots();
+  showTitlePage(saveMenu, document.querySelector("#save-title"));
+}
+
+openSaves.addEventListener("click", openSaveMenu);
+document.querySelector("#back-to-home").addEventListener("click", () => showTitlePage(homeMenu, openSaves));
+document.querySelector("#back-to-saves").addEventListener("click", openSaveMenu);
+
+function enterNeighborhood() {
   reset();
   portrait.src = portraits[player.character];
   playing = true;
@@ -28,36 +83,72 @@ startButton.addEventListener("click", () => {
   gameScreen.hidden = false;
   pauseSideWalk(false);
   world.focus();
-});
-
-function openPause() {
-  if (!playing || gameScreen.hidden || pauseMenu.open) return;
-  pauseSideWalk(true);
-  pauseMenu.showModal();
 }
 
-document.querySelector("#pause").addEventListener("click", openPause);
-window.addEventListener("keydown", event => {
-  if (event.key !== "Escape" || !playing || gameScreen.hidden || pauseMenu.open || event.repeat) return;
-  event.preventDefault();
-  openPause();
+startButton.addEventListener("click", () => {
+  if (newGameMenu.hidden || activeSaveSlot === null) return;
+  if (readShiftSave(activeSaveSlot)) {
+    openSaveMenu();
+    return;
+  }
+  enterNeighborhood();
+  resetCounter();
+  restoreLanternProgress();
+  saveShift();
 });
-function resumeWalk() {
-  pauseMenu.close();
+
+for (const button of saveSlots) {
+  button.addEventListener("click", () => {
+    activeSaveSlot = Number(button.dataset.slot);
+    const save = readShiftSave(activeSaveSlot);
+    if (!save) {
+      document.querySelector("#character-title").textContent = `Pilih karakter · Slot ${activeSaveSlot}`;
+      showTitlePage(newGameMenu, document.querySelector("#character-title"));
+      return;
+    }
+    characterButtons.find(choice => choice.dataset.character === save.character).click();
+    enterNeighborhood();
+    restoreCounter(save);
+    restoreLanternProgress(save.lanterns);
+  });
+}
+
+function openWalkMenu(menu) {
+  if (!playing || gameScreen.hidden || document.querySelector("dialog[open]")) return;
+  pauseSideWalk(true);
+  menu.showModal();
+}
+
+document.querySelector("#pause").addEventListener("click", () => openWalkMenu(pauseMenu));
+document.querySelector("#open-map").addEventListener("click", () => {
+  if (!scene) return;
+  document.querySelector("#map-current").textContent = `Lokasi saat ini · ${scene.nama}`;
+  openWalkMenu(mapMenu);
+});
+window.addEventListener("keydown", event => {
+  if (event.key !== "Escape" || !playing || gameScreen.hidden || document.querySelector("dialog[open]") || event.repeat) return;
+  event.preventDefault();
+  openWalkMenu(pauseMenu);
+});
+function resumeWalk(menu) {
+  menu.close();
   pauseSideWalk(false);
   world.focus();
 }
 
-pauseMenu.addEventListener("cancel", event => {
-  event.preventDefault();
-  resumeWalk();
-});
-document.querySelector("#resume").addEventListener("click", resumeWalk);
-document.querySelector("#reset").addEventListener("click", resumeWalk);
+for (const menu of [pauseMenu, mapMenu]) {
+  menu.addEventListener("cancel", event => {
+    event.preventDefault();
+    resumeWalk(menu);
+  });
+}
+document.querySelector("#resume").addEventListener("click", () => resumeWalk(pauseMenu));
+document.querySelector("#reset").addEventListener("click", () => resumeWalk(pauseMenu));
+document.querySelector("#map-close").addEventListener("click", () => resumeWalk(mapMenu));
 document.querySelector("#return-title").addEventListener("click", () => {
   playing = false;
   pauseMenu.close();
   gameScreen.hidden = true;
-  titleScreen.hidden = false;
-  startButton.focus();
+  activeSaveSlot = null;
+  showTitlePage(homeMenu, openSaves);
 });

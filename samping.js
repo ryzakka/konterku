@@ -29,6 +29,7 @@ let environment;
 let scene;
 let fadeStarted = 0;
 let walkingPaused = false;
+let sideSceneProps = null;
 
 function showScene(id, from = 0, time = 0) {
   scene = environment.scenes.get(id);
@@ -48,6 +49,7 @@ function showScene(id, from = 0, time = 0) {
     destinationLabel.textContent = next ? environment.scenes.get(next).nama : "Ujung jalan";
   }
   updateExitButton();
+  sideSceneProps?.update(scene.id, player.x);
 }
 
 function nearbyExit() {
@@ -252,6 +254,7 @@ function animate(time) {
   if (movement.textContent !== status) movement.textContent = status;
 
   updateExitButton();
+  sideSceneProps?.update(scene.id, player.x);
   const scale = world.width / environment.lebar;
   const zoom = 1.12;
   const cameraX = Math.max(0, Math.min(environment.lebar * (1 - 1 / zoom),
@@ -262,6 +265,7 @@ function animate(time) {
   context.scale(scale * zoom, scale * zoom);
   context.translate(-cameraX, -cameraY);
   drawSideBackground(context, environment, scene, cameraX, ambientTime);
+  sideSceneProps?.draw(context, scene.id, ambientTime);
   const x = player.x / scale;
   const characterHeight = heightInScene(scene, player.character);
   ellipse(context, "#241e1d70", x, environment.garisPijak + 1, characterHeight * .126, characterHeight * .032);
