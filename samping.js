@@ -9,10 +9,16 @@ const shortcut = document.querySelector("#shortcut");
 const shortcutLabel = shortcut.querySelector("span");
 const counterEntry = document.querySelector("#counter-entry");
 const homeDialog = document.querySelector("#home-interaction");
-const homeScenes = {
-  catatan: ["Catatan di meja", "Periksa stok, rapikan etalase, dan ingat tutup konter sebelum pulang."],
-  istirahat: ["Istirahat", "Akhirnya bisa rebahan sebentar."],
-};
+const homeTitle = homeDialog.querySelector("h2");
+const homeText = homeDialog.querySelector("p");
+const homeForm = homeDialog.querySelector("form");
+const dayLabel = document.querySelector("#game-day");
+let gameDay = 1;
+
+function setGameDay(day) {
+  gameDay = Number.isSafeInteger(day) && day > 0 ? day : 1;
+  dayLabel.textContent = `Hari ${gameDay}`;
+}
 const ambient = document.querySelector("#ambient");
 const motionPreference = matchMedia("(prefers-reduced-motion: reduce)");
 ambient.checked = !motionPreference.matches;
@@ -64,7 +70,8 @@ function nearbyExit() {
   if (scene?.id === "rumah-pemain") {
     if (player.x < 143) return { id: "depan-konter", direction: 1, entryX: 180, label: "Keluar ke gang" };
     if (player.x >= 416 && player.x <= 543) return { action: "catatan", label: "Baca catatan" };
-    if (player.x >= 175 && player.x <= 358) return { action: "istirahat", label: "Istirahat" };
+    if (player.x >= 175 && player.x <= 358) return { action: "tidur", label: "Tidur" };
+    if (player.x >= 700) return { action: "mandi", label: "Mandi" };
     return null;
   }
   if (scene?.id === "swalayan-mandiri" && player.x < 185) {
@@ -90,14 +97,15 @@ function takeExit() {
   if (walkingPaused) return;
   const exit = nearbyExit();
   if (!exit) return;
-  if (exit.action) {
-    const [title, line] = homeScenes[exit.action];
-    homeDialog.querySelector("h2").textContent = title;
-    homeDialog.querySelector("p").textContent = line;
-    homeDialog.querySelector("button").textContent = exit.action === "istirahat" ? "Bangun" : "Tutup";
-    homeDialog.dataset.action = exit.action;
+  if (exit.action === "catatan") {
+    homeTitle.textContent = "Catatan di meja";
+    homeText.textContent = "Periksa stok, rapikan etalase, dan ingat tutup konter sebelum pulang.";
     pauseSideWalk(true);
     homeDialog.showModal();
+    return;
+  }
+  if (exit.action) {
+    playHomeTransition(exit.action);
     return;
   }
   showScene(exit.id, exit.direction, performance.now(), exit.entryX);
@@ -212,16 +220,52 @@ for (const button of turnButtons) {
 }
 document.querySelector("#reset").addEventListener("click", reset);
 shortcut.addEventListener("click", takeExit);
-function closeHomeInteraction(event) {
-  event.preventDefault();
+function finishHomeInteraction() {
   homeDialog.close();
-  if (homeDialog.dataset.action === "istirahat") fadeStarted = performance.now();
   pauseSideWalk(false);
   world.focus({ preventScroll: true });
 }
 
+function closeHomeInteraction(event) {
+  event.preventDefault();
+  if (!homeDialog.hasAttribute("data-transition")) finishHomeInteraction();
+}
+
 homeDialog.addEventListener("cancel", closeHomeInteraction);
-homeDialog.querySelector("form").addEventListener("submit", closeHomeInteraction);
+homeForm.addEventListener("submit", closeHomeInteraction);
+
+async function fadeHomeScreen(from, to) {
+  if (motionPreference.matches) return;
+  await homeDialog.animate([{ opacity: from }, { opacity: to }], {
+    duration: 320, easing: "ease-in-out",
+  }).finished;
+}
+
+async function playHomeTransition(action) {
+  const sleeping = action === "tidur";
+  pauseSideWalk(true);
+  homeForm.hidden = true;
+  homeDialog.dataset.transition = action;
+  homeTitle.textContent = sleeping ? "Tidur…" : "Mandi…";
+  homeText.textContent = "";
+  homeDialog.showModal();
+  await fadeHomeScreen(0, 1);
+
+  if (sleeping) {
+    setGameDay(gameDay + 1);
+    document.dispatchEvent(new Event("home:slept"));
+    homeTitle.textContent = `Hari ${gameDay}`;
+    homeText.textContent = "Pagi";
+  } else {
+    homeTitle.textContent = "Selesai mandi";
+  }
+
+  await new Promise(resolve => setTimeout(resolve, 650));
+  await fadeHomeScreen(1, 0);
+  finishHomeInteraction();
+  delete homeDialog.dataset.transition;
+  homeForm.hidden = false;
+}
 
 function updateTurn(time, requested) {
   if (turn && time - turn.started >= turnDuration) {
