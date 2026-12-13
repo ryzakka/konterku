@@ -1006,7 +1006,7 @@
     {
       "id": "pasar-pagi",
       "nama": "Pasar Pagi",
-      "suasana": "Los beratap terpal, peti sayur, dan gerobak. Ruas Jalan Besar berakhir di pasar.",
+      "suasana": "Los beratap terpal, peti sayur, dan gerobak. Plaza Kenanga ada di sebelah kanan pasar.",
       "rona": "#eabc6b17",
       "suasanaGerak": "awan",
       "lapisan": [
@@ -1213,6 +1213,250 @@
         }
       ],
       "garisPijak": 571
+    },
+    {
+      "id": "mall-plaza",
+      "nama": "Plaza Kenanga",
+      "garisPijak": 683,
+      "lapisan": [
+        {
+          "aset": "mall/plaza-latar.webp",
+          "x": 0,
+          "y": 0,
+          "lebar": 1440,
+          "tinggi": 810,
+          "kategori": "latar"
+        },
+        {
+          "aset": "mall/plaza-bangku-plaza.webp",
+          "x": 997,
+          "y": 539,
+          "lebar": 185,
+          "tinggi": 94,
+          "kategori": "properti"
+        },
+        {
+          "aset": "mall/plaza-papan-mall.webp",
+          "x": 387,
+          "y": 191,
+          "lebar": 667,
+          "tinggi": 107,
+          "kategori": "properti"
+        },
+        {
+          "aset": "mall/plaza-pintu-kaca.webp",
+          "x": 610,
+          "y": 362,
+          "lebar": 220,
+          "tinggi": 254,
+          "kategori": "properti"
+        },
+        {
+          "aset": "mall/plaza-pot-pintu.webp",
+          "x": 476,
+          "y": 495,
+          "lebar": 489,
+          "tinggi": 137,
+          "kategori": "properti"
+        },
+        {
+          "aset": "mall/plaza-motor-parkir.webp",
+          "x": 134,
+          "y": 525,
+          "lebar": 1190,
+          "tinggi": 126,
+          "kategori": "properti",
+          "depannya": true
+        }
+      ],
+      "skalaKarakter": {
+        "piksel": 236,
+        "meter": 2.5
+      },
+      "pintu": [
+        {
+          "x": 141,
+          "radius": 96,
+          "id": "pasar-pagi",
+          "direction": -1,
+          "entryX": 795,
+          "label": "Kembali ke Jalan Besar"
+        },
+        {
+          "x": 720,
+          "radius": 117,
+          "id": "mall-koridor",
+          "direction": 1,
+          "entryX": 109,
+          "label": "Masuk mall"
+        }
+      ],
+      "suasana": "Pintu kaca di tengah plaza menuju toko kado dan bioskop. Kembali ke Jalan Besar lewat kiri.",
+      "arahJalan": {
+        "left": "Pasar Pagi",
+        "right": "Ujung plaza"
+      },
+      "zoom": 1
+    },
+    {
+      "id": "mall-koridor",
+      "nama": "Koridor & Toko Kado",
+      "garisPijak": 604,
+      "lapisan": [
+        {
+          "aset": "mall/koridor-latar.webp",
+          "x": 0,
+          "y": 0,
+          "lebar": 1440,
+          "tinggi": 810,
+          "kategori": "latar"
+        },
+        {
+          "aset": "mall/koridor-etalase-kado.webp",
+          "x": 414,
+          "y": 231,
+          "lebar": 568,
+          "tinggi": 335,
+          "kategori": "properti"
+        },
+        {
+          "aset": "mall/koridor-papan-jadwal.webp",
+          "x": 1226,
+          "y": 389,
+          "lebar": 80,
+          "tinggi": 195,
+          "kategori": "properti"
+        },
+        {
+          "aset": "mall/koridor-pintu-bioskop.webp",
+          "x": 1061,
+          "y": 292,
+          "lebar": 233,
+          "tinggi": 273,
+          "kategori": "properti"
+        },
+        {
+          "aset": "mall/koridor-pot-koridor.webp",
+          "x": 1014,
+          "y": 442,
+          "lebar": 76,
+          "tinggi": 140,
+          "kategori": "properti"
+        },
+        {
+          "aset": "mall/koridor-bangku-koridor.webp",
+          "x": 164,
+          "y": 497,
+          "lebar": 179,
+          "tinggi": 96,
+          "kategori": "properti",
+          "depannya": true
+        }
+      ],
+      "skalaKarakter": {
+        "piksel": 236,
+        "meter": 2.5
+      },
+      "pintu": [
+        {
+          "x": 141,
+          "radius": 96,
+          "id": "mall-plaza",
+          "direction": -1,
+          "entryX": 464,
+          "label": "Kembali ke plaza"
+        },
+        {
+          "x": 1181,
+          "radius": 117,
+          "id": "mall-bioskop",
+          "direction": 1,
+          "entryX": 109,
+          "label": "Masuk bioskop"
+        }
+      ],
+      "suasana": "Etalase toko kado ada di tengah. Pintu plaza di kiri dan pintu bioskop di kanan.",
+      "arahJalan": {
+        "left": "Plaza Kenanga",
+        "right": "Lobi bioskop"
+      },
+      "zoom": 1,
+      "batasJalan": [
+        65,
+        896
+      ]
+    },
+    {
+      "id": "mall-bioskop",
+      "nama": "Lobi Bioskop",
+      "garisPijak": 593,
+      "lapisan": [
+        {
+          "aset": "mall/bioskop-latar.webp",
+          "x": 0,
+          "y": 0,
+          "lebar": 1440,
+          "tinggi": 810,
+          "kategori": "latar"
+        },
+        {
+          "aset": "mall/bioskop-kasir-tiket.webp",
+          "x": 92,
+          "y": 399,
+          "lebar": 303,
+          "tinggi": 174,
+          "kategori": "properti"
+        },
+        {
+          "aset": "mall/bioskop-mesin-popcorn.webp",
+          "x": 280,
+          "y": 351,
+          "lebar": 322,
+          "tinggi": 180,
+          "kategori": "properti"
+        },
+        {
+          "aset": "mall/bioskop-poster-film.webp",
+          "x": 775,
+          "y": 294,
+          "lebar": 250,
+          "tinggi": 157,
+          "kategori": "properti"
+        },
+        {
+          "aset": "mall/bioskop-antrean.webp",
+          "x": 148,
+          "y": 490,
+          "lebar": 272,
+          "tinggi": 104,
+          "kategori": "properti",
+          "depannya": true
+        }
+      ],
+      "skalaKarakter": {
+        "piksel": 236,
+        "meter": 2.5
+      },
+      "pintu": [
+        {
+          "x": 141,
+          "radius": 96,
+          "id": "mall-koridor",
+          "direction": -1,
+          "entryX": 775,
+          "label": "Kembali ke koridor"
+        }
+      ],
+      "suasana": "Loket tiket, popcorn, dan pintu studio. Pintu ke koridor ada di kiri.",
+      "arahJalan": {
+        "left": "Koridor mall",
+        "right": "Pintu studio"
+      },
+      "zoom": 1,
+      "batasJalan": [
+        65,
+        896
+      ]
     }
   ]
 }
