@@ -17,7 +17,7 @@ function hasFinishedLanterns() {
 }
 
 function positionNear(x, artX, reach) {
-  return Math.abs(x - artX * world.width / environment.lebar) < reach;
+  return Math.abs(x - worldX(artX)) < reach;
 }
 
 function availableStoryAction(location, x) {
