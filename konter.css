@@ -387,13 +387,6 @@
 .counter-object:hover span, .counter-object:focus-visible span { opacity:1; }
 .counter-object:is([data-lifted="true"],[data-empty="true"]) img { visibility:hidden; }
 .counter-object[data-empty="true"] span::after { content:" · Habis"; }
-.counter-object[data-object="usb-c"] { --x:76.3%; --y:37%; --w:6.2%; }
-.counter-object[data-object="micro-usb"] { --x:84.2%; --y:38%; --w:6.2%; }
-.counter-object[data-object="power-bank"] { --x:78.5%; --y:61%; --w:6.4%; }
-.counter-object[data-object="phone"] { --x:54%; --y:79.5%; --w:6.4%; }
-.counter-object[data-object="test-phone"] { --x:63.2%; --y:80.5%; --w:4.7%; }
-.counter-object[data-object="tester"] { --x:72.2%; --y:81%; --w:8.2%; }
-.counter-object[data-object="cash"] { --x:82.7%; --y:84%; --w:8.4%; }
 .counter-customer { pointer-events:none; }
 #counter-object-status { color:#ffda92; font-size:.84rem; font-weight:700; }
 #counter-object-status:empty { display:none; }
@@ -407,20 +400,99 @@
     background:#152820;
   }
   .counter-scene { position:relative; z-index:0; grid-row:2; aspect-ratio:16 / 9; }
-  .counter-object[data-object="usb-c"] { --x:72%; --y:38%; }
-  .counter-object[data-object="micro-usb"] { --x:85%; --y:38%; }
-  .counter-object[data-object="power-bank"] { --x:82%; --y:61%; }
-  .counter-object[data-object="phone"] { --x:48%; --y:84%; }
-  .counter-object[data-object="test-phone"] { --x:59%; --y:90%; }
-  .counter-object[data-object="tester"] { --x:72%; --y:90%; }
-  .counter-object[data-object="cash"] { --x:86%; --y:92%; }
 }
+/* Keep the front edges of the props parallel to the glass counter. */
+.counter-object[data-object="phone"] { --x:34.5%; --y:81%; --w:5.6%; }
+.counter-handoff, .counter-printer {
+  position:absolute; translate:-50% -100%; pointer-events:none;
+}
+.counter-handoff { left:54%; top:82%; width:16%; }
+.counter-handoff .handoff-mat { display:block; width:100%; height:auto; filter:drop-shadow(0 2px 2px #1715119c); }
+#handoff-item { position:absolute; width:37%; height:140%; left:31.5%; bottom:35%; }
+#handoff-item img { width:100%; height:100%; object-fit:contain; }
+.counter-printer { left:87%; top:80%; width:6.4%; filter:drop-shadow(0 2px 2px #171511a3); }
+.counter-printer img { display:block; width:100%; height:auto; }
+.counter-printer .printed-paper { display:none; position:absolute; inset:0; }
+.counter-screen[data-stage="success"] .printed-paper { display:block; animation:print-receipt .34s ease-out both; }
+@keyframes print-receipt { from { opacity:0; transform:translate(1%,8%); } }
+/* The props stay on the surface when hovered or focused. */
+.counter-objects .counter-object img { transform:none; filter:drop-shadow(0 2px 2px #171511a3); }
+.counter-objects .counter-object:enabled:is(:hover,:focus-visible) > img {
+  filter:drop-shadow(0 0 3px #ffe3a88c) drop-shadow(0 2px 2px #171511a3);
+}
+.counter-objects .counter-object:disabled:hover img { filter:drop-shadow(0 2px 2px #171511a3); }
+.side-tool[data-object="tester"] { --x:56%; --y:68%; --w:7.8%; z-index:2; }
+.side-tool[data-object="test-phone"] { --x:67%; --y:68%; --w:4.3%; z-index:2; }
+@media (max-width:850px), (max-aspect-ratio:4/3) {
+  .counter-object[data-object="phone"] { --x:28%; --y:81%; }
+  .counter-handoff { left:52%; top:82%; }
+  .counter-printer { left:91%; top:80%; }
+}
+@media (prefers-reduced-motion:reduce) { .counter-screen[data-stage="success"] .printed-paper { animation:none; } }
 @media (prefers-reduced-motion:reduce) { .counter-object img { transition:none; } }
 .counter-object:disabled { cursor:default; }
 .counter-object:disabled:hover img { transform:none; filter:drop-shadow(2px 5px 3px #111a13ab); }
 
-#open-counter-shelf { margin-left:auto; white-space:nowrap; }
-.counter-scene, .shelf-header { touch-action:pan-y; }
+.counter-camera-actions { display:flex; gap:6px; margin-left:auto; }
+.counter-camera-actions button { white-space:nowrap; }
+#look-down.payment-ready {
+  background:#eed5a1; border-color:#eed5a1; color:#292d23;
+}
+.counter-scene, .cashier-art { touch-action:none; }
+.shelf-header { touch-action:pan-y; }
+
+.cashier-view {
+  width:100%; min-height:100dvh;
+  background:radial-gradient(ellipse at 46% 10%,#77634770,transparent 70%),
+    repeating-linear-gradient(177deg,#322a22 0 5px,#342c23 6px 9px,#362d23 10px 22px);
+}
+.cashier-header {
+  display:flex; align-items:center; flex-wrap:wrap; gap:8px 16px;
+  padding:12px clamp(12px,3vw,32px); background:#172a22; border-bottom:1px solid var(--edge);
+}
+.cashier-header h2 { margin:0; font:700 clamp(1.04rem,2.5vw,1.45rem) Georgia,serif; }
+#cashier-cash { margin-left:auto; color:var(--gold); font-weight:700; white-space:nowrap; }
+.cashier-work {
+  max-width:1440px; margin:0 auto; padding:clamp(10px,2.5vw,32px);
+  display:grid; align-items:center; gap:clamp(10px,2vw,24px);
+}
+.cashier-art {
+  position:relative; width:min(100%,960px,max(600px,115dvh)); margin:0 auto;
+  filter:drop-shadow(0 12px 12px #16120dc0);
+}
+.cashier-art > img { display:block; width:100%; height:auto; user-select:none; }
+.drawer-money { position:absolute; inset:0; pointer-events:none; }
+.drawer-notes {
+  position:absolute; inset:0 6.4%; display:grid; grid-template-columns:repeat(6,minmax(0,1fr));
+}
+.drawer-money img { display:block; filter:drop-shadow(0 1px 1px #1f1d1a); }
+.drawer-notes img {
+  position:relative; justify-self:center; align-self:start; top:58.5%;
+  width:113%; translate:0 -50%; rotate:-90deg;
+}
+.drawer-coins {
+  position:absolute; top:80%; left:50%; translate:-50% -50%;
+  display:flex; align-items:center; justify-content:center; gap:34%; width:24%;
+}
+.drawer-coins img { width:21%; }
+.drawer-coins img:first-child { rotate:-10deg; }
+.drawer-coins img:last-child { rotate:12deg; }
+.cashier-checkout #pulse-payment { display:grid; gap:8px; }
+#pulse-change {
+  min-width:0; width:100%; box-sizing:border-box; border:1px solid #927955; border-radius:4px;
+  background:#fffaec; padding:8px 10px; font:inherit; color:#302b20;
+}
+#cashier-feedback #counter-feedback { color:#ffd29b; }
+.cashier-view:not([hidden]) .cashier-art { animation:cashier-look .25s ease-out both; }
+@keyframes cashier-look { from { opacity:0; transform:translateY(14px); } }
+@media (min-width:720px) {
+  .cashier-work:has(.cashier-checkout:not([hidden])) {
+    grid-template-columns:minmax(0,1fr) minmax(245px,27%);
+  }
+}
+@media (prefers-reduced-motion:reduce) {
+  .cashier-view:not([hidden]) .cashier-art { animation:none; }
+}
 .counter-shelf { width:100%; min-height:100dvh; background:#172a22; }
 .shelf-header, .shelf-actions {
   display:flex; align-items:center; gap:8px 13px; flex-wrap:wrap; padding:12px clamp(12px,3vw,32px);
@@ -479,7 +551,7 @@
 @media (max-width:850px) {
   .counter-header { display:grid; grid-template-columns:minmax(0,1fr) auto; }
   .counter-balances { grid-column:1/-1; }
-  #open-counter-shelf { padding:6px; font-size:.77rem; }
+  .counter-camera-actions button, .cashier-header button { padding:6px; font-size:.77rem; }
 }
 .counter-screen { grid-template-columns:minmax(0,1fr); }
 .counter-shelf, .shelf-scroll { min-width:0; max-width:100%; }
@@ -500,4 +572,11 @@
 .shelf-drag-ghost {
   position:fixed; z-index:8; inset:0 auto auto 0; width:clamp(42px,6vw,85px); height:105px;
   object-fit:contain; pointer-events:none; filter:drop-shadow(0 6px 6px #20160caa);
+}
+
+@media (min-width:851px) and (min-aspect-ratio:4/3) {
+  .counter-screen[data-stage="success"] .counter-panel {
+    align-self:center;
+    margin-bottom:clamp(112px,25vh,230px);
+  }
 }

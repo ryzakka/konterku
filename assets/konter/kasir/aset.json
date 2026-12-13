@@ -1,0 +1,103 @@
+{
+  "aset": {
+    "alas-serah-terima.png": [
+      460,
+      124
+    ],
+    "hp-agen-depan.png": [
+      202,
+      323
+    ],
+    "kertas-struk.png": [
+      348,
+      280
+    ],
+    "laci-menunduk.png": [
+      960,
+      680
+    ],
+    "laci-terbuka.png": [
+      446,
+      215
+    ],
+    "laci-tertutup.png": [
+      446,
+      215
+    ],
+    "printer.png": [
+      348,
+      280
+    ],
+    "rp-100.png": [
+      104,
+      104
+    ],
+    "rp-1000.png": [
+      104,
+      104
+    ],
+    "rp-10000.png": [
+      240,
+      111
+    ],
+    "rp-100000.png": [
+      240,
+      111
+    ],
+    "rp-200.png": [
+      104,
+      104
+    ],
+    "rp-2000.png": [
+      240,
+      111
+    ],
+    "rp-20000.png": [
+      240,
+      111
+    ],
+    "rp-500.png": [
+      104,
+      104
+    ],
+    "rp-5000.png": [
+      240,
+      111
+    ],
+    "rp-50000.png": [
+      240,
+      111
+    ]
+  },
+  "lapisanLaci": [
+    "laci-tertutup.png",
+    "laci-terbuka.png"
+  ],
+  "lapisanPrinter": [
+    "printer.png",
+    "kertas-struk.png"
+  ],
+  "pecahanRupiah": {
+    "100": "rp-100.png",
+    "200": "rp-200.png",
+    "500": "rp-500.png",
+    "1000": "rp-1000.png",
+    "2000": "rp-2000.png",
+    "5000": "rp-5000.png",
+    "10000": "rp-10000.png",
+    "20000": "rp-20000.png",
+    "50000": "rp-50000.png",
+    "100000": "rp-100000.png"
+  },
+  "tataLetak": {
+    "kiri": "hp-agen-depan.png",
+    "tengah": "alas-serah-terima.png",
+    "kanan": "printer.png",
+    "menunduk": "laci-menunduk.png"
+  },
+  "kompartemenLaciMenunduk": {
+    "uangKertas": [100000, 50000, 20000, 10000, 5000, 2000],
+    "koin": [1000, 500]
+  },
+  "sudutPandang": "Peralatan di etalase terlihat dari depan. Laci terlihat dari atas saat kamera menunduk."
+}

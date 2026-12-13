@@ -131,21 +131,17 @@
         <img class="counter-display" src="assets/konter/etalase.webp" alt="">
         <div class="counter-objects" id="counter-objects" role="group" aria-label="Benda di konter">
           <button class="counter-object" type="button" data-object="phone">
-            <img src="assets/konter/meja/hp-agen.webp" alt="" draggable="false">
+            <img src="assets/konter/kasir/hp-agen-depan.png" alt="" draggable="false">
             <span>HP agen</span>
           </button>
-          <button class="counter-object" type="button" data-object="tester">
-            <img src="assets/konter/inspeksi-kabel/alat-tes-mati.png" alt="" draggable="false">
-            <span>Alat tes kabel</span>
-          </button>
-          <button class="counter-object" type="button" data-object="test-phone">
-            <img src="assets/konter/power-bank/hp-uji.webp" alt="" draggable="false">
-            <span>HP uji</span>
-          </button>
-          <button class="counter-object" type="button" data-object="cash">
-            <img src="assets/konter/meja/baki-kasir.webp" alt="" draggable="false">
-            <span>Baki kasir</span>
-          </button>
+          <div class="counter-handoff" aria-hidden="true">
+            <img src="assets/konter/kasir/alas-serah-terima.png" alt="" class="handoff-mat">
+            <div id="handoff-item" hidden></div>
+          </div>
+          <div class="counter-printer" aria-hidden="true">
+            <img src="assets/konter/kasir/printer.png" alt="">
+            <img class="printed-paper" src="assets/konter/kasir/kertas-struk.png" alt="">
+          </div>
         </div>
       </div>
       <header class="counter-header">
@@ -154,7 +150,10 @@
           <span id="counter-queue" class="counter-queue" role="status"></span>
           <button class="customer-name icon-label" id="nara-profile" type="button" aria-haspopup="dialog" hidden><img class="ui-icon" src="assets/ui/icons/24/dialog.png" alt=""> Profil Nara</button>
         </div>
-        <button id="open-counter-shelf" class="hud-button" type="button" aria-keyshortcuts="ArrowRight">Rak kanan →</button>
+        <div class="counter-camera-actions">
+          <button id="look-down" class="hud-button" type="button" aria-keyshortcuts="ArrowDown">↓ Lihat laci</button>
+          <button id="open-counter-shelf" class="hud-button" type="button" aria-keyshortcuts="ArrowRight">Rak kanan →</button>
+        </div>
         <dl class="counter-balances">
           <div><dt class="icon-label"><img class="ui-icon" src="assets/ui/icons/24/kas.png" alt=""> Kas</dt><dd id="counter-cash"></dd></div>
           <div><dt class="icon-label"><img class="ui-icon" src="assets/ui/icons/24/saldo-agen.png" alt=""> Saldo agen</dt><dd id="counter-float"></dd></div>
@@ -313,19 +312,6 @@
             <button type="submit" class="primary">Catat seri &amp; lanjut bayar</button>
           </form>
         </section>
-        <form id="pulse-payment" novalidate hidden>
-          <dl class="pulse-receipt">
-            <div id="receipt-phone-row"><dt>Nomor tujuan</dt><dd id="receipt-phone"></dd></div>
-            <div><dt>Produk</dt><dd id="receipt-product"></dd></div>
-            <div><dt>Harga jual</dt><dd id="receipt-price"></dd></div>
-            <div><dt>Uang pelanggan</dt><dd id="receipt-tender"></dd></div>
-            <div id="receipt-warranty-preview" hidden><dt>Nomor seri</dt><dd id="receipt-warranty-preview-serial"></dd></div>
-          </dl>
-          <label for="pulse-change">Kembalian (Rp)</label>
-          <input id="pulse-change" type="text" inputmode="numeric" autocomplete="off" placeholder="Masukkan jumlah" maxlength="12" required>
-          <button id="counter-payment-submit" class="primary" type="submit">Selesaikan penjualan</button>
-          <button id="pulse-edit" class="hud-button" type="button">Ubah pesanan</button>
-        </form>
         <div id="pulse-success" class="counter-paper" hidden>
           <p class="counter-success icon-label"><img class="ui-icon" src="assets/ui/icons/24/berhasil.png" alt=""> <span id="receipt-message"></span></p>
           <dl class="pulse-receipt">
@@ -352,10 +338,54 @@
           </details>
         </section>
         <button id="counter-next" class="primary" type="button" hidden>Pelanggan berikutnya</button>
-        <p id="counter-feedback" class="icon-label" role="status"><img class="ui-icon" src="assets/ui/icons/24/peringatan.png" alt=""><span></span></p>
+        <div id="front-counter-feedback">
+          <p id="counter-feedback" class="icon-label" role="status"><img class="ui-icon" src="assets/ui/icons/24/peringatan.png" alt=""><span></span></p>
+        </div>
         <button id="counter-leave" class="hud-button icon-label" type="button"><img class="ui-icon" src="assets/ui/icons/24/keluar.png" alt=""> Kembali ke gang</button>
       </section>
     </div>
+    <section id="cashier-view" class="cashier-view" aria-labelledby="cashier-title" hidden>
+      <header class="cashier-header">
+        <button id="look-up" class="hud-button" type="button" aria-keyshortcuts="ArrowUp Escape">↑ Etalase depan</button>
+        <h2 id="cashier-title">Laci kasir</h2>
+        <span id="cashier-cash"></span>
+      </header>
+      <div class="cashier-work">
+        <figure class="cashier-art" aria-label="Laci kasir dilihat dari atas">
+          <img src="assets/konter/kasir/laci-menunduk.png" width="960" height="680" alt="Laci terbuka dengan enam slot uang kertas dan satu kompartemen koin">
+          <div class="drawer-money" aria-hidden="true">
+            <div class="drawer-notes">
+              <img src="assets/konter/kasir/rp-100000.png" alt="">
+              <img src="assets/konter/kasir/rp-50000.png" alt="">
+              <img src="assets/konter/kasir/rp-20000.png" alt="">
+              <img src="assets/konter/kasir/rp-10000.png" alt="">
+              <img src="assets/konter/kasir/rp-5000.png" alt="">
+              <img src="assets/konter/kasir/rp-2000.png" alt="">
+            </div>
+            <div class="drawer-coins">
+              <img src="assets/konter/kasir/rp-1000.png" alt="">
+              <img src="assets/konter/kasir/rp-500.png" alt="">
+            </div>
+          </div>
+        </figure>
+        <div class="cashier-checkout" id="cashier-checkout" hidden>
+          <form id="pulse-payment" novalidate hidden>
+            <dl class="pulse-receipt">
+              <div id="receipt-phone-row"><dt>Nomor tujuan</dt><dd id="receipt-phone"></dd></div>
+              <div><dt>Produk</dt><dd id="receipt-product"></dd></div>
+              <div><dt>Harga jual</dt><dd id="receipt-price"></dd></div>
+              <div><dt>Uang pelanggan</dt><dd id="receipt-tender"></dd></div>
+              <div id="receipt-warranty-preview" hidden><dt>Nomor seri</dt><dd id="receipt-warranty-preview-serial"></dd></div>
+            </dl>
+            <label for="pulse-change">Kembalian (Rp)</label>
+            <input id="pulse-change" type="text" inputmode="numeric" autocomplete="off" placeholder="Masukkan jumlah" maxlength="12" required>
+            <button id="counter-payment-submit" class="primary" type="submit">Selesaikan penjualan</button>
+            <button id="pulse-edit" class="hud-button" type="button">Ubah pesanan</button>
+          </form>
+          <div id="cashier-feedback"></div>
+        </div>
+      </div>
+    </section>
     <div id="counter-shelf" class="counter-shelf" hidden>
       <header class="shelf-header">
         <button id="close-counter-shelf" class="hud-button" type="button" aria-keyshortcuts="ArrowLeft">← Etalase depan</button>
@@ -367,6 +397,16 @@
         <div id="shelf-scene" class="shelf-scene" aria-label="Barang di rak dan etalase samping">
           <img class="shelf-wall" src="assets/konter/sisi-kanan/latar.webp" alt="">
           <img class="shelf-board" src="assets/konter/sisi-kanan/papan-rak.png" alt="">
+          <div id="side-test-tools" role="group" aria-label="Alat untuk memeriksa barang">
+            <button class="counter-object side-tool" type="button" data-object="tester">
+              <img src="assets/konter/inspeksi-kabel/alat-tes-mati.png" alt="">
+              <span>Alat tes kabel</span>
+            </button>
+            <button class="counter-object side-tool" type="button" data-object="test-phone">
+              <img src="assets/konter/power-bank/hp-uji.webp" alt="">
+              <span>HP uji</span>
+            </button>
+          </div>
           <div id="shelf-groups"></div>
           <button id="open-stock-basket" class="stock-basket" type="button" aria-label="Keranjang stok"
                   aria-controls="stock-basket-tray" aria-expanded="false">
