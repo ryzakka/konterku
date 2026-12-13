@@ -43,14 +43,21 @@ let fadeStarted = 0;
 let walkingPaused = false;
 let sideSceneProps = null;
 
+function worldX(stageX) {
+  return stageX * world.width / environment.lebar;
+}
+
+function gangDoorX(id) {
+  const door = environment.scenes.get("depan-konter").pintu.find(entry => entry.id === id);
+  return worldX(door.x);
+}
+
 function showScene(id, from = 0, time = 0, entryX) {
   scene = environment.scenes.get(id);
-  player.x = entryX ?? (from < 0 ? world.width - 64 : from > 0 ? 64 : 474);
+  player.x = entryX ?? (from < 0 ? worldX(scene.lebar) - 64 : from > 0 ? 64 : worldX(scene.titikAwal ?? 711));
   fadeStarted = time;
   document.querySelector("#scene-name").textContent = scene.nama;
-  document.querySelector("#scene-intro").textContent = id === "depan-konter"
-    ? scene.suasana + " Kost ada di kiri. Tekan E saat pilihan masuk muncul."
-    : scene.suasana;
+  document.querySelector("#scene-intro").textContent = scene.suasana;
   for (const list of routeLists) {
     for (const row of list.children) row.dataset.active = row.dataset.scene === id;
   }
@@ -72,22 +79,19 @@ function nearbyExit() {
   if (scene?.id === "pasar-pagi" && player.x >= 745) {
     return { id: "mall-plaza", direction: 1, entryX: 92, label: "Ke Plaza Kenanga" };
   }
-  if (scene?.id === "depan-konter" && player.x < 228) {
-    return { id: "rumah-pemain", direction: 1, entryX: 110, label: "Masuk kost" };
-  }
   if (scene?.id === "rumah-pemain") {
-    if (player.x < 143) return { id: "depan-konter", direction: 1, entryX: 180, label: "Keluar ke gang" };
+    if (player.x < 143) return { id: "depan-konter", direction: 1, entryX: gangDoorX("rumah-pemain"), label: "Keluar ke gang" };
     if (player.x >= 416 && player.x <= 543) return { action: "catatan", label: "Baca catatan" };
     if (player.x >= 175 && player.x <= 358) return { action: "tidur", label: "Tidur" };
     if (player.x >= 700) return { action: "mandi", label: "Mandi" };
     return null;
   }
   if (scene?.id === "swalayan-mandiri" && player.x < 185) {
-    return { id: "depan-konter", direction: 0, label: "Kembali ke gang" };
+    return { id: "depan-konter", direction: -1, entryX: gangDoorX("swalayan-mandiri"), label: "Kembali ke gang" };
   }
   if (player.x < 300 || player.x > 660) return null;
   switch (scene?.id) {
-    case "depan-konter": return { id: mainRoad[0], direction: 1, label: "Ke Jalan Besar" };
+    case "gang-pintas": return { id: "depan-konter", direction: -1, entryX: gangDoorX("gang-pintas"), label: "Kembali ke Gang Konter" };
     case "warung-bu-tatik": return { id: "gang-pintas", direction: 1, label: "Lewat gang pintas" };
     case "lapangan": return { id: "gang-pintas", direction: -1, label: "Lewat gang pintas" };
     default: return null;
@@ -98,7 +102,10 @@ function updateExitButton() {
   const exit = nearbyExit();
   shortcut.hidden = !exit;
   if (exit && shortcutLabel.textContent !== exit.label) shortcutLabel.textContent = exit.label;
-  if (counterEntry) counterEntry.hidden = scene?.id !== "depan-konter" || player.x < 300 || player.x > 660;
+  if (counterEntry) {
+    const counter = scene?.konter;
+    counterEntry.hidden = !counter || Math.abs(player.x - worldX(counter.x)) > worldX(counter.radius);
+  }
 }
 
 function takeExit() {
@@ -127,6 +134,7 @@ function takeExit() {
 
 function neighboringScene(step) {
   if (scene.id === "rumah-pemain" || mallInteriors.includes(scene.id)) return null;
+  if (scene.id === "depan-konter" && step > 0) return mainRoad[0];
   if (scene.id === "gang-pintas") {
     return step < 0 ? "warung-bu-tatik" : "lapangan";
   }
@@ -139,7 +147,7 @@ function neighboringScene(step) {
 
 function walkToNeighbor(step, time) {
   const next = neighboringScene(step);
-  if (next) showScene(next, scene.id === "swalayan-mandiri" && step < 0 ? 0 : step, time);
+  if (next) showScene(next, step, time);
 }
 
 function heightInScene(location, character) {
@@ -318,7 +326,7 @@ function animate(time) {
   let activity = turning ? "Berbalik" : "Diam";
   if (!turning && held === player.facing) {
     const step = held === "right" ? 1 : -1;
-    const [minX, maxX] = scene.batasJalan ?? [40, world.width - 40];
+    const [minX, maxX] = scene.batasJalan ?? [40, worldX(scene.lebar) - 40];
     const nextX = Math.max(minX, Math.min(maxX,
       player.x + step * walkSpeed * delta));
     const distance = Math.abs(player.x - nextX);
@@ -346,7 +354,7 @@ function animate(time) {
   sideSceneProps?.update(scene.id, player.x);
   const scale = world.width / environment.lebar;
   const zoom = scene.zoom ?? 1.12;
-  const cameraX = Math.max(0, Math.min(environment.lebar * (1 - 1 / zoom),
+  const cameraX = Math.max(0, Math.min(scene.lebar - environment.lebar / zoom,
     player.x / scale - environment.lebar / (2 * zoom)));
   const cameraY = environment.tinggi * (1 - 1 / zoom) * .63;
   const ambientTime = ambient.checked ? time : 0;

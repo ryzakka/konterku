@@ -46,17 +46,25 @@ async function loadSideEnvironment() {
 
   const scenes = new Map(manifest.adegan.map(scene => {
     const sky = scene.lapisan.find(layer => layer.kategori === "latar");
-    const solid = stageCanvas(manifest.lebar, manifest.tinggi);
-    const surface = solid.getContext("2d");
+    const lebar = scene.lebar ?? manifest.lebar;
+    const staticLayers = [];
     const moving = [];
     const foreground = [];
     for (const layer of scene.lapisan) {
       if (layer === sky) continue;
       if (layer.depannya) foreground.push(layer);
       else if (layer.gerak) moving.push(layer);
-      else drawEnvironmentLayer(surface, layer, assets[layer.aset]);
+      else staticLayers.push(layer);
     }
-    return [scene.id, { ...scene, sky, solid, moving, foreground }];
+    const chunks = [];
+    for (let x = 0; x < lebar; x += manifest.lebar) {
+      const canvas = stageCanvas(Math.min(manifest.lebar, lebar - x), manifest.tinggi);
+      const surface = canvas.getContext("2d");
+      surface.translate(-x, 0);
+      for (const layer of staticLayers) drawEnvironmentLayer(surface, layer, assets[layer.aset]);
+      chunks.push({ x, canvas });
+    }
+    return [scene.id, { ...scene, lebar, sky, chunks, moving, foreground }];
   }));
   return { ...manifest, scenes, assets };
 }
@@ -96,10 +104,14 @@ function drawSideBackground(ctx, environment, scene, cameraX, time) {
   const panel = scene.sky;
   const cropWidth = image.naturalHeight * panel.lebar / panel.tinggi;
   const drift = scene.suasanaGerak === "awan" && time ? Math.sin(time / 7200) * 70 : 0;
+  const scrolling = scene.lebar > environment.lebar;
   const sourceX = Math.max(0, Math.min(image.naturalWidth - cropWidth,
-    (image.naturalWidth - cropWidth) / 2 + cameraX * .38 + drift));
-  ctx.drawImage(image, sourceX, 0, cropWidth, image.naturalHeight, panel.x, panel.y, panel.lebar, panel.tinggi);
-  ctx.drawImage(scene.solid, 0, 0);
+    (image.naturalWidth - cropWidth) / 2 + cameraX * (scrolling ? .13 : .38) + drift));
+  const skyX = panel.x + (scrolling ? cameraX : 0);
+  ctx.drawImage(image, sourceX, 0, cropWidth, image.naturalHeight, skyX, panel.y, panel.lebar, panel.tinggi);
+  for (const { x, canvas } of scene.chunks) {
+    if (x + canvas.width > cameraX && x < cameraX + environment.lebar) ctx.drawImage(canvas, x, 0);
+  }
   for (const layer of scene.moving) drawEnvironmentLayer(ctx, layer, environment.assets[layer.aset], time);
 }
 
@@ -107,7 +119,7 @@ function drawSideForeground(ctx, environment, scene, time) {
   for (const layer of scene.foreground) drawEnvironmentLayer(ctx, layer, environment.assets[layer.aset], time);
   if (scene.rona) {
     ctx.fillStyle = scene.rona;
-    ctx.fillRect(0, 0, environment.lebar, environment.tinggi);
+    ctx.fillRect(0, 0, scene.lebar, environment.tinggi);
   }
   if (scene.lampu) environmentLight(ctx, ...scene.lampu, time ? .94 + .07 * Math.sin(time / 740) : 1);
   drawDriftingDetails(ctx, scene, time);

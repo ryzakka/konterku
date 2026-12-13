@@ -4,135 +4,278 @@
   "garisPijak": 690,
   "adegan": [
     {
-      "nama": "Depan Konter",
+      "nama": "Gang Konter",
       "id": "depan-konter",
-      "suasana": "Etalase hangat di antara rumah teras dan balkon.",
+      "lebar": 5600,
+      "zoom": 1,
+      "garisPijak": 682,
+      "titikAwal": 1635,
+      "suasana": "Kost, konter, warung kelontong, dan rumah warga berjajar menuju Jalan Besar.",
+      "skalaKarakter": {
+        "acuan": "Pintu kost dan pintu konter",
+        "piksel": 364,
+        "meter": 2
+      },
+      "konter": {
+        "x": 1635,
+        "radius": 335
+      },
+      "arahJalan": {
+        "left": "Arah kost",
+        "right": "Arah Jalan Besar"
+      },
+      "pintu": [
+        {
+          "id": "rumah-pemain",
+          "x": 678,
+          "radius": 102,
+          "direction": 1,
+          "entryX": 110,
+          "label": "Masuk kost"
+        },
+        {
+          "id": "gang-pintas",
+          "x": 3948,
+          "radius": 109,
+          "direction": 1,
+          "entryX": 475,
+          "label": "Lewat gang sempit"
+        },
+        {
+          "id": "swalayan-mandiri",
+          "x": 5481,
+          "radius": 105,
+          "direction": 1,
+          "entryX": 64,
+          "label": "Ke Jalan Besar"
+        }
+      ],
       "lapisan": [
         {
           "aset": "langit-dan-pepohonan-jauh.png",
           "kategori": "latar",
           "x": 0,
           "y": 0,
-          "lebar": 1440,
-          "tinggi": 557
+          "tinggi": 610,
+          "lebar": 1440
         },
         {
-          "aset": "rumah-balkon.png",
-          "kategori": "bangunan",
-          "x": 1138,
-          "y": 557,
-          "tinggi": 555,
-          "balik": false,
-          "filter": "brightness(.81)",
-          "gerak": null,
-          "depannya": false
+          "aset": "pohon-mangga.png",
+          "kategori": "pohon",
+          "x": -165,
+          "y": 607,
+          "tinggi": 630
+        },
+        {
+          "aset": "pohon-mangga.png",
+          "kategori": "pohon",
+          "x": 2880,
+          "y": 603,
+          "tinggi": 650,
+          "balik": true
+        },
+        {
+          "aset": "pohon-mangga.png",
+          "kategori": "pohon",
+          "x": 4800,
+          "y": 600,
+          "tinggi": 630
         },
         {
           "aset": "rumpun-pisang.png",
           "kategori": "pohon",
-          "x": 961,
-          "y": 554,
-          "tinggi": 327,
-          "balik": false,
-          "filter": null
+          "x": 965,
+          "y": 604,
+          "tinggi": 335,
+          "balik": true
         },
         {
           "aset": "tembok-pagar.png",
           "kategori": "pagar",
-          "x": 990,
-          "y": 563,
-          "tinggi": 176,
-          "balik": false,
-          "filter": null
+          "x": 948,
+          "y": 611,
+          "tinggi": 203
         },
         {
-          "aset": "rumah-teras.png",
+          "aset": "rumpun-pisang.png",
+          "kategori": "pohon",
+          "x": 2040,
+          "y": 606,
+          "tinggi": 451
+        },
+        {
+          "aset": "tembok-rendah.png",
+          "kategori": "pagar",
+          "x": 2007,
+          "y": 609,
+          "tinggi": 109
+        },
+        {
+          "aset": "tembok-pagar.png",
+          "kategori": "pagar",
+          "x": 2875,
+          "y": 609,
+          "tinggi": 184
+        },
+        {
+          "aset": "gang/fasad-kost.webp",
           "kategori": "bangunan",
-          "x": -268,
-          "y": 557,
-          "tinggi": 366,
-          "balik": false,
-          "filter": "brightness(.88)",
-          "gerak": null,
-          "depannya": false
+          "x": -35,
+          "y": -37,
+          "tinggi": 650,
+          "lebar": 1190
         },
         {
           "aset": "konter-pulsa.png",
           "kategori": "bangunan",
-          "x": 270,
-          "y": 558,
-          "tinggi": 438,
-          "balik": false,
-          "filter": null
+          "x": 1135,
+          "y": 612,
+          "tinggi": 631
         },
         {
-          "aset": "jalan-aspal.png",
+          "aset": "gang/fasad-kelontong.webp",
+          "kategori": "bangunan",
+          "x": 2228,
+          "y": 616,
+          "tinggi": 681
+        },
+        {
+          "aset": "gang/fasad-rumah-tingkat.webp",
+          "kategori": "bangunan",
+          "x": 3080,
+          "y": 614,
+          "tinggi": 690
+        },
+        {
+          "aset": "rumah-balkon.png",
+          "kategori": "bangunan",
+          "x": 4150,
+          "y": 613,
+          "tinggi": 935
+        },
+        {
+          "aset": "tembok-pagar.png",
+          "kategori": "pagar",
+          "x": 5097,
+          "y": 610,
+          "tinggi": 235
+        },
+        {
+          "aset": "gang/jalan.webp",
           "kategori": "jalan",
           "x": 0,
-          "y": 551,
-          "lebar": 1440,
-          "tinggi": 259
+          "y": 602,
+          "tinggi": 208,
+          "lebar": 2800
         },
         {
-          "aset": "lampu-dinding.png",
-          "kategori": "properti",
-          "x": 886,
-          "y": 367,
-          "tinggi": 74,
-          "balik": false,
-          "filter": null
+          "aset": "gang/jalan.webp",
+          "kategori": "jalan",
+          "x": 2800,
+          "y": 602,
+          "tinggi": 208,
+          "lebar": 2800
         },
         {
-          "aset": "papan-buka.png",
-          "kategori": "properti",
-          "x": 294,
-          "y": 584,
-          "tinggi": 88,
-          "balik": false,
-          "filter": null
-        },
-        {
-          "aset": "bangku-plastik.png",
-          "kategori": "properti",
-          "x": 949,
-          "y": 576,
-          "tinggi": 71,
-          "balik": false,
-          "filter": null
+          "aset": "gang/bukaan-gang.webp",
+          "kategori": "gang",
+          "x": 3699,
+          "y": 627,
+          "tinggi": 388
         },
         {
           "aset": "bugenvil.png",
           "kategori": "pohon",
-          "x": -24,
-          "y": 570,
-          "tinggi": 209,
-          "balik": false,
-          "filter": null
+          "x": -14,
+          "y": 639,
+          "tinggi": 255
+        },
+        {
+          "aset": "pot-bunga.png",
+          "kategori": "properti",
+          "x": 661,
+          "y": 625,
+          "tinggi": 82
+        },
+        {
+          "aset": "papan-buka.png",
+          "kategori": "properti",
+          "x": 1156,
+          "y": 634,
+          "tinggi": 91
+        },
+        {
+          "aset": "bangku-plastik.png",
+          "kategori": "properti",
+          "x": 2035,
+          "y": 631,
+          "tinggi": 84
         },
         {
           "aset": "lampu-jalan.png",
           "kategori": "properti",
-          "x": 1091,
-          "y": 560,
-          "tinggi": 341,
-          "balik": false,
-          "filter": null,
-          "gerak": null,
-          "depannya": false
+          "x": 2103,
+          "y": 631,
+          "tinggi": 436
+        },
+        {
+          "aset": "peti-dagangan.png",
+          "kategori": "properti",
+          "x": 2800,
+          "y": 637,
+          "tinggi": 75
+        },
+        {
+          "aset": "rumpun-pisang.png",
+          "kategori": "pohon",
+          "x": 2875,
+          "y": 626,
+          "tinggi": 330
+        },
+        {
+          "aset": "pot-bunga.png",
+          "kategori": "properti",
+          "x": 3410,
+          "y": 633,
+          "tinggi": 91
+        },
+        {
+          "aset": "pot-bunga.png",
+          "kategori": "properti",
+          "x": 3710,
+          "y": 633,
+          "tinggi": 76
+        },
+        {
+          "aset": "bugenvil.png",
+          "kategori": "pohon",
+          "x": 4095,
+          "y": 627,
+          "tinggi": 236,
+          "balik": true
+        },
+        {
+          "aset": "bangku-pendek.png",
+          "kategori": "properti",
+          "x": 4958,
+          "y": 633,
+          "tinggi": 86
+        },
+        {
+          "aset": "lampu-jalan.png",
+          "kategori": "properti",
+          "x": 5385,
+          "y": 638,
+          "tinggi": 461
+        },
+        {
+          "aset": "pot-bunga.png",
+          "kategori": "properti",
+          "x": 3610,
+          "y": 632,
+          "tinggi": 68
         }
-      ],
-      "rona": "#dfab6b10",
-      "lampu": [
-        910,
-        321,
-        101
-      ],
-      "suasanaGerak": "cahaya",
-      "skalaKarakter": {
-        "acuan": "Pintu samping konter",
-        "piksel": 252,
-        "meter": 2.05
-      }
+      ]
     },
     {
       "nama": "Warung Bu Tatik",
