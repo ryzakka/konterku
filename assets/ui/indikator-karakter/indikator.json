@@ -1,0 +1,69 @@
+{
+  "ukuran": [
+    24,
+    48,
+    96
+  ],
+  "ikon": [
+    {
+      "id": "hati-kosong",
+      "label": "Kosong",
+      "grup": "Keakraban"
+    },
+    {
+      "id": "hati-setengah",
+      "label": "Setengah",
+      "grup": "Keakraban"
+    },
+    {
+      "id": "hati-penuh",
+      "label": "Penuh",
+      "grup": "Keakraban"
+    },
+    {
+      "id": "bintang-kosong",
+      "label": "Kosong",
+      "grup": "Kesan"
+    },
+    {
+      "id": "bintang-setengah",
+      "label": "Setengah",
+      "grup": "Kesan"
+    },
+    {
+      "id": "bintang-penuh",
+      "label": "Penuh",
+      "grup": "Kesan"
+    },
+    {
+      "id": "suasana-senang",
+      "label": "Senang",
+      "grup": "Suasana hati"
+    },
+    {
+      "id": "suasana-netral",
+      "label": "Netral",
+      "grup": "Suasana hati"
+    },
+    {
+      "id": "suasana-sedih",
+      "label": "Sedih",
+      "grup": "Suasana hati"
+    },
+    {
+      "id": "kepercayaan-kosong",
+      "label": "Belum terbentuk",
+      "grup": "Kepercayaan"
+    },
+    {
+      "id": "kepercayaan-penuh",
+      "label": "Terpercaya",
+      "grup": "Kepercayaan"
+    },
+    {
+      "id": "hadiah",
+      "label": "Hadiah",
+      "grup": "Interaksi"
+    }
+  ]
+}

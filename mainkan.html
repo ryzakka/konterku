@@ -3,8 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#14241c">
+  <meta name="theme-color" content="#162B25">
   <title>Konterku · Jelajah Komplek</title>
+  <link rel="icon" href="assets/branding/favicon-32.png" type="image/png">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="mainkan.css">
   <link rel="stylesheet" href="konter.css">
@@ -28,7 +29,7 @@
   <section class="title-screen" id="title-screen" aria-labelledby="game-title">
     <img class="title-art" src="assets/gang.webp" alt="">
     <div class="title-content">
-      <h1 id="game-title">Konterku</h1>
+      <h1 id="game-title"><img src="assets/branding/logo-konterku.png" alt="Konterku"></h1>
       <p class="title-subtitle">Jelajah Komplek</p>
       <h2>Pilih karakter</h2>
       <div class="character-picker" role="group" aria-label="Pilih karakter">
@@ -52,11 +53,12 @@
           <span id="scene-name" aria-live="polite">Depan Konter</span>
           <span id="scene-intro" class="visually-hidden"></span>
         </div>
-        <button id="pause" class="hud-button pause-button" type="button" aria-keyshortcuts="Escape">Jeda <kbd>Esc</kbd></button>
+        <div class="game-top-actions"><button id="open-map" class="hud-button icon-label" type="button"><img class="ui-icon" src="assets/ui/icons/24/peta.png" alt=""> Peta</button>
+          <button id="pause" class="hud-button icon-label" type="button" aria-keyshortcuts="Escape"><img class="ui-icon" src="assets/ui/icons/24/jeda.png" alt=""> Jeda <kbd>Esc</kbd></button></div>
         <div class="game-actions">
-          <button id="counter-entry" class="hud-button portal-button" type="button" aria-keyshortcuts="F" hidden><kbd>F</kbd> Jaga konter</button>
+          <button id="counter-entry" class="hud-button portal-button" type="button" aria-keyshortcuts="F" hidden><img class="ui-icon" src="assets/ui/icons/24/konter.png" alt=""> <kbd>F</kbd> Jaga konter</button>
           <button id="shortcut" class="hud-button portal-button" type="button" aria-keyshortcuts="E" hidden>
-            <kbd>E</kbd> <span>Lewat gang pintas</span>
+            <img class="ui-icon" src="assets/ui/icons/24/keluar.png" alt=""> <kbd>E</kbd> <span>Lewat gang pintas</span>
           </button>
         </div>
       </div>
@@ -70,10 +72,10 @@
         </div>
         <div class="walk-buttons" role="group" aria-label="Kontrol jalan">
           <button class="hud-button walk-button" type="button" data-move="left" aria-label="Jalan ke kiri">
-            <span aria-hidden="true">←</span><small data-destination></small>
+            <img class="ui-icon" src="assets/ui/icons/24/panah-kiri.png" alt=""><small data-destination></small>
           </button>
           <button class="hud-button walk-button" type="button" data-move="right" aria-label="Jalan ke kanan">
-            <small data-destination></small><span aria-hidden="true">→</span>
+            <small data-destination></small><img class="ui-icon" src="assets/ui/icons/24/panah-kanan.png" alt="">
           </button>
         </div>
       </div>
@@ -92,10 +94,13 @@
         <img class="counter-display" src="assets/konter/etalase.webp" alt="">
       </div>
       <header class="counter-header">
-        <h2 id="counter-title" tabindex="-1">Jaga Konter</h2>
+        <div class="counter-heading">
+          <h2 id="counter-title" tabindex="-1">Jaga Konter</h2>
+          <button class="customer-name icon-label" id="nara-profile" type="button" aria-haspopup="dialog" hidden><img class="ui-icon" src="assets/ui/icons/24/dialog.png" alt=""> Profil Nara</button>
+        </div>
         <dl class="counter-balances">
-          <div><dt>Kas</dt><dd id="counter-cash"></dd></div>
-          <div><dt>Saldo agen</dt><dd id="counter-float"></dd></div>
+          <div><dt class="icon-label"><img class="ui-icon" src="assets/ui/icons/24/kas.png" alt=""> Kas</dt><dd id="counter-cash"></dd></div>
+          <div><dt class="icon-label"><img class="ui-icon" src="assets/ui/icons/24/saldo-agen.png" alt=""> Saldo agen</dt><dd id="counter-float"></dd></div>
         </dl>
       </header>
       <div class="counter-customer">
@@ -105,7 +110,7 @@
         </div>
       </div>
       <section class="counter-panel" aria-labelledby="counter-step">
-        <h3 id="counter-step">Isi pulsa</h3>
+        <h3 id="counter-step" class="icon-label"><img class="ui-icon" src="assets/ui/icons/24/pulsa.png" alt=""><span>Isi pulsa</span></h3>
         <form id="pulse-order" novalidate>
           <label for="pulse-phone">Nomor tujuan</label>
           <input id="pulse-phone" type="tel" inputmode="tel" autocomplete="off" placeholder="08…" maxlength="24" required>
@@ -127,15 +132,15 @@
           <button id="pulse-edit" class="hud-button" type="button">Ubah pesanan</button>
         </form>
         <div id="pulse-success" hidden>
-          <p class="counter-success">Pulsa berhasil dikirim.</p>
+          <p class="counter-success icon-label"><img class="ui-icon" src="assets/ui/icons/24/berhasil.png" alt=""> Pulsa berhasil dikirim.</p>
           <dl class="pulse-receipt">
             <div><dt>Kas bertambah</dt><dd id="receipt-cash-change"></dd></div>
             <div><dt>Saldo agen terpakai</dt><dd id="receipt-float-change"></dd></div>
             <div><dt>Laba</dt><dd id="receipt-profit"></dd></div>
           </dl>
         </div>
-        <p id="counter-feedback" role="status"></p>
-        <button id="counter-leave" class="hud-button" type="button">Kembali ke gang</button>
+        <p id="counter-feedback" class="icon-label" role="status"><img class="ui-icon" src="assets/ui/icons/24/peringatan.png" alt=""><span></span></p>
+        <button id="counter-leave" class="hud-button icon-label" type="button"><img class="ui-icon" src="assets/ui/icons/24/keluar.png" alt=""> Kembali ke gang</button>
       </section>
     </div>
   </section>
@@ -145,7 +150,45 @@
     <button type="button" class="primary" id="resume" autofocus>Lanjut jalan</button>
     <button type="button" class="hud-button" id="reset">Kembali ke konter</button>
     <button type="button" class="hud-button" id="return-title">Kembali ke judul</button>
-    <label class="pause-motion"><input id="ambient" type="checkbox" checked> Animasi lingkungan</label>
+    <label class="pause-motion"><img class="ui-icon" src="assets/ui/icons/24/pengaturan.png" alt=""><input id="ambient" type="checkbox" checked> Animasi lingkungan</label>
   </dialog>
+
+  <dialog class="map-menu" id="map-menu" aria-labelledby="map-title">
+    <h2 id="map-title" class="icon-label"><img class="ui-icon" src="assets/ui/icons/24/peta.png" alt=""> Peta komplek</h2>
+    <p id="map-current"></p>
+    <img class="map-art" src="assets/komplek.webp" alt="Denah lingkar komplek dengan konter, warung, kios bunga, lapangan, pos ronda, dan gang pintas">
+    <p class="icon-label"><img class="ui-icon" src="assets/ui/icons/24/belanja.png" alt=""> <span><strong>Jalan Besar</strong> · Swalayan Mandiri → Kafe Sore → Pasar Pagi</span></p>
+    <button type="button" class="primary" id="map-close" autofocus>Tutup peta</button>
+  </dialog>
+
+  <dialog class="nara-profile" id="nara-dialog" aria-labelledby="nara-title">
+    <div class="nara-profile-header">
+      <div class="nara-face" aria-hidden="true"><img src="assets/konter/nara.webp" alt=""></div>
+      <div><h2 id="nara-title">Nara</h2><p>Penjaga kios bunga</p></div>
+    </div>
+    <dl class="nara-details">
+      <div><dt>Keakraban</dt><dd id="nara-affinity"></dd></div>
+      <div><dt>Kesan</dt><dd id="nara-impression"></dd></div>
+      <div><dt>Suasana hati</dt><dd id="nara-mood" class="icon-label"></dd></div>
+      <div><dt>Kepercayaan</dt><dd id="nara-trust" class="icon-label"></dd></div>
+      <div><dt>Hadiah</dt><dd class="icon-label"><img class="ui-icon" src="assets/ui/indikator-karakter/24/hadiah.png" alt=""> Belum ada</dd></div>
+    </dl>
+    <form method="dialog"><button class="primary" autofocus>Tutup profil</button></form>
+  </dialog>
+  <template id="profile-icons">
+    <img class="ui-icon" src="assets/ui/indikator-karakter/24/hati-kosong.png" data-variant="hati-kosong" alt="">
+    <img class="ui-icon" src="assets/ui/indikator-karakter/24/hati-setengah.png" data-variant="hati-setengah" alt="">
+    <img class="ui-icon" src="assets/ui/indikator-karakter/24/hati-penuh.png" data-variant="hati-penuh" alt="">
+    <img class="ui-icon" src="assets/ui/indikator-karakter/24/bintang-kosong.png" data-variant="bintang-kosong" alt="">
+    <img class="ui-icon" src="assets/ui/indikator-karakter/24/bintang-setengah.png" data-variant="bintang-setengah" alt="">
+    <img class="ui-icon" src="assets/ui/indikator-karakter/24/bintang-penuh.png" data-variant="bintang-penuh" alt="">
+    <img class="ui-icon" src="assets/ui/indikator-karakter/24/suasana-netral.png" data-variant="suasana-netral" alt="">
+    <img class="ui-icon" src="assets/ui/indikator-karakter/24/suasana-senang.png" data-variant="suasana-senang" alt="">
+    <img class="ui-icon" src="assets/ui/indikator-karakter/24/kepercayaan-kosong.png" data-variant="kepercayaan-kosong" alt="">
+    <img class="ui-icon" src="assets/ui/indikator-karakter/24/kepercayaan-penuh.png" data-variant="kepercayaan-penuh" alt="">
+    <img class="ui-icon" src="assets/ui/icons/24/waktu.png" data-variant="waktu" alt="">
+    <img class="ui-icon" src="assets/ui/icons/24/pulsa.png" data-variant="pulsa" alt="">
+    <img class="ui-icon" src="assets/ui/icons/24/struk.png" data-variant="struk" alt="">
+  </template>
 </body>
 </html>
