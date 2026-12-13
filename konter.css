@@ -237,7 +237,8 @@
 }
 .agent-order-note summary { cursor:pointer; font-weight:700; }
 .agent-order-note p { margin:5px 0 1px; }
-.agent-screen form, .agent-shortcuts { display:grid; gap:5px; margin:0; }
+.agent-screen form, .agent-shortcuts { display:grid; grid-template-columns:minmax(0,1fr); gap:5px; margin:0; }
+.agent-screen form { justify-content:stretch; }
 .agent-content p { color:inherit; }
 .agent-shortcuts button { min-height:40px; }
 #agent-service-message, #agent-history p { font-size:.83rem; line-height:1.45; }
