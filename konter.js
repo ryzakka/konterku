@@ -5,7 +5,7 @@ const successPanel = document.querySelector("#pulse-success");
 const phoneField = document.querySelector("#pulse-phone");
 const nominalField = document.querySelector("#pulse-nominal");
 const changeField = document.querySelector("#pulse-change");
-const feedback = document.querySelector("#counter-feedback");
+const feedback = document.querySelector("#counter-feedback span");
 const customerLine = document.querySelector("#customer-line");
 const customerMessage = customerLine.parentElement;
 const customerActor = document.querySelector(".customer-portrait");
@@ -16,6 +16,13 @@ const naraWalkSheet = document.querySelector("#customer-walk-sheet");
 const naraWalkReady = naraWalkSheet.decode().then(() => true, () => false);
 const counterHeading = document.querySelector("#counter-title");
 const leaveCounterButton = document.querySelector("#counter-leave");
+const naraProfile = document.querySelector("#nara-profile");
+const naraDialog = document.querySelector("#nara-dialog");
+const profileIconSources = Object.fromEntries(
+  [...document.querySelector("#profile-icons").content.querySelectorAll("img")]
+    .map(image => [image.dataset.variant, image]),
+);
+const counterStep = document.querySelector("#counter-step");
 const naraOrder = { phone: "081200002416", nominal: 10000, tender: 20000 };
 const products = [
   { nominal: 5000, cost: 4800, price: 6500 },
@@ -44,12 +51,46 @@ function renderCounterStage() {
   orderForm.hidden = stage !== "order" || customerMoment !== "standing";
   paymentForm.hidden = stage !== "payment" || customerMoment !== "standing";
   successPanel.hidden = stage !== "success";
-  document.querySelector("#counter-step").textContent = {
+  counterStep.querySelector("span").textContent = {
     order: customerMoment === "standing" ? "Isi pulsa" : "Menunggu pelanggan",
     payment: "Pembayaran",
     success: "Transaksi selesai",
   }[stage];
+  const icon = stage === "order" ? (customerMoment === "standing" ? "pulsa" : "waktu") : "struk";
+  const stepIcon = counterStep.querySelector("img");
+  if (stepIcon.dataset.variant !== icon) stepIcon.replaceWith(characterIcon(icon));
 }
+
+function characterIcon(variant) {
+  return profileIconSources[variant].cloneNode();
+}
+
+function populateMeter(selector, symbol, value) {
+  const target = document.querySelector(selector);
+  const marks = document.createElement("span");
+  marks.className = "meter-marks";
+  marks.setAttribute("aria-hidden", "true");
+  for (let slot = 0; slot < 5; slot++) {
+    const fill = value >= slot + 1 ? "penuh" : value > slot ? "setengah" : "kosong";
+    marks.append(characterIcon(`${symbol}-${fill}`));
+  }
+  const count = document.createElement("span");
+  count.textContent = `${value.toLocaleString("id-ID")} / 5`;
+  target.replaceChildren(marks, count);
+}
+
+naraProfile.addEventListener("click", () => {
+  const served = counterRun.stage === "success";
+  populateMeter("#nara-affinity", "hati", served ? .5 : 0);
+  populateMeter("#nara-impression", "bintang", served ? 1 : 0);
+  document.querySelector("#nara-mood").replaceChildren(
+    characterIcon(served ? "suasana-senang" : "suasana-netral"), served ? "Senang" : "Netral",
+  );
+  document.querySelector("#nara-trust").replaceChildren(
+    characterIcon(served ? "kepercayaan-penuh" : "kepercayaan-kosong"), served ? "Mulai percaya" : "Belum terbentuk",
+  );
+  naraDialog.showModal();
+});
 
 function setCounterStage(stage) {
   counterRun.stage = stage;
@@ -62,6 +103,7 @@ function setCustomerMoment(moment) {
   customerMoment = moment;
   counterScreen.dataset.customer = moment;
   const speaking = moment === "standing" || moment === "thanking";
+  naraProfile.hidden = moment === "pending" || moment === "arriving";
   customerMessage.hidden = !speaking;
   customerActor.hidden = moment === "pending" || moment === "gone";
   customerIdle.hidden = !speaking;
@@ -168,7 +210,7 @@ function leaveCounter() {
 counterEntry.addEventListener("click", openCounter);
 leaveCounterButton.addEventListener("click", leaveCounter);
 window.addEventListener("keydown", event => {
-  if (event.repeat || event.altKey || event.ctrlKey || event.metaKey) return;
+  if (naraDialog.open || event.repeat || event.altKey || event.ctrlKey || event.metaKey) return;
   if (event.key.toLowerCase() === "f" && !gameScreen.hidden && !counterEntry.hidden) {
     event.preventDefault();
     openCounter();
