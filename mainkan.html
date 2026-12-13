@@ -13,6 +13,7 @@
   <script src="side-environment.js" defer></script>
   <script src="samping.js" defer></script>
   <script src="mainkan.js" defer></script>
+  <script src="rak.js" defer></script>
   <script src="konter.js" defer></script>
   <script src="lampion.js" defer></script>
 </head>
@@ -133,18 +134,6 @@
             <img src="assets/konter/meja/hp-agen.webp" alt="" draggable="false">
             <span>HP agen</span>
           </button>
-          <button class="counter-object" type="button" data-object="usb-c">
-            <img src="assets/konter/inspeksi-kabel/usb-c-depan.png" alt="" draggable="false">
-            <span>Kabel USB-C</span>
-          </button>
-          <button class="counter-object" type="button" data-object="micro-usb">
-            <img src="assets/konter/inspeksi-kabel/micro-usb-depan.png" alt="" draggable="false">
-            <span>Kabel Micro-USB</span>
-          </button>
-          <button class="counter-object" type="button" data-object="power-bank">
-            <img src="assets/konter/power-bank/kotak.webp" alt="" draggable="false">
-            <span>Power bank</span>
-          </button>
           <button class="counter-object" type="button" data-object="tester">
             <img src="assets/konter/inspeksi-kabel/alat-tes-mati.png" alt="" draggable="false">
             <span>Alat tes kabel</span>
@@ -165,6 +154,7 @@
           <span id="counter-queue" class="counter-queue" role="status"></span>
           <button class="customer-name icon-label" id="nara-profile" type="button" aria-haspopup="dialog" hidden><img class="ui-icon" src="assets/ui/icons/24/dialog.png" alt=""> Profil Nara</button>
         </div>
+        <button id="open-counter-shelf" class="hud-button" type="button" aria-keyshortcuts="ArrowRight">Rak kanan →</button>
         <dl class="counter-balances">
           <div><dt class="icon-label"><img class="ui-icon" src="assets/ui/icons/24/kas.png" alt=""> Kas</dt><dd id="counter-cash"></dd></div>
           <div><dt class="icon-label"><img class="ui-icon" src="assets/ui/icons/24/saldo-agen.png" alt=""> Saldo agen</dt><dd id="counter-float"></dd></div>
@@ -366,7 +356,57 @@
         <button id="counter-leave" class="hud-button icon-label" type="button"><img class="ui-icon" src="assets/ui/icons/24/keluar.png" alt=""> Kembali ke gang</button>
       </section>
     </div>
+    <div id="counter-shelf" class="counter-shelf" hidden>
+      <header class="shelf-header">
+        <button id="close-counter-shelf" class="hud-button" type="button" aria-keyshortcuts="ArrowLeft">← Etalase depan</button>
+        <h2>Rak kanan</h2>
+        <span id="shelf-cash"></span>
+        <button id="open-supplier" class="hud-button" type="button" aria-haspopup="dialog">Beli stok</button>
+      </header>
+      <div class="shelf-scroll">
+        <div id="shelf-scene" class="shelf-scene" aria-label="Barang di rak dan etalase samping">
+          <img class="shelf-wall" src="assets/konter/sisi-kanan/latar.webp" alt="">
+          <img class="shelf-board" src="assets/konter/sisi-kanan/papan-rak.png" alt="">
+          <div id="shelf-groups"></div>
+        </div>
+      </div>
+      <div class="shelf-actions">
+        <p id="shelf-status" role="status">Pilih satu kemasan di rak.</p>
+        <button id="sell-shelf-item" class="primary" type="button" hidden>Bawa ke depan</button>
+        <button id="return-shelf-item" class="hud-button" type="button" hidden>Kembalikan barang</button>
+        <button id="leave-from-shelf" class="hud-button" type="button">Kembali ke gang</button>
+      </div>
+    </div>
   </section>
+
+  <dialog class="supplier-dialog" id="supplier" aria-labelledby="supplier-title">
+    <h2 id="supplier-title">Beli stok</h2>
+    <p id="supplier-cash"></p>
+    <label for="supplier-product">Barang</label>
+    <select id="supplier-product"></select>
+    <p id="supplier-price"></p>
+    <p id="supplier-status" role="status"></p>
+    <button id="buy-stock" class="primary" type="button">Beli 1 unit</button>
+    <form method="dialog"><button class="hud-button" type="submit">Tutup</button></form>
+  </dialog>
+
+  <template id="shelf-assets">
+    <img data-shelf-hook src="assets/konter/sisi-kanan/kait.png" alt="">
+    <img data-rack="usb-c" src="assets/konter/inspeksi-kabel/usb-c-depan.png" alt="">
+    <img data-rack="micro-usb" src="assets/konter/inspeksi-kabel/micro-usb-depan.png" alt="">
+    <img data-rack="voucher-aplikasi" src="assets/konter/sisi-kanan/voucher-aplikasi.png" alt="">
+    <img data-rack="voucher-gim" src="assets/konter/sisi-kanan/voucher-gim.png" alt="">
+    <img data-rack="voucher-internet" src="assets/konter/sisi-kanan/voucher-internet.png" alt="">
+    <img data-rack="power-bank" src="assets/konter/power-bank/kotak.webp" alt="">
+    <img data-rack="charger-usb-a" src="assets/konter/aksesori-tambahan/charger-usb-a.png" alt="">
+    <img data-rack="charger-usb-c" src="assets/konter/aksesori-tambahan/charger-usb-c.png" alt="">
+    <img data-rack="adaptor-otg" src="assets/konter/aksesori-tambahan/adaptor-otg.png" alt="">
+    <img data-rack="tempered-glass" src="assets/konter/aksesori-tambahan/tempered-glass.png" alt="">
+    <img data-rack="casing" src="assets/konter/aksesori-tambahan/casing.png" alt="">
+    <img data-rack="earphone-kabel" src="assets/konter/aksesori-tambahan/earphone-kabel.png" alt="">
+    <img data-rack="earbuds-tws" src="assets/konter/aksesori-tambahan/earbuds-tws.png" alt="">
+    <img data-rack="dudukan-hp" src="assets/konter/aksesori-tambahan/dudukan-hp.png" alt="">
+  </template>
 
   <template id="counter-assets">
     <img data-customer="nara" src="assets/konter/nara.webp" alt="">

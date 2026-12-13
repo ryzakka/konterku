@@ -68,9 +68,7 @@ const products = [
   { id: "data-6", category: "data", name: "6 GB · 14 hari", quota: 6, days: 14, cost: 17500, price: 22000 },
   { id: "data-8", category: "data", name: "8 GB · 30 hari", quota: 8, days: 30, cost: 23500, price: 28000 },
   { id: "data-12", category: "data", name: "12 GB · 30 hari", quota: 12, days: 30, cost: 31500, price: 38000 },
-  { id: "usb-c", category: "aksesori", name: "Kabel USB-C", cost: 13500, price: 22000, stock: 2 },
-  { id: "micro-usb", category: "aksesori", name: "Kabel Micro-USB", cost: 9500, price: 16000, stock: 2 },
-  { id: "power-bank", category: "aksesori", name: "Power bank 10.000 mAh", cost: 74000, price: 95000, stock: powerBankUnits.length, warrantyMonths: 6 },
+  ...shelfStock.map(product => ({ ...product, category: "aksesori" })),
 ];
 const orders = [
   {
@@ -94,6 +92,16 @@ const orders = [
     warranty: true,
     request: "Aku balik lagi. Ada power bank 10.000 mAh yang bergaransi? Tolong dites dulu, ya. Ini seratus ribu.",
     thanks: "Sip, HP-ku bisa ngecas. Struk garansinya aku simpan, ya.",
+  },
+  {
+    id: "nara-voucher", portrait: "nara", name: "Nara", product: "voucher-gim", tender: 25000,
+    request: "Mau satu voucher gim Rp20.000 buat hadiah. Ini uang Rp25.000, ya.",
+    thanks: "Terima kasih! Aku simpan vouchernya buat hadiah.",
+  },
+  {
+    id: "bu-tatik-charger", portrait: "bu-tatik", name: "Bu Tatik", product: "charger-usb-c", tender: 50000,
+    request: "Ibu sekalian beli kepala charger USB-C, yang port-nya kecil dan oval. Ini Rp50.000.",
+    thanks: "Yang ini cocok sama kabel yang tadi. Makasih, ya.",
   },
 ];
 const rupiahFormatter = new Intl.NumberFormat("id-ID", { maximumFractionDigits: 0 });
@@ -314,20 +322,15 @@ function currentOrder() {
 
 function updateCounterObjects() {
   for (const button of counterObjects.querySelectorAll("button[data-object]")) {
-    const id = button.dataset.object;
-    const empty = counterRun.stock[id] === 0;
-    const handlingOrder = !["success", "summary"].includes(counterRun.stage);
-    const lifted = handlingOrder && (counterRun.inspection?.product.id === id ||
-      (id === "power-bank" && counterRun.toolOpen && currentOrder().warranty));
-    button.dataset.empty = String(empty);
     button.disabled = customerMoment !== "standing";
-    button.dataset.lifted = String(lifted);
   }
+  updateShelf();
 }
 
 function updateBalances() {
   document.querySelector("#counter-cash").textContent = rupiah(counterRun.cash);
   document.querySelector("#counter-float").textContent = rupiah(counterRun.float);
+  shelfCash.textContent = rupiah(counterRun.cash);
 }
 
 function renderCounterStage() {
@@ -483,9 +486,10 @@ function prepareCustomer() {
   const order = currentOrder();
   paymentForm.reset();
   counterRun.toolOpen = false;
+  counterRun.picked = null;
   counterRun.draft = null;
   counterRun.inspection = null;
-  counterRun.warranty = order.warranty ? { index: 0, phase: "serials", receiptSerial: "" } : null;
+  counterRun.warranty = order.warranty ? { index: counterRun.warrantyIndex, phase: "serials", receiptSerial: "" } : null;
   if (order.warranty) {
     warrantyReceipt.reset();
     renderWarranty();
@@ -504,16 +508,17 @@ function prepareCustomer() {
   setCounterStage(order.warranty ? "warranty" : "order");
 }
 
+const startingStock = Object.fromEntries(shelfStock.map(product => [product.id, product.stock]));
+
 function resetCounter() {
-  const startingStock = products.filter(product => product.stock !== undefined)
-    .map(product => [product.id, product.stock]);
   counterRun = {
     cash: 50000, float: 100000, stage: "order", draft: null,
-    index: 0, receipts: [], stock: Object.fromEntries(startingStock),
+    index: 0, receipts: [], stock: { ...startingStock }, warrantyIndex: 0, restockSpent: 0,
   };
   prepareCustomer();
   updateBalances();
 }
+setupShelf();
 resetCounter();
 counterObjects.addEventListener("click", event => {
   const button = event.target.closest("[data-object]");
@@ -522,10 +527,6 @@ counterObjects.addEventListener("click", event => {
   const { stage, inspection, warranty } = counterRun;
   const order = currentOrder();
   objectStatus.textContent = "";
-  if (button.dataset.empty === "true") {
-    objectStatus.textContent = "Stok barang itu habis.";
-    return;
-  }
   if (customerMoment !== "standing") return;
 
   if (stage === "checkout" && id === "cash") {
@@ -548,23 +549,42 @@ counterObjects.addEventListener("click", event => {
     return;
   }
 
-  if (!counterRun.toolOpen && (stage === "order" || stage === "warranty")) {
-    if ((order.agentPhone && id === "phone") || (order.warranty && id === order.product)) {
-      counterRun.toolOpen = true;
-      renderCounterStage();
-      counterStep.focus();
-      return;
-    }
-    const product = products.find(item => item.id === id && item.stock !== undefined && !item.warrantyMonths);
-    if (!order.agentPhone && !order.warranty && product && canSell(product)) {
-      openCableInspection(product);
-      return;
-    }
-    objectStatus.textContent = `Benda itu tidak diperlukan untuk pesanan ${order.name}.`;
+  if (stage === "order" && !counterRun.toolOpen && order.agentPhone && id === "phone") {
+    counterRun.toolOpen = true;
+    renderCounterStage();
+    counterStep.focus();
     return;
   }
-  objectStatus.textContent = "Selesaikan langkah yang sedang dikerjakan.";
+  objectStatus.textContent = "Benda itu belum diperlukan untuk langkah ini.";
 });
+
+function deliverShelfItem() {
+  const { picked } = counterRun;
+  const order = currentOrder();
+  if (!picked || customerMoment !== "standing") {
+    shelfStatus.textContent = "Tunggu pelanggan mendekat ke etalase.";
+    return false;
+  }
+  const product = products.find(item => item.id === picked.id);
+  const requested = products.find(item => item.id === order.product);
+  if (order.agentPhone || (requested?.cable ? !product.cable : product.id !== order.product)) {
+    shelfStatus.textContent = `Barang itu berbeda dari pesanan ${order.name}.`;
+    return false;
+  }
+  if (!canSell(product)) {
+    shelfStatus.textContent = feedback.textContent;
+    return false;
+  }
+  if (order.warranty) {
+    counterRun.toolOpen = true;
+    renderCounterStage();
+  } else if (product.cable) {
+    openCableInspection(product);
+  } else {
+    openPayment(product);
+  }
+  return true;
+}
 
 const shiftSaveKey = "konterku.shift.v1";
 
@@ -575,9 +595,10 @@ function readShiftSave(slot) {
     const save = JSON.parse(slotValue ?? legacyValue);
     if (!save || !["alya", "arga"].includes(save.character) || !Array.isArray(save.receipts) ||
         save.receipts.length > orders.length || !Number.isInteger(save.cash) || !Number.isInteger(save.float) ||
-        !save.stock || !products.filter(product => product.stock !== undefined).every(product =>
-          Number.isInteger(save.stock[product.id]) && save.stock[product.id] >= 0) ||
-        !Number.isInteger(save.warrantyIndex) || save.warrantyIndex < 0 || save.warrantyIndex >= powerBankUnits.length) return null;
+        !save.stock || !shelfStock.every(({ id, capacity }) =>
+          save.stock[id] === undefined || (Number.isInteger(save.stock[id]) && save.stock[id] >= 0 && save.stock[id] <= capacity)) ||
+        !Number.isInteger(save.warrantyIndex) || save.warrantyIndex < 0 ||
+        (save.restockSpent !== undefined && (!Number.isInteger(save.restockSpent) || save.restockSpent < 0))) return null;
     if (!save.receipts.every((receipt, index) =>
       receipt?.customer === orders[index].id && Number.isInteger(receipt.price) && Number.isInteger(receipt.profit))) return null;
     return save;
@@ -588,11 +609,11 @@ function readShiftSave(slot) {
 
 function saveShift() {
   if (!playing || activeSaveSlot === null) return;
-  const { cash, float, stock, receipts, warranty } = counterRun;
+  const { cash, float, stock, receipts, warrantyIndex, restockSpent } = counterRun;
   try {
     localStorage.setItem(`${shiftSaveKey}.${activeSaveSlot}`, JSON.stringify({
       character: player.character, cash, float, stock, receipts,
-      warrantyIndex: warranty?.index ?? 0,
+      warrantyIndex, restockSpent,
       lanterns: { state: lanternStory, hung: [...hungLanterns] },
     }));
   } catch {
@@ -602,13 +623,12 @@ function saveShift() {
 
 function restoreCounter(save) {
   cancelCustomerMotion();
-  const { cash, float, stock, receipts, warrantyIndex } = save;
-  counterRun = { cash, float, stock, receipts, index: Math.min(receipts.length, orders.length - 1), stage: "order" };
+  const { cash, float, stock, receipts, warrantyIndex, restockSpent = 0 } = save;
+  counterRun = {
+    cash, float, stock: { ...startingStock, ...stock }, receipts, warrantyIndex, restockSpent,
+    index: Math.min(receipts.length, orders.length - 1), stage: "order",
+  };
   prepareCustomer();
-  if (counterRun.warranty) {
-    counterRun.warranty.index = warrantyIndex;
-    renderWarranty();
-  }
   updateBalances();
   if (receipts.length === orders.length) {
     setCustomerMoment("gone");
@@ -622,6 +642,7 @@ function openCounter() {
   pauseSideWalk(true);
   gameScreen.hidden = true;
   counterScreen.hidden = false;
+  showShelfFace(false, false, false);
   counterHeading.focus();
   if (customerMoment === "pending") admitCustomer();
 }
@@ -646,7 +667,7 @@ function leaveCounter() {
 counterEntry.addEventListener("click", openCounter);
 leaveCounterButton.addEventListener("click", leaveCounter);
 window.addEventListener("keydown", event => {
-  if (naraDialog.open || event.repeat || event.altKey || event.ctrlKey || event.metaKey) return;
+  if (naraDialog.open || supplier.open || event.repeat || event.altKey || event.ctrlKey || event.metaKey) return;
   if (event.key.toLowerCase() === "f" && !gameScreen.hidden && !counterEntry.hidden) {
     event.preventDefault();
     openCounter();
@@ -747,11 +768,11 @@ inspectionPackageFlip.addEventListener("click", () => {
 });
 
 inspectionBack.addEventListener("click", () => {
-  const returnedProduct = counterRun.inspection.product.id;
   counterRun.inspection = null;
+  counterRun.picked = null;
   customerLine.textContent = `“${currentOrder().request}”`;
   setCounterStage("order");
-  counterObjects.querySelector(`[data-object="${returnedProduct}"]`).focus();
+  showShelfFace(true);
 });
 
 inspectionAction.addEventListener("click", () => {
@@ -796,6 +817,13 @@ for (const port of testerPorts) {
   });
 }
 
+function powerBankUnit(index) {
+  const unit = powerBankUnits[index];
+  if (unit) return unit;
+  const serial = `PB10-K${String(index + 51).padStart(3, "0")}`;
+  return { box: serial, device: serial, charges: true };
+}
+
 const warrantyInstructions = {
   serials: "Bandingkan nomor seri di kotak dan bodi power bank.",
   mismatch: "Seri kotak dan perangkat berbeda. Pisahkan unit ini.",
@@ -807,7 +835,7 @@ const warrantyInstructions = {
 
 function renderWarranty(message) {
   const { index, phase } = counterRun.warranty;
-  const unit = powerBankUnits[index];
+  const unit = powerBankUnit(index);
   const testing = ["connected", "failed", "receipt"].includes(phase);
   document.querySelector("#warranty-box-serial").textContent = unit.box;
   document.querySelector("#warranty-device-serial").textContent = unit.device;
@@ -828,7 +856,7 @@ warrantyCompare.addEventListener("click", event => {
   const answer = event.target.closest("[data-serial-match]")?.dataset.serialMatch;
   if (!answer || warrantyBench.hidden || warrantyCompare.hidden) return;
   const warranty = counterRun.warranty;
-  const { box, device } = powerBankUnits[warranty.index];
+  const { box, device } = powerBankUnit(warranty.index);
   const matches = box === device;
   if (matches !== (answer === "yes")) {
     renderWarranty("Baca lagi kedua label, termasuk urutan angka di bagian akhir.");
@@ -845,6 +873,7 @@ warrantyReplace.addEventListener("click", () => {
   if (warrantyBench.hidden || !["mismatch", "failed"].includes(warranty.phase)) return;
   counterRun.stock[currentOrder().product]--;
   warranty.index++;
+  counterRun.warrantyIndex = warranty.index;
   warranty.phase = "serials";
   updateCounterObjects();
   saveShift();
@@ -855,7 +884,7 @@ warrantyReplace.addEventListener("click", () => {
 warrantyTest.addEventListener("click", () => {
   if (warrantyBench.hidden || warrantyTest.hidden) return;
   const warranty = counterRun.warranty;
-  warranty.phase = powerBankUnits[warranty.index].charges ? "receipt" : "failed";
+  warranty.phase = powerBankUnit(warranty.index).charges ? "receipt" : "failed";
   renderWarranty();
   (warranty.phase === "receipt" ? warrantySerial : warrantyReplace).focus();
 });
@@ -869,7 +898,7 @@ warrantyReceipt.addEventListener("submit", event => {
   event.preventDefault();
   if (warrantyBench.hidden || counterRun.warranty?.phase !== "receipt") return;
   const warranty = counterRun.warranty;
-  const expected = powerBankUnits[warranty.index].device;
+  const expected = powerBankUnit(warranty.index).device;
   if (warrantySerial.value.trim().toUpperCase() !== expected) {
     warrantySerial.setAttribute("aria-invalid", "true");
     renderWarranty("Nomor pada struk harus sama dengan nomor seri perangkat.");
@@ -886,7 +915,7 @@ function openPayment(product, phone = "") {
   const order = currentOrder();
   counterRun.draft = product;
   editOrder.textContent = order.warranty ? "Kembali ke struk garansi" :
-    order.agentPhone ? "Kembali ke HP agen" : order.phone ? "Ubah pesanan" : "Kembali ke alat tes";
+    order.agentPhone ? "Kembali ke HP agen" : counterRun.inspection ? "Kembali ke alat tes" : "Kembalikan ke rak";
   document.querySelector("#counter-payment-submit").textContent = {
     pulsa: "Kirim pulsa & selesaikan",
     data: "Kirim paket data & selesaikan",
@@ -917,7 +946,12 @@ editOrder.addEventListener("click", () => {
     return;
   }
   setCounterStage("order");
-  document.querySelector("#agent-review-title").focus();
+  if (currentOrder().agentPhone) {
+    document.querySelector("#agent-review-title").focus();
+  } else {
+    counterRun.picked = null;
+    showShelfFace(true);
+  }
 });
 
 paymentForm.addEventListener("submit", event => {
@@ -946,6 +980,7 @@ paymentForm.addEventListener("submit", event => {
     document.querySelector("#receipt-warranty-period").textContent = `${receipt.warrantyMonths} bulan`;
   }
   counterRun.receipts.push(receipt);
+  counterRun.picked = null;
   document.querySelector("#receipt-warranty").hidden = !receipt.serial;
   counterRun.draft = null;
   document.querySelector("#receipt-message").textContent = {
@@ -993,17 +1028,18 @@ counterNext.addEventListener("click", () => {
 });
 
 function showShiftSummary() {
-  const { receipts, stock } = counterRun;
+  const { receipts, stock, warrantyIndex, restockSpent } = counterRun;
   const revenue = receipts.reduce((total, receipt) => total + receipt.price, 0);
   const profit = receipts.reduce((total, receipt) => total + receipt.profit, 0);
   fillCounterSummary("#counter-totals", [
     ["Transaksi", `${receipts.length} / ${orders.length}`],
     ["Omzet", rupiah(revenue)],
-    ["Laba", rupiah(profit)],
+    ["Laba penjualan", rupiah(profit)],
+    ["Belanja stok", rupiah(restockSpent)],
   ]);
   const stockRows = products.filter(product => product.stock !== undefined)
     .map(product => [product.name, `${stock[product.id]} unit`]);
-  if (counterRun.warranty?.index) stockRows.push(["Power bank dipisahkan", `${counterRun.warranty.index} unit`]);
+  if (warrantyIndex) stockRows.push(["Power bank dipisahkan", `${warrantyIndex} unit`]);
   fillCounterSummary("#counter-stock", stockRows);
   const warrantySale = receipts.find(receipt => receipt.serial);
   const warrantyBook = document.querySelector("#counter-warranty-book");
