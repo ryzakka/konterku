@@ -50,9 +50,11 @@ async function loadSideEnvironment() {
     const staticLayers = [];
     const moving = [];
     const foreground = [];
+    const animals = [];
     for (const layer of scene.lapisan) {
       if (layer === sky) continue;
-      if (layer.depannya) foreground.push(layer);
+      if (layer.kategori === "hewan") animals.push(layer);
+      else if (layer.depannya) foreground.push(layer);
       else if (layer.gerak) moving.push(layer);
       else staticLayers.push(layer);
     }
@@ -64,7 +66,7 @@ async function loadSideEnvironment() {
       for (const layer of staticLayers) drawEnvironmentLayer(surface, layer, assets[layer.aset]);
       chunks.push({ x, canvas });
     }
-    return [scene.id, { ...scene, lebar, sky, chunks, moving, foreground }];
+    return [scene.id, { ...scene, lebar, sky, chunks, moving, foreground, animals }];
   }));
   return { ...manifest, scenes, assets };
 }
@@ -99,18 +101,19 @@ function drawDriftingDetails(ctx, scene, time) {
   ctx.restore();
 }
 
-function drawSideBackground(ctx, environment, scene, cameraX, time) {
+function drawSideBackground(ctx, environment, scene, cameraX, viewWidth, time) {
   const image = environment.assets[scene.sky.aset];
   const panel = scene.sky;
-  const cropWidth = image.naturalHeight * panel.lebar / panel.tinggi;
-  const drift = scene.suasanaGerak === "awan" && time ? Math.sin(time / 7200) * 70 : 0;
   const scrolling = scene.lebar > environment.lebar;
+  const skyWidth = scrolling ? viewWidth : panel.lebar;
+  const cropWidth = Math.min(image.naturalWidth, image.naturalHeight * skyWidth / panel.tinggi);
+  const drift = scene.suasanaGerak === "awan" && time ? Math.sin(time / 7200) * 70 : 0;
   const sourceX = Math.max(0, Math.min(image.naturalWidth - cropWidth,
     (image.naturalWidth - cropWidth) / 2 + cameraX * (scrolling ? .13 : .38) + drift));
   const skyX = panel.x + (scrolling ? cameraX : 0);
-  ctx.drawImage(image, sourceX, 0, cropWidth, image.naturalHeight, skyX, panel.y, panel.lebar, panel.tinggi);
+  ctx.drawImage(image, sourceX, 0, cropWidth, image.naturalHeight, skyX, panel.y, skyWidth, panel.tinggi);
   for (const { x, canvas } of scene.chunks) {
-    if (x + canvas.width > cameraX && x < cameraX + environment.lebar) ctx.drawImage(canvas, x, 0);
+    if (x + canvas.width > cameraX && x < cameraX + viewWidth) ctx.drawImage(canvas, x, 0);
   }
   for (const layer of scene.moving) drawEnvironmentLayer(ctx, layer, environment.assets[layer.aset], time);
 }
@@ -123,4 +126,32 @@ function drawSideForeground(ctx, environment, scene, time) {
   }
   if (scene.lampu) environmentLight(ctx, ...scene.lampu, time ? .94 + .07 * Math.sin(time / 740) : 1);
   drawDriftingDetails(ctx, scene, time);
+}
+
+function drawSideAnimals(ctx, environment, scene, cameraX, viewWidth, elapsed) {
+  for (const animal of scene.animals) {
+    const leg = (animal.sampai - animal.x) / animal.laju;
+    const pause = animal.jeda;
+    const phase = elapsed / 1000 % (2 * (pause + leg));
+    const reverse = phase >= pause + leg;
+    const segment = reverse ? phase - pause - leg : phase;
+    const walking = Math.max(0, segment - pause);
+    const x = reverse ? animal.sampai - walking * animal.laju : animal.x + walking * animal.laju;
+    const image = environment.assets[animal.aset];
+    // The last frame is the seated pose; the first eight make one stride.
+    const frame = walking ? Math.floor(walking * 12) % 8 : 8;
+    const frameWidth = image.naturalWidth / 9;
+    const width = animal.tinggi * frameWidth / image.naturalHeight;
+    if (x + width < cameraX || x - width > cameraX + viewWidth) continue;
+    ctx.save();
+    ctx.translate(x, animal.y);
+    if (reverse) ctx.scale(-1, 1);
+    ctx.fillStyle = "#29241e47";
+    ctx.beginPath();
+    ctx.ellipse(4, -3, width * .28, 5, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.drawImage(image, frame * frameWidth, 0, frameWidth, image.naturalHeight,
+      -width / 2, -animal.tinggi, width, animal.tinggi);
+    ctx.restore();
+  }
 }

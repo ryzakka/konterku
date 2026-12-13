@@ -1,5 +1,19 @@
 const world = document.querySelector("#world");
 const context = world.getContext("2d");
+const worldWidth = world.width;
+const expandedView = world.closest(".game-viewport");
+let viewAspect = worldWidth / world.height;
+
+if (expandedView) {
+  new ResizeObserver(([entry]) => {
+    const { width, height } = entry.contentRect;
+    if (!width || !height) return;
+    const density = Math.min(devicePixelRatio, 2, 4096 / Math.max(width, height));
+    viewAspect = width / height;
+    world.width = Math.round(width * density);
+    world.height = Math.round(height * density);
+  }).observe(expandedView);
+}
 const movement = document.querySelector("#movement");
 const playerName = document.querySelector("#player-name");
 const characterButtons = [...document.querySelectorAll("[data-character]")];
@@ -40,11 +54,12 @@ const routeLists = [...document.querySelectorAll(".side-route")];
 let environment;
 let scene;
 let fadeStarted = 0;
+let sceneElapsed = 0;
 let walkingPaused = false;
 let sideSceneProps = null;
 
 function worldX(stageX) {
-  return stageX * world.width / environment.lebar;
+  return stageX * worldWidth / environment.lebar;
 }
 
 function gangDoorX(id) {
@@ -56,6 +71,7 @@ function showScene(id, from = 0, time = 0, entryX) {
   scene = environment.scenes.get(id);
   player.x = entryX ?? (from < 0 ? worldX(scene.lebar) - 64 : from > 0 ? 64 : worldX(scene.titikAwal ?? 711));
   fadeStarted = time;
+  sceneElapsed = 0;
   document.querySelector("#scene-name").textContent = scene.nama;
   document.querySelector("#scene-intro").textContent = scene.suasana;
   for (const list of routeLists) {
@@ -73,7 +89,7 @@ function showScene(id, from = 0, time = 0, entryX) {
 
 function nearbyExit() {
   if (scene?.pintu) {
-    const stageX = player.x * environment.lebar / world.width;
+    const stageX = player.x * environment.lebar / worldWidth;
     return scene.pintu.find(door => Math.abs(stageX - door.x) <= door.radius) ?? null;
   }
   if (scene?.id === "pasar-pagi" && player.x >= 745) {
@@ -317,6 +333,7 @@ function animate(time) {
   }
   const delta = Math.min((time - (previousTime ?? time)) / 1000, .04);
   previousTime = time;
+  if (ambient.checked && !expandedView?.closest("[hidden]")) sceneElapsed += delta * 1000;
   const held = [...input.values()].at(-1);
   const requested = queuedFacing ?? held;
   const turning = updateTurn(time, requested);
@@ -352,16 +369,18 @@ function animate(time) {
 
   updateExitButton();
   sideSceneProps?.update(scene.id, player.x);
-  const scale = world.width / environment.lebar;
+  const scale = worldWidth / environment.lebar;
   const zoom = scene.zoom ?? 1.12;
-  const cameraX = Math.max(0, Math.min(scene.lebar - environment.lebar / zoom,
-    player.x / scale - environment.lebar / (2 * zoom)));
-  const cameraY = environment.tinggi * (1 - 1 / zoom) * .63;
+  const viewWidth = Math.min(scene.lebar, viewAspect * environment.tinggi) / zoom;
+  const viewHeight = viewWidth / viewAspect;
+  const cameraX = Math.max(0, Math.min(scene.lebar - viewWidth, player.x / scale - viewWidth / 2));
+  const cameraY = (environment.tinggi - viewHeight) * .72;
   const ambientTime = ambient.checked ? time : 0;
   context.save();
-  context.scale(scale * zoom, scale * zoom);
+  context.scale(world.width / viewWidth, world.height / viewHeight);
   context.translate(-cameraX, -cameraY);
-  drawSideBackground(context, environment, scene, cameraX, ambientTime);
+  drawSideBackground(context, environment, scene, cameraX, viewWidth, ambientTime);
+  drawSideAnimals(context, environment, scene, cameraX, viewWidth, ambient.checked ? sceneElapsed : 0);
   sideSceneProps?.draw(context, scene.id, ambientTime);
   const x = player.x / scale;
   const characterHeight = heightInScene(scene, player.character);

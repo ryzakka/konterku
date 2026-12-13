@@ -140,6 +140,21 @@
           "tinggi": 681
         },
         {
+          "aset": "tembok-rendah.png",
+          "kategori": "pagar",
+          "x": 3557,
+          "y": 611,
+          "tinggi": 107
+        },
+        {
+          "aset": "tembok-rendah.png",
+          "kategori": "pagar",
+          "x": 4065,
+          "y": 612,
+          "tinggi": 121,
+          "balik": true
+        },
+        {
           "aset": "gang/fasad-rumah-tingkat.webp",
           "kategori": "bangunan",
           "x": 3080,
@@ -180,8 +195,8 @@
           "aset": "gang/bukaan-gang.webp",
           "kategori": "gang",
           "x": 3699,
-          "y": 627,
-          "tinggi": 388
+          "y": 624,
+          "tinggi": 389
         },
         {
           "aset": "bugenvil.png",
@@ -189,13 +204,6 @@
           "x": -14,
           "y": 639,
           "tinggi": 255
-        },
-        {
-          "aset": "pot-bunga.png",
-          "kategori": "properti",
-          "x": 661,
-          "y": 625,
-          "tinggi": 82
         },
         {
           "aset": "papan-buka.png",
@@ -233,25 +241,11 @@
           "tinggi": 330
         },
         {
-          "aset": "pot-bunga.png",
-          "kategori": "properti",
-          "x": 3410,
-          "y": 633,
-          "tinggi": 91
-        },
-        {
-          "aset": "pot-bunga.png",
-          "kategori": "properti",
-          "x": 3710,
-          "y": 633,
-          "tinggi": 76
-        },
-        {
           "aset": "bugenvil.png",
           "kategori": "pohon",
-          "x": 4095,
-          "y": 627,
-          "tinggi": 236,
+          "x": 4142,
+          "y": 624,
+          "tinggi": 208,
           "balik": true
         },
         {
@@ -269,11 +263,42 @@
           "tinggi": 461
         },
         {
-          "aset": "pot-bunga.png",
+          "aset": "gang/pot-terakota.webp",
           "kategori": "properti",
-          "x": 3610,
-          "y": 632,
-          "tinggi": 68
+          "x": 823,
+          "y": 624,
+          "tinggi": 76
+        },
+        {
+          "aset": "gang/pot-daun.webp",
+          "kategori": "properti",
+          "x": 3476,
+          "y": 627,
+          "tinggi": 86
+        },
+        {
+          "aset": "gang/pot-terakota.webp",
+          "kategori": "properti",
+          "x": 3748,
+          "y": 629,
+          "tinggi": 78
+        },
+        {
+          "aset": "gang/pot-daun.webp",
+          "kategori": "properti",
+          "x": 4100,
+          "y": 626,
+          "tinggi": 101
+        },
+        {
+          "aset": "gang/kucing-jalan.webp",
+          "kategori": "hewan",
+          "x": 3780,
+          "sampai": 4330,
+          "y": 645,
+          "tinggi": 60,
+          "laju": 109,
+          "jeda": 2.2
         }
       ]
     },
