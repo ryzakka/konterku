@@ -1,5 +1,12 @@
 const counterScreen = document.querySelector("#counter-screen");
 const agentPhone = document.querySelector("#agent-phone");
+const agentProp = document.querySelector('[data-object="phone"]');
+const agentHome = document.querySelector("#agent-home");
+const agentAppScreen = document.querySelector("#agent-app-screen");
+const agentService = document.querySelector("#agent-service");
+const agentOrderNote = document.querySelector("#agent-order-note");
+const agentServiceMessage = document.querySelector("#agent-service-message");
+const agentAppNames = { pulsa: "Pulsa", data: "Paket Data", topup: "Top Up", saldo: "Saldo Agen", riwayat: "Riwayat" };
 const agentData = document.querySelector("#agent-data");
 const dataQuestions = document.querySelector("#data-questions");
 const dataComparison = document.querySelector("#data-comparison");
@@ -236,18 +243,38 @@ function clearAgentError() {
 }
 
 function renderAgentPhone() {
-  const { agentDraft, agentProduct, float } = counterRun;
-  const isData = currentOrder().agentPhone === "data";
-  agentEntry.hidden = Boolean(agentDraft) || isData;
-  agentData.hidden = Boolean(agentDraft) || !isData;
-  agentReview.hidden = !agentDraft;
-  document.querySelector("#agent-service").textContent = isData ? "Paket data" : "Isi pulsa";
-  if (isData) renderDataAgent();
+  const { agentDraft, agentProduct, float, stage } = counterRun;
+  const order = currentOrder();
+  const app = agentPhone.dataset.app;
+  const home = app === "home";
+  const isData = app === "data";
+  const isService = app === "pulsa" || isData;
+  const canTransact = stage === "order" && customerMoment === "standing" && order.agentPhone === app;
+  agentHome.hidden = !home;
+  agentAppScreen.hidden = home;
+  document.querySelector("#agent-home-button").hidden = home;
+  agentService.textContent = agentAppNames[app] ?? "";
+  agentEntry.hidden = !canTransact || Boolean(agentDraft) || isData;
+  agentData.hidden = !canTransact || Boolean(agentDraft) || !isData;
+  agentReview.hidden = !canTransact || !agentDraft;
+  agentOrderNote.hidden = customerMoment !== "standing";
+  document.querySelector("#agent-order-label").textContent = `Pesanan ${order.name}`;
+  document.querySelector("#agent-order-text").textContent = order.request;
+  agentServiceMessage.hidden = !isService || canTransact;
+  agentServiceMessage.textContent = customerMoment === "standing" && order.agentPhone && stage === "order"
+    ? `${order.name} memesan ${agentAppNames[order.agentPhone]}. Buka aplikasi yang sesuai dari beranda.`
+    : "Layanan ini bisa dipakai saat ada pesanan yang sesuai.";
+  document.querySelector("#agent-topup").hidden = app !== "topup";
+  document.querySelector("#agent-wallet").hidden = app !== "saldo";
+  document.querySelector("#agent-history").hidden = app !== "riwayat";
   document.querySelector("#agent-balance").textContent = rupiah(float);
+  document.querySelector("#agent-wallet-value").textContent = rupiah(float);
+  if (app === "riwayat") renderAgentHistory();
+  if (canTransact && isData) renderDataAgent();
   for (const button of agentNominals.querySelectorAll("button")) {
     button.setAttribute("aria-pressed", String(button.dataset.nominal === agentProduct?.id));
   }
-  if (!agentDraft) return;
+  if (agentReview.hidden) return;
   document.querySelector("#agent-review-number").textContent = formatDestination(agentDraft.phone);
   document.querySelector("#agent-review-type").textContent = isData ? "Kuota" : "Nominal pulsa";
   document.querySelector("#agent-review-validity").hidden = !isData;
@@ -256,6 +283,73 @@ function renderAgentPhone() {
   document.querySelector("#agent-edit").textContent = isData ? "Kembali ke perbandingan" : "Ubah nomor atau nominal";
   document.querySelector("#agent-review-price").textContent = rupiah(agentDraft.product.price);
 }
+
+function renderAgentHistory() {
+  const { receipts } = counterRun;
+  document.querySelector("#agent-history-empty").hidden = receipts.length > 0;
+  document.querySelector("#agent-history-items").replaceChildren(...[...receipts].reverse().map(receipt => {
+    const order = orders.find(order => order.id === receipt.customer);
+    const row = document.createElement("li");
+    const detail = document.createElement("strong");
+    const value = document.createElement("span");
+    detail.textContent = `${order.name} · ${agentAppNames[order.agentPhone] ?? products.find(product => product.id === order.product)?.name ?? "Penjualan"}`;
+    value.textContent = rupiah(receipt.price);
+    row.append(detail, value);
+    return row;
+  }));
+}
+
+function selectAgentApp(app, focus = true) {
+  agentPhone.dataset.app = app;
+  clearAgentError();
+  renderAgentPhone();
+  agentPhone.querySelector(".agent-content").scrollTop = 0;
+  if (focus) (app === "home" ? document.querySelector("#agent-home-title") : agentService).focus({ preventScroll: true });
+}
+
+function openAgentPhone(app = "home", animate = true) {
+  const origin = agentProp.querySelector("img").getBoundingClientRect();
+  agentOrderNote.open = false;
+  document.querySelector("#agent-clock").textContent = new Intl.DateTimeFormat("id-ID", {
+    hour: "2-digit", minute: "2-digit",
+  }).format(new Date()).replace(".", ":");
+  selectAgentApp(app, false);
+  agentPhone.showModal();
+  agentProp.dataset.lifted = "true";
+  if (animate && !motionPreference.matches && origin.width) {
+    const target = agentPhone.getBoundingClientRect();
+    const x = origin.x + origin.width / 2 - target.x - target.width / 2;
+    const y = origin.y + origin.height / 2 - target.y - target.height / 2;
+    agentPhone.animate([
+      { transform: `translate(${x}px, ${y}px) scale(${origin.width / target.width}) rotate(-12deg)`, opacity: .55 },
+      { transform: "translate(0, 0) scale(1) rotate(0)", opacity: 1 },
+    ], { duration: 290, easing: "cubic-bezier(.2,.82,.28,1)" });
+  }
+  (app === "home" ? document.querySelector("#agent-home-title") : document.querySelector("#agent-review-title"))
+    .focus({ preventScroll: true });
+}
+
+function closeAgentPhone(focus = true) {
+  if (!agentPhone.open) return;
+  agentPhone.getAnimations().forEach(animation => animation.cancel());
+  agentPhone.close();
+  delete agentProp.dataset.lifted;
+  if (focus) agentProp.focus({ preventScroll: true });
+}
+
+agentPhone.addEventListener("click", event => {
+  const app = event.target.closest("[data-agent-app]")?.dataset.agentApp;
+  if (app) selectAgentApp(app);
+});
+agentPhone.addEventListener("cancel", event => {
+  event.preventDefault();
+  closeAgentPhone();
+});
+document.querySelector("#agent-put-down").addEventListener("click", () => closeAgentPhone());
+document.querySelector("#agent-voucher").addEventListener("click", () => {
+  closeAgentPhone(false);
+  showShelfFace(true);
+});
 
 document.querySelector("#agent-keypad").addEventListener("click", event => {
   const key = event.target.closest("button")?.dataset.key;
@@ -290,7 +384,7 @@ agentNominals.addEventListener("click", event => {
 
 agentEntry.addEventListener("submit", event => {
   event.preventDefault();
-  if (agentPhone.hidden || counterRun.agentDraft) return;
+  if (!agentPhone.open || agentEntry.hidden || counterRun.agentDraft) return;
   const phone = agentNumber.value;
   if (!/^08\d{8,11}$/.test(phone)) {
     agentFeedback.textContent = "Masukkan nomor HP yang diawali 08 dan berisi 10–13 angka.";
@@ -321,7 +415,7 @@ document.querySelector("#agent-edit").addEventListener("click", () => {
 });
 
 document.querySelector("#agent-confirm").addEventListener("click", () => {
-  if (agentPhone.hidden || !counterRun.agentDraft) return;
+  if (!agentPhone.open || agentReview.hidden || !counterRun.agentDraft) return;
   const { phone, product } = counterRun.agentDraft;
   const order = currentOrder();
   if (order.agentPhone === "pulsa" && (phone !== order.phone || product.id !== order.product)) {
@@ -342,6 +436,7 @@ function updateCounterObjects() {
     }
   }
   const { picked, stage, toolOpen } = counterRun;
+  agentProp.disabled = !["order", "warranty", "success", "summary"].includes(stage);
   const onCounter = picked && (
     ["inspection", "checkout", "payment"].includes(stage) || (stage === "warranty" && toolOpen)
   );
@@ -440,7 +535,7 @@ function renderCounterStage() {
   const { stage } = counterRun;
   const takingOrder = stage === "order" && customerMoment === "standing" && counterRun.toolOpen;
   const order = currentOrder();
-  agentPhone.hidden = !takingOrder || !order.agentPhone;
+  if (agentPhone.open) renderAgentPhone();
   inspectionPanel.hidden = stage !== "inspection" || customerMoment !== "standing";
   warrantyBench.hidden = stage !== "warranty" || customerMoment !== "standing" || !counterRun.toolOpen;
   const lookingForObject = stage === "checkout" ||
@@ -636,8 +731,11 @@ function useCounterObject(event) {
   if (!button) return;
   const id = button.dataset.object;
   const { stage, inspection, warranty } = counterRun;
-  const order = currentOrder();
   objectStatus.textContent = "";
+  if (id === "phone" && !agentPhone.open && !agentProp.disabled) {
+    openAgentPhone();
+    return;
+  }
   if (customerMoment !== "standing") return;
 
   if (stage === "inspection" && inspection.step === "bench" && id === "tester") {
@@ -657,12 +755,6 @@ function useCounterObject(event) {
     return;
   }
 
-  if (stage === "order" && !counterRun.toolOpen && order.agentPhone && id === "phone") {
-    counterRun.toolOpen = true;
-    renderCounterStage();
-    counterStep.focus();
-    return;
-  }
   objectStatus.textContent = "Benda itu belum diperlukan untuk langkah ini.";
   if (!shelfView.hidden) shelfStatus.textContent = objectStatus.textContent;
 }
@@ -796,6 +888,7 @@ function admitCustomer() {
 }
 
 function leaveCounter() {
+  closeAgentPhone(false);
   finishShelfDrag(null, true);
   closeCashierView(false);
   cancelCustomerMotion();
@@ -810,7 +903,7 @@ function leaveCounter() {
 counterEntry.addEventListener("click", openCounter);
 leaveCounterButton.addEventListener("click", leaveCounter);
 window.addEventListener("keydown", event => {
-  if (naraDialog.open || supplier.open || event.repeat || event.altKey || event.ctrlKey || event.metaKey) return;
+  if (agentPhone.open || naraDialog.open || supplier.open || event.repeat || event.altKey || event.ctrlKey || event.metaKey) return;
   if (!cashierView.hidden && (event.key === "Escape" ||
       (event.key === "ArrowUp" && !event.target.matches("input, select, textarea")))) {
     event.preventDefault();
@@ -1052,6 +1145,7 @@ warrantyReceipt.addEventListener("submit", event => {
 });
 
 function openPayment(product, phone = "") {
+  closeAgentPhone(false);
   const order = currentOrder();
   counterRun.draft = product;
   editOrder.textContent = order.warranty ? "Kembali ke struk garansi" :
@@ -1089,7 +1183,7 @@ editOrder.addEventListener("click", () => {
   }
   setCounterStage("order");
   if (currentOrder().agentPhone) {
-    document.querySelector("#agent-review-title").focus();
+    openAgentPhone(currentOrder().agentPhone, false);
   } else {
     counterRun.picked = null;
     showShelfFace(true);

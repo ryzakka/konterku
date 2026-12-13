@@ -130,7 +130,7 @@
         </div>
         <img class="counter-display" src="assets/konter/etalase.webp" alt="">
         <div class="counter-objects" id="counter-objects" role="group" aria-label="Benda di konter">
-          <button class="counter-object" type="button" data-object="phone">
+          <button class="counter-object" type="button" data-object="phone" aria-haspopup="dialog" aria-controls="agent-phone">
             <img src="assets/konter/kasir/hp-agen-depan.png" alt="" draggable="false">
             <span>HP agen</span>
           </button>
@@ -168,80 +168,6 @@
       </div>
       <section class="counter-panel" aria-labelledby="counter-step">
         <h3 id="counter-step" tabindex="-1" class="icon-label"><img class="ui-icon" src="assets/ui/icons/24/pulsa.png" alt=""><span>Isi pulsa</span></h3>
-        <section class="agent-phone" id="agent-phone" aria-label="HP agen" hidden>
-          <div class="agent-screen">
-            <header class="agent-header">
-              <img src="assets/ui/icons/24/saldo-agen.png" alt="">
-              <div><strong>HP Agen</strong><small id="agent-service">Isi pulsa</small></div>
-              <span id="agent-balance"></span>
-            </header>
-            <form id="agent-entry" novalidate>
-              <label for="agent-number">Nomor tujuan</label>
-              <input id="agent-number" type="tel" inputmode="none" autocomplete="off" placeholder="08…" aria-describedby="agent-feedback">
-              <div class="agent-keypad" id="agent-keypad" role="group" aria-label="Keypad nomor tujuan">
-                <button type="button" data-key="1">1</button>
-                <button type="button" data-key="2">2</button>
-                <button type="button" data-key="3">3</button>
-                <button type="button" data-key="4">4</button>
-                <button type="button" data-key="5">5</button>
-                <button type="button" data-key="6">6</button>
-                <button type="button" data-key="7">7</button>
-                <button type="button" data-key="8">8</button>
-                <button type="button" data-key="9">9</button>
-                <button type="button" data-key="clear" aria-label="Hapus semua angka">Bersihkan</button>
-                <button type="button" data-key="0">0</button>
-                <button type="button" data-key="delete" aria-label="Hapus satu angka">⌫</button>
-              </div>
-              <fieldset class="agent-nominals" id="agent-nominals">
-                <legend>Nominal pulsa</legend>
-              </fieldset>
-              <button type="submit" class="agent-primary">Cek ulang pesanan</button>
-            </form>
-            <section id="agent-data" aria-labelledby="agent-data-title" hidden>
-              <h4 id="agent-data-title" tabindex="-1">Tanya kebutuhan Rafi</h4>
-              <div id="data-questions" class="data-questions">
-                <div>
-                  <button type="button" class="agent-secondary" data-question="quota" aria-controls="data-answer-quota" aria-expanded="false">Internetnya buat apa?</button>
-                  <p id="data-answer-quota" hidden></p>
-                </div>
-                <div>
-                  <button type="button" class="agent-secondary" data-question="days" aria-controls="data-answer-days" aria-expanded="false">Butuh aktif berapa lama?</button>
-                  <p id="data-answer-days" hidden></p>
-                </div>
-                <div>
-                  <button type="button" class="agent-secondary" data-question="budget" aria-controls="data-answer-budget" aria-expanded="false">Anggarannya berapa?</button>
-                  <p id="data-answer-budget" hidden></p>
-                </div>
-                <button type="button" class="agent-primary" id="data-compare" disabled>Bandingkan paket</button>
-              </div>
-              <div id="data-comparison" hidden>
-                <p id="data-needs"></p>
-                <table class="data-table" aria-label="Pilihan paket data">
-                  <thead><tr><th scope="col">Kuota</th><th scope="col">Masa aktif</th><th scope="col">Harga</th></tr></thead>
-                  <tbody id="data-products"></tbody>
-                </table>
-                <div class="agent-review-actions">
-                  <button type="button" class="agent-primary" id="data-review">Cek paket pilihan</button>
-                  <button type="button" class="agent-secondary" id="data-back">Lihat jawaban Rafi</button>
-                </div>
-              </div>
-            </section>
-            <section id="agent-review" aria-labelledby="agent-review-title" hidden>
-              <h4 id="agent-review-title" tabindex="-1">Cek ulang pesanan</h4>
-              <dl class="agent-receipt">
-                <div><dt>Nomor tujuan</dt><dd id="agent-review-number"></dd></div>
-                <div><dt id="agent-review-type">Nominal pulsa</dt><dd id="agent-review-nominal"></dd></div>
-                <div id="agent-review-validity" hidden><dt>Masa aktif</dt><dd id="agent-review-days"></dd></div>
-                <div><dt>Harga jual</dt><dd id="agent-review-price"></dd></div>
-              </dl>
-              <div class="agent-review-actions">
-                <button type="button" class="agent-primary" id="agent-confirm">Konfirmasi &amp; lanjut bayar</button>
-                <button type="button" class="agent-secondary" id="agent-edit">Ubah nomor atau nominal</button>
-              </div>
-            </section>
-            <p id="agent-feedback" role="status"></p>
-          </div>
-        </section>
         <section id="cable-inspection" aria-label="Meja pemeriksaan kabel" hidden>
           <div class="inspection-bench">
             <figure class="inspection-package" id="inspection-package">
@@ -512,6 +438,126 @@
     <img class="map-art" src="assets/komplek.webp" alt="Denah lingkar komplek dengan konter, warung, kios bunga, lapangan, pos ronda, dan gang pintas">
     <p class="icon-label"><img class="ui-icon" src="assets/ui/icons/24/belanja.png" alt=""> <span><strong>Jalan Besar</strong> · Swalayan Mandiri → Kafe Sore → Pasar Pagi</span></p>
     <button type="button" class="primary" id="map-close" autofocus>Tutup peta</button>
+  </dialog>
+
+  <dialog class="agent-phone" id="agent-phone" aria-label="HP agen">
+    <div class="agent-screen">
+      <div class="agent-system">
+        <span id="agent-clock" aria-label="Jam"></span>
+        <span class="agent-camera" aria-hidden="true"></span>
+        <span class="agent-signal" aria-label="Sinyal 4G dan baterai">4G <i aria-hidden="true"></i></span>
+      </div>
+      <div class="agent-content">
+        <div id="agent-home">
+          <div class="agent-home-title">
+            <span>Konterku</span>
+            <h3 id="agent-home-title" tabindex="-1">HP agen</h3>
+          </div>
+          <div class="agent-apps" role="group" aria-label="Aplikasi agen">
+            <button type="button" data-agent-app="pulsa"><span><img src="assets/ui/icons/48/pulsa.png" alt=""></span>Pulsa</button>
+            <button type="button" data-agent-app="data"><span aria-hidden="true" class="agent-data-icon">4G</span>Paket Data</button>
+            <button type="button" data-agent-app="topup"><span><img src="assets/ui/icons/48/belanja.png" alt=""></span>Top Up</button>
+            <button type="button" data-agent-app="saldo"><span><img src="assets/ui/icons/48/saldo-agen.png" alt=""></span>Saldo Agen</button>
+            <button type="button" data-agent-app="riwayat"><span><img src="assets/ui/icons/48/struk.png" alt=""></span>Riwayat</button>
+          </div>
+        </div>
+        <div id="agent-app-screen" hidden>
+          <header class="agent-header">
+            <h3 id="agent-service" tabindex="-1"></h3>
+            <span id="agent-balance"></span>
+          </header>
+          <details id="agent-order-note" class="agent-order-note" hidden>
+            <summary id="agent-order-label">Pesanan pelanggan</summary>
+            <p id="agent-order-text"></p>
+          </details>
+          <p id="agent-service-message" hidden></p>
+          <section id="agent-topup" hidden>
+            <div class="agent-shortcuts">
+              <button class="agent-secondary" type="button" data-agent-app="pulsa">Isi pulsa</button>
+              <button class="agent-secondary" type="button" data-agent-app="data">Beli paket data</button>
+              <button class="agent-secondary" type="button" id="agent-voucher">Lihat voucher di rak</button>
+            </div>
+          </section>
+          <section id="agent-wallet" hidden>
+            <span>Saldo tersedia</span>
+            <strong id="agent-wallet-value"></strong>
+          </section>
+          <section id="agent-history" hidden>
+            <p id="agent-history-empty">Belum ada transaksi.</p>
+            <ol id="agent-history-items"></ol>
+          </section>
+          <form id="agent-entry" novalidate>
+            <label for="agent-number">Nomor tujuan</label>
+            <input id="agent-number" type="tel" inputmode="none" autocomplete="off" placeholder="08…" aria-describedby="agent-feedback">
+            <div class="agent-keypad" id="agent-keypad" role="group" aria-label="Keypad nomor tujuan">
+              <button type="button" data-key="1">1</button>
+              <button type="button" data-key="2">2</button>
+              <button type="button" data-key="3">3</button>
+              <button type="button" data-key="4">4</button>
+              <button type="button" data-key="5">5</button>
+              <button type="button" data-key="6">6</button>
+              <button type="button" data-key="7">7</button>
+              <button type="button" data-key="8">8</button>
+              <button type="button" data-key="9">9</button>
+              <button type="button" data-key="clear" aria-label="Hapus semua angka">Bersihkan</button>
+              <button type="button" data-key="0">0</button>
+              <button type="button" data-key="delete" aria-label="Hapus satu angka">⌫</button>
+            </div>
+            <fieldset class="agent-nominals" id="agent-nominals">
+              <legend>Nominal pulsa</legend>
+            </fieldset>
+            <button type="submit" class="agent-primary">Cek ulang pesanan</button>
+          </form>
+          <section id="agent-data" aria-labelledby="agent-data-title" hidden>
+            <h4 id="agent-data-title" tabindex="-1">Tanya kebutuhan Rafi</h4>
+            <div id="data-questions" class="data-questions">
+              <div>
+                <button type="button" class="agent-secondary" data-question="quota" aria-controls="data-answer-quota" aria-expanded="false">Internetnya buat apa?</button>
+                <p id="data-answer-quota" hidden></p>
+              </div>
+              <div>
+                <button type="button" class="agent-secondary" data-question="days" aria-controls="data-answer-days" aria-expanded="false">Butuh aktif berapa lama?</button>
+                <p id="data-answer-days" hidden></p>
+              </div>
+              <div>
+                <button type="button" class="agent-secondary" data-question="budget" aria-controls="data-answer-budget" aria-expanded="false">Anggarannya berapa?</button>
+                <p id="data-answer-budget" hidden></p>
+              </div>
+              <button type="button" class="agent-primary" id="data-compare" disabled>Bandingkan paket</button>
+            </div>
+            <div id="data-comparison" hidden>
+              <p id="data-needs"></p>
+              <table class="data-table" aria-label="Pilihan paket data">
+                <thead><tr><th scope="col">Kuota</th><th scope="col">Masa aktif</th><th scope="col">Harga</th></tr></thead>
+                <tbody id="data-products"></tbody>
+              </table>
+              <div class="agent-review-actions">
+                <button type="button" class="agent-primary" id="data-review">Cek paket pilihan</button>
+                <button type="button" class="agent-secondary" id="data-back">Lihat jawaban Rafi</button>
+              </div>
+            </div>
+          </section>
+          <section id="agent-review" aria-labelledby="agent-review-title" hidden>
+            <h4 id="agent-review-title" tabindex="-1">Cek ulang pesanan</h4>
+            <dl class="agent-receipt">
+              <div><dt>Nomor tujuan</dt><dd id="agent-review-number"></dd></div>
+              <div><dt id="agent-review-type">Nominal pulsa</dt><dd id="agent-review-nominal"></dd></div>
+              <div id="agent-review-validity" hidden><dt>Masa aktif</dt><dd id="agent-review-days"></dd></div>
+              <div><dt>Harga jual</dt><dd id="agent-review-price"></dd></div>
+            </dl>
+            <div class="agent-review-actions">
+              <button type="button" class="agent-primary" id="agent-confirm">Konfirmasi &amp; lanjut bayar</button>
+              <button type="button" class="agent-secondary" id="agent-edit">Ubah nomor atau nominal</button>
+            </div>
+          </section>
+          <p id="agent-feedback" role="status"></p>
+        </div>
+      </div>
+      <nav class="agent-navigation" aria-label="Navigasi HP agen">
+        <button type="button" id="agent-home-button" data-agent-app="home" aria-label="Beranda HP" hidden><span aria-hidden="true">⌂</span> Beranda</button>
+        <button type="button" id="agent-put-down"><span aria-hidden="true">↓</span> Taruh HP</button>
+      </nav>
+    </div>
   </dialog>
 
   <dialog class="nara-profile" id="nara-dialog" aria-labelledby="nara-title">
