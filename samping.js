@@ -34,7 +34,8 @@ let turn = null;
 let turnPose = "down";
 let queuedFacing = null;
 const route = ["depan-konter", "pos-ronda", "lapangan", "kios-bunga-nara", "warung-bu-tatik"];
-const mainRoad = ["swalayan-mandiri", "kafe-sore", "pasar-pagi"];
+const mainRoad = ["swalayan-mandiri", "kafe-sore", "pasar-pagi", "mall-plaza"];
+const mallInteriors = ["mall-koridor", "mall-bioskop"];
 const routeLists = [...document.querySelectorAll(".side-route")];
 let environment;
 let scene;
@@ -57,13 +58,20 @@ function showScene(id, from = 0, time = 0, entryX) {
     const destinationLabel = button.querySelector("[data-destination]");
     if (!destinationLabel) continue;
     const next = neighboringScene(button.dataset.move === "left" ? -1 : 1);
-    destinationLabel.textContent = next ? environment.scenes.get(next).nama : "Ujung jalan";
+    destinationLabel.textContent = scene.arahJalan?.[button.dataset.move] ?? (next ? environment.scenes.get(next).nama : "Ujung jalan");
   }
   updateExitButton();
   sideSceneProps?.update(scene.id, player.x);
 }
 
 function nearbyExit() {
+  if (scene?.pintu) {
+    const stageX = player.x * environment.lebar / world.width;
+    return scene.pintu.find(door => Math.abs(stageX - door.x) <= door.radius) ?? null;
+  }
+  if (scene?.id === "pasar-pagi" && player.x >= 745) {
+    return { id: "mall-plaza", direction: 1, entryX: 92, label: "Ke Plaza Kenanga" };
+  }
   if (scene?.id === "depan-konter" && player.x < 228) {
     return { id: "rumah-pemain", direction: 1, entryX: 110, label: "Masuk kost" };
   }
@@ -118,7 +126,7 @@ function takeExit() {
 }
 
 function neighboringScene(step) {
-  if (scene.id === "rumah-pemain") return null;
+  if (scene.id === "rumah-pemain" || mallInteriors.includes(scene.id)) return null;
   if (scene.id === "gang-pintas") {
     return step < 0 ? "warung-bu-tatik" : "lapangan";
   }
@@ -365,7 +373,7 @@ function animate(time) {
 Promise.all([loadSideEnvironment(), ...Object.values(images).map(image => image.decode())])
   .then(([loaded]) => {
     environment = loaded;
-    [[...route, "gang-pintas", "rumah-pemain"], mainRoad].forEach((ids, index) => {
+    [[...route, "gang-pintas", "rumah-pemain"], [...mainRoad, ...mallInteriors]].forEach((ids, index) => {
       const list = routeLists[index];
       if (!list) return;
       for (const id of ids) {
