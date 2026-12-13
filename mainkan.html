@@ -86,6 +86,7 @@
         <canvas id="world" width="960" height="540" tabindex="-1" aria-label="Area jalan tampak samping"></canvas>
         <div class="game-location">
           <span id="scene-name" aria-live="polite">Depan Konter</span>
+          <span id="game-day" class="scene-day" role="status">Hari 1</span>
           <span id="scene-intro" class="visually-hidden"></span>
         </div>
         <div class="game-top-actions"><button id="open-map" class="hud-button icon-label" type="button"><img class="ui-icon" src="assets/ui/icons/24/peta.png" alt=""> Peta</button>
@@ -612,7 +613,7 @@
   </template>
 
   <dialog id="home-interaction" aria-labelledby="home-interaction-title">
-    <h2 id="home-interaction-title"></h2>
+    <h2 id="home-interaction-title" aria-live="polite"></h2>
     <p></p>
     <form method="dialog"><button class="primary" autofocus>Tutup</button></form>
   </dialog>

@@ -148,4 +148,17 @@ dialog button { border: 0; border-radius: 8px; padding: 9px 13px; background: va
 .side-route li[data-active="true"] { border-color:#d2ac69; background:#354636; color:var(--accent); }
 .side-route li[data-active="true"]::after { content:"Di sini"; color:#d6cfac; font-size:.66rem; }
 
-#home-interaction[data-action="istirahat"]::backdrop { background:#101913e8; }
+.scene-day {
+  display:inline-block; margin-left:7px; padding-left:7px; border-left:1px solid #e3c8997d;
+  color:#efcf95; white-space:nowrap; font-size:.84em;
+}
+.side-scene .scene-label #game-day { width:auto; height:auto; background:none; border-radius:0; }
+#home-interaction[data-transition] {
+  position:fixed; inset:0; display:grid; place-content:center; gap:6px; width:100%; height:100%;
+  max-width:none; max-height:none; margin:0; border:0; border-radius:0; box-sizing:border-box;
+  background:#101812; color:#f7ead2; text-align:center;
+}
+#home-interaction[data-transition]::backdrop { background:none; }
+#home-interaction[data-transition] h2 { margin:0; font-size:clamp(1.65rem,5vw,2.6rem); }
+#home-interaction[data-transition] p { margin:0; color:#dfc494; }
+#home-interaction form[hidden] { display:none; }

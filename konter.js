@@ -752,6 +752,7 @@ function prepareCustomer() {
 const startingStock = Object.fromEntries(shelfStock.map(product => [product.id, product.stock]));
 
 function resetCounter() {
+  setGameDay(1);
   counterRun = {
     cash: 50000, float: 100000, stage: "order", draft: null,
     drawer: { ...startingDrawer },
@@ -853,7 +854,7 @@ function saveShift() {
   const { cash, float, stock, receipts, warrantyIndex, restockSpent, displays, drawer } = counterRun;
   try {
     localStorage.setItem(`${shiftSaveKey}.${activeSaveSlot}`, JSON.stringify({
-      character: player.character, cash, float, stock, receipts,
+      character: player.character, day: gameDay, cash, float, stock, receipts,
       warrantyIndex, restockSpent, displays, drawer,
       lanterns: { state: lanternStory, hung: [...hungLanterns] },
     }));
@@ -862,8 +863,11 @@ function saveShift() {
   }
 }
 
+document.addEventListener("home:slept", saveShift);
+
 function restoreCounter(save) {
   cancelCustomerMotion();
+  setGameDay(save.day);
   const { cash, float, receipts, warrantyIndex, restockSpent = 0 } = save;
   const stock = { ...startingStock, ...save.stock };
   counterRun = {
