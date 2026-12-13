@@ -8,6 +8,11 @@ const directionButtons = [...document.querySelectorAll("[data-move]")];
 const shortcut = document.querySelector("#shortcut");
 const shortcutLabel = shortcut.querySelector("span");
 const counterEntry = document.querySelector("#counter-entry");
+const homeDialog = document.querySelector("#home-interaction");
+const homeScenes = {
+  catatan: ["Catatan di meja", "Periksa stok, rapikan etalase, dan ingat tutup konter sebelum pulang."],
+  istirahat: ["Istirahat", "Akhirnya bisa rebahan sebentar."],
+};
 const ambient = document.querySelector("#ambient");
 const motionPreference = matchMedia("(prefers-reduced-motion: reduce)");
 ambient.checked = !motionPreference.matches;
@@ -31,13 +36,13 @@ let fadeStarted = 0;
 let walkingPaused = false;
 let sideSceneProps = null;
 
-function showScene(id, from = 0, time = 0) {
+function showScene(id, from = 0, time = 0, entryX) {
   scene = environment.scenes.get(id);
-  player.x = from < 0 ? world.width - 64 : from > 0 ? 64 : 474;
+  player.x = entryX ?? (from < 0 ? world.width - 64 : from > 0 ? 64 : 474);
   fadeStarted = time;
   document.querySelector("#scene-name").textContent = scene.nama;
   document.querySelector("#scene-intro").textContent = id === "depan-konter"
-    ? scene.suasana + " Tekan E dekat konter untuk ke Jalan Besar."
+    ? scene.suasana + " Rumah ada di kiri. Tekan E saat pilihan masuk muncul."
     : scene.suasana;
   for (const list of routeLists) {
     for (const row of list.children) row.dataset.active = row.dataset.scene === id;
@@ -53,6 +58,15 @@ function showScene(id, from = 0, time = 0) {
 }
 
 function nearbyExit() {
+  if (scene?.id === "depan-konter" && player.x < 228) {
+    return { id: "rumah-pemain", direction: 1, entryX: 174, label: "Masuk rumah" };
+  }
+  if (scene?.id === "rumah-pemain") {
+    if (player.x < 247) return { id: "depan-konter", direction: 1, entryX: 180, label: "Keluar ke gang" };
+    if (player.x >= 505 && player.x <= 590) return { action: "catatan", label: "Baca catatan" };
+    if (player.x > 721) return { action: "istirahat", label: "Istirahat" };
+    return null;
+  }
   if (scene?.id === "swalayan-mandiri" && player.x < 185) {
     return { id: "depan-konter", direction: 0, label: "Kembali ke gang" };
   }
@@ -76,7 +90,18 @@ function takeExit() {
   if (walkingPaused) return;
   const exit = nearbyExit();
   if (!exit) return;
-  showScene(exit.id, exit.direction, performance.now());
+  if (exit.action) {
+    const [title, line] = homeScenes[exit.action];
+    homeDialog.querySelector("h2").textContent = title;
+    homeDialog.querySelector("p").textContent = line;
+    homeDialog.querySelector("button").textContent = exit.action === "istirahat" ? "Bangun" : "Tutup";
+    homeDialog.dataset.action = exit.action;
+    pauseSideWalk(true);
+    homeDialog.showModal();
+    return;
+  }
+  showScene(exit.id, exit.direction, performance.now(), exit.entryX);
+  world.focus({ preventScroll: true });
   player.facing = exit.direction === 1 ? "right" : "left";
   player.phase = 0;
   turn = null;
@@ -85,6 +110,7 @@ function takeExit() {
 }
 
 function neighboringScene(step) {
+  if (scene.id === "rumah-pemain") return null;
   if (scene.id === "gang-pintas") {
     return step < 0 ? "warung-bu-tatik" : "lapangan";
   }
@@ -186,6 +212,11 @@ for (const button of turnButtons) {
 }
 document.querySelector("#reset").addEventListener("click", reset);
 shortcut.addEventListener("click", takeExit);
+homeDialog.addEventListener("close", () => {
+  if (homeDialog.dataset.action === "istirahat") fadeStarted = performance.now();
+  pauseSideWalk(false);
+  world.focus({ preventScroll: true });
+});
 
 function updateTurn(time, requested) {
   if (turn && time - turn.started >= turnDuration) {
@@ -230,7 +261,8 @@ function animate(time) {
   let activity = turning ? "Berbalik" : "Diam";
   if (!turning && held === player.facing) {
     const step = held === "right" ? 1 : -1;
-    const nextX = Math.max(40, Math.min(world.width - 40,
+    const [minX, maxX] = scene.batasJalan ?? [40, world.width - 40];
+    const nextX = Math.max(minX, Math.min(maxX,
       player.x + step * walkSpeed * delta));
     const distance = Math.abs(player.x - nextX);
     if (distance > 0) {
@@ -241,7 +273,7 @@ function animate(time) {
       pose = walk[Math.floor(player.phase * walk.length)];
       activity = "Berjalan";
     }
-    if ((step < 0 && nextX === 40) || (step > 0 && nextX === world.width - 40)) {
+    if ((step < 0 && nextX === minX) || (step > 0 && nextX === maxX)) {
       walkToNeighbor(step, time);
     }
   }
@@ -256,7 +288,7 @@ function animate(time) {
   updateExitButton();
   sideSceneProps?.update(scene.id, player.x);
   const scale = world.width / environment.lebar;
-  const zoom = 1.12;
+  const zoom = scene.zoom ?? 1.12;
   const cameraX = Math.max(0, Math.min(environment.lebar * (1 - 1 / zoom),
     player.x / scale - environment.lebar / (2 * zoom)));
   const cameraY = environment.tinggi * (1 - 1 / zoom) * .63;
@@ -283,7 +315,7 @@ function animate(time) {
 Promise.all([loadSideEnvironment(), ...Object.values(images).map(image => image.decode())])
   .then(([loaded]) => {
     environment = loaded;
-    [[...route, "gang-pintas"], mainRoad].forEach((ids, index) => {
+    [[...route, "gang-pintas", "rumah-pemain"], mainRoad].forEach((ids, index) => {
       const list = routeLists[index];
       if (!list) return;
       for (const id of ids) {
