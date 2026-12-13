@@ -120,14 +120,44 @@
 
   <section id="counter-screen" class="counter-screen" aria-labelledby="counter-title" hidden>
     <div class="counter-view">
-      <div class="counter-scene" aria-hidden="true">
+      <div class="counter-scene">
         <img class="counter-art" src="assets/konter/interior.webp" alt="">
-        <div class="customer-portrait" hidden>
+        <div class="customer-portrait" aria-hidden="true" hidden>
           <img class="customer-idle" src="assets/konter/nara.webp" alt="">
           <canvas id="customer-walk" width="656" height="1199" hidden></canvas>
           <img id="customer-walk-sheet" src="assets/konter/nara-jalan.webp" alt="" hidden>
         </div>
         <img class="counter-display" src="assets/konter/etalase.webp" alt="">
+        <div class="counter-objects" id="counter-objects" role="group" aria-label="Benda di konter">
+          <button class="counter-object" type="button" data-object="phone">
+            <img src="assets/konter/meja/hp-agen.webp" alt="" draggable="false">
+            <span>HP agen</span>
+          </button>
+          <button class="counter-object" type="button" data-object="usb-c">
+            <img src="assets/konter/inspeksi-kabel/usb-c-depan.png" alt="" draggable="false">
+            <span>Kabel USB-C</span>
+          </button>
+          <button class="counter-object" type="button" data-object="micro-usb">
+            <img src="assets/konter/inspeksi-kabel/micro-usb-depan.png" alt="" draggable="false">
+            <span>Kabel Micro-USB</span>
+          </button>
+          <button class="counter-object" type="button" data-object="power-bank">
+            <img src="assets/konter/power-bank/kotak.webp" alt="" draggable="false">
+            <span>Power bank</span>
+          </button>
+          <button class="counter-object" type="button" data-object="tester">
+            <img src="assets/konter/inspeksi-kabel/alat-tes-mati.png" alt="" draggable="false">
+            <span>Alat tes kabel</span>
+          </button>
+          <button class="counter-object" type="button" data-object="test-phone">
+            <img src="assets/konter/power-bank/hp-uji.webp" alt="" draggable="false">
+            <span>HP uji</span>
+          </button>
+          <button class="counter-object" type="button" data-object="cash">
+            <img src="assets/konter/meja/baki-kasir.webp" alt="" draggable="false">
+            <span>Baki kasir</span>
+          </button>
+        </div>
       </div>
       <header class="counter-header">
         <div class="counter-heading">
@@ -144,13 +174,10 @@
         <div class="customer-message" hidden>
           <strong id="customer-name"></strong>
           <p id="customer-line" aria-live="polite"></p>
+          <p id="counter-object-status" role="status"></p>
         </div>
       </div>
       <section class="counter-panel" aria-labelledby="counter-step">
-        <button type="button" id="counter-tool" class="counter-tool" hidden>
-          <img id="counter-tool-art" alt="">
-          <span id="counter-tool-label"></span>
-        </button>
         <h3 id="counter-step" tabindex="-1" class="icon-label"><img class="ui-icon" src="assets/ui/icons/24/pulsa.png" alt=""><span>Isi pulsa</span></h3>
         <section class="agent-phone" id="agent-phone" aria-label="HP agen" hidden>
           <div class="agent-screen">
@@ -226,20 +253,6 @@
             <p id="agent-feedback" role="status"></p>
           </div>
         </section>
-        <form id="pulse-order" novalidate>
-          <div class="product-categories" role="group" aria-label="Kategori produk">
-            <button type="button" data-category="pulsa">Pulsa</button>
-            <button type="button" data-category="data">Paket data</button>
-            <button type="button" data-category="aksesori">Aksesori</button>
-          </div>
-          <div id="counter-products" class="product-shelf" role="group" aria-label="Pilih produk" tabindex="-1"></div>
-          <div class="counter-phone" id="counter-phone">
-            <label for="pulse-phone">Nomor tujuan</label>
-            <input id="pulse-phone" type="tel" inputmode="tel" autocomplete="off" placeholder="08…" maxlength="24">
-          </div>
-          <div class="counter-price">Harga jual <strong id="pulse-price">—</strong></div>
-          <button id="counter-order-next" class="primary" type="submit">Lanjut ke pembayaran</button>
-        </form>
         <section id="cable-inspection" aria-label="Meja pemeriksaan kabel" hidden>
           <div class="inspection-bench">
             <figure class="inspection-package" id="inspection-package">
@@ -269,7 +282,7 @@
           <p id="inspection-status" role="status"></p>
           <div class="inspection-actions">
             <button type="button" class="primary" id="inspection-action"></button>
-            <button type="button" class="hud-button" id="inspection-back">Kembali ke katalog</button>
+            <button type="button" class="hud-button" id="inspection-back">Kembalikan ke rak</button>
           </div>
         </section>
         <section id="warranty-bench" aria-label="Meja pemeriksaan power bank" hidden>
@@ -311,7 +324,6 @@
           </form>
         </section>
         <form id="pulse-payment" novalidate hidden>
-          <img class="cash-tray" src="assets/konter/meja/baki-kasir.webp" alt="">
           <dl class="pulse-receipt">
             <div id="receipt-phone-row"><dt>Nomor tujuan</dt><dd id="receipt-phone"></dd></div>
             <div><dt>Produk</dt><dd id="receipt-product"></dd></div>
@@ -357,16 +369,9 @@
   </section>
 
   <template id="counter-assets">
-    <img data-tool="phone" src="assets/konter/meja/hp-agen.webp" alt="">
-    <img data-tool="cable" src="assets/konter/inspeksi-kabel/usb-c-depan.png" alt="">
-    <img data-tool="bank" src="assets/konter/power-bank/kotak.webp" alt="">
     <img data-customer="nara" src="assets/konter/nara.webp" alt="">
     <img data-customer="rafi" src="assets/konter/rafi.webp" alt="">
     <img data-customer="bu-tatik" src="assets/konter/bu-tatik.webp" alt="">
-    <img data-product-art="pulsa" src="assets/konter/produk/pulsa.webp" alt="">
-    <img data-product-art="data" src="assets/konter/produk/data.webp" alt="">
-    <img data-product-art="usb-c" src="assets/konter/produk/usb-c.webp" alt="">
-    <img data-product-art="micro-usb" src="assets/konter/produk/micro-usb.webp" alt="">
     <img data-inspection-art="usb-c-depan" src="assets/konter/inspeksi-kabel/usb-c-depan.png" alt="">
     <img data-inspection-art="usb-c-belakang" src="assets/konter/inspeksi-kabel/usb-c-belakang.png" alt="">
     <img data-inspection-art="micro-usb-depan" src="assets/konter/inspeksi-kabel/micro-usb-depan.png" alt="">
