@@ -368,10 +368,16 @@
           <img class="shelf-wall" src="assets/konter/sisi-kanan/latar.webp" alt="">
           <img class="shelf-board" src="assets/konter/sisi-kanan/papan-rak.png" alt="">
           <div id="shelf-groups"></div>
+          <button id="open-stock-basket" class="stock-basket" type="button" aria-label="Keranjang stok"
+                  aria-controls="stock-basket-tray" aria-expanded="false">
+            <span id="basket-peek" aria-hidden="true"></span>
+          </button>
+          <div id="stock-basket-tray" class="stock-basket-tray" aria-label="Isi keranjang stok" hidden></div>
         </div>
       </div>
       <div class="shelf-actions">
-        <p id="shelf-status" role="status">Pilih satu kemasan di rak.</p>
+        <span id="shelf-held" aria-hidden="true" hidden></span>
+        <p id="shelf-status" role="status"></p>
         <button id="sell-shelf-item" class="primary" type="button" hidden>Bawa ke depan</button>
         <button id="return-shelf-item" class="hud-button" type="button" hidden>Kembalikan barang</button>
         <button id="leave-from-shelf" class="hud-button" type="button">Kembali ke gang</button>

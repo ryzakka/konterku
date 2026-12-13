@@ -514,6 +514,7 @@ function resetCounter() {
   counterRun = {
     cash: 50000, float: 100000, stage: "order", draft: null,
     index: 0, receipts: [], stock: { ...startingStock }, warrantyIndex: 0, restockSpent: 0,
+    displays: initialDisplays(startingStock),
   };
   prepareCustomer();
   updateBalances();
@@ -561,7 +562,7 @@ counterObjects.addEventListener("click", event => {
 function deliverShelfItem() {
   const { picked } = counterRun;
   const order = currentOrder();
-  if (!picked || customerMoment !== "standing") {
+  if (!picked || picked.slot === null || customerMoment !== "standing") {
     shelfStatus.textContent = "Tunggu pelanggan mendekat ke etalase.";
     return false;
   }
@@ -595,8 +596,8 @@ function readShiftSave(slot) {
     const save = JSON.parse(slotValue ?? legacyValue);
     if (!save || !["alya", "arga"].includes(save.character) || !Array.isArray(save.receipts) ||
         save.receipts.length > orders.length || !Number.isInteger(save.cash) || !Number.isInteger(save.float) ||
-        !save.stock || !shelfStock.every(({ id, capacity }) =>
-          save.stock[id] === undefined || (Number.isInteger(save.stock[id]) && save.stock[id] >= 0 && save.stock[id] <= capacity)) ||
+        !save.stock || !shelfStock.every(({ id }) =>
+          save.stock[id] === undefined || (Number.isSafeInteger(save.stock[id]) && save.stock[id] >= 0)) ||
         !Number.isInteger(save.warrantyIndex) || save.warrantyIndex < 0 ||
         (save.restockSpent !== undefined && (!Number.isInteger(save.restockSpent) || save.restockSpent < 0))) return null;
     if (!save.receipts.every((receipt, index) =>
@@ -609,11 +610,11 @@ function readShiftSave(slot) {
 
 function saveShift() {
   if (!playing || activeSaveSlot === null) return;
-  const { cash, float, stock, receipts, warrantyIndex, restockSpent } = counterRun;
+  const { cash, float, stock, receipts, warrantyIndex, restockSpent, displays } = counterRun;
   try {
     localStorage.setItem(`${shiftSaveKey}.${activeSaveSlot}`, JSON.stringify({
       character: player.character, cash, float, stock, receipts,
-      warrantyIndex, restockSpent,
+      warrantyIndex, restockSpent, displays,
       lanterns: { state: lanternStory, hung: [...hungLanterns] },
     }));
   } catch {
@@ -623,9 +624,11 @@ function saveShift() {
 
 function restoreCounter(save) {
   cancelCustomerMotion();
-  const { cash, float, stock, receipts, warrantyIndex, restockSpent = 0 } = save;
+  const { cash, float, receipts, warrantyIndex, restockSpent = 0 } = save;
+  const stock = { ...startingStock, ...save.stock };
   counterRun = {
-    cash, float, stock: { ...startingStock, ...stock }, receipts, warrantyIndex, restockSpent,
+    cash, float, stock, receipts, warrantyIndex, restockSpent,
+    displays: restoreDisplays(save.displays, stock),
     index: Math.min(receipts.length, orders.length - 1), stage: "order",
   };
   prepareCustomer();
@@ -871,14 +874,16 @@ warrantyCompare.addEventListener("click", event => {
 warrantyReplace.addEventListener("click", () => {
   const warranty = counterRun.warranty;
   if (warrantyBench.hidden || !["mismatch", "failed"].includes(warranty.phase)) return;
-  counterRun.stock[currentOrder().product]--;
+  consumeHeldStock(currentOrder().product);
   warranty.index++;
   counterRun.warrantyIndex = warranty.index;
   warranty.phase = "serials";
-  updateCounterObjects();
+  counterRun.toolOpen = false;
+  renderWarranty();
+  renderCounterStage();
   saveShift();
-  renderWarranty("Unit tadi dipisahkan dari stok jual. Periksa seri pada unit berikutnya.");
-  warrantyCompare.querySelector("button").focus();
+  showShelfFace(true);
+  shelfStatus.textContent = "Unit tadi dipisahkan. Ambil power bank berikutnya dari etalase.";
 });
 
 warrantyTest.addEventListener("click", () => {
@@ -969,7 +974,7 @@ paymentForm.addEventListener("submit", event => {
   const physical = product.stock !== undefined;
   const profit = product.price - product.cost;
   counterRun.cash += product.price;
-  if (physical) counterRun.stock[product.id]--;
+  if (physical) consumeHeldStock(product.id);
   else counterRun.float -= product.cost;
   const receipt = { customer: order.id, price: product.price, profit };
   if (product.warrantyMonths) {

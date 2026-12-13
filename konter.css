@@ -431,28 +431,45 @@
 .shelf-scene { position:relative; width:100%; min-width:880px; aspect-ratio:1672 / 941; container-type:inline-size; overflow:hidden; }
 .shelf-wall { position:absolute; width:100%; height:100%; inset:0; }
 .shelf-board { position:absolute; left:15.2%; top:16.8%; width:68.3%; height:43.9%; }
-.shelf-group { position:absolute; translate:-50% 0; width:10.5%; min-width:0; }
-.shelf-tag {
-  display:block; width:max-content; max-width:100%; margin:0 auto 3px;
-  padding:.22cqw .4cqw; border-radius:4px; background:#243d32; color:#fff0ce;
-  text-align:center; font-size:clamp(.57rem,1.04cqw,.92rem); line-height:1.1;
+.shelf-spot {
+  position:absolute; width:8.65%; height:19%; translate:-50% 0;
+  background:none; padding:0; border:0; cursor:pointer;
 }
-.shelf-units { display:flex; justify-content:center; gap:.22cqw; }
-.shelf-unit { position:relative; flex:1; max-width:3.65cqw; aspect-ratio:3/4; min-width:0; display:block; }
-.shelf-unit > img { position:absolute; width:60%; height:auto; left:20%; top:1%; pointer-events:none; }
-.shelf-unit button {
-  position:absolute; inset:0; width:100%; height:100%; padding:0; border:0; background:none; cursor:pointer;
+.shelf-spot > img { position:absolute; top:0; left:38%; width:25%; height:auto; pointer-events:none; }
+.shelf-pile { position:absolute; left:10%; top:2%; width:69%; height:91%; pointer-events:none; }
+.shelf-pile img {
+  position:absolute; inset:0; width:100%; height:100%; object-fit:contain; object-position:top center;
+  filter:drop-shadow(1px 2px 2px #2a1a125e);
 }
-.shelf-unit button img { width:100%; height:100%; object-fit:contain; filter:drop-shadow(0 2px 2px #302116aa); }
-.shelf-unit button:hover img, .shelf-unit button:focus-visible img { filter:drop-shadow(0 0 4px #ffedbb); }
-.shelf-nominal {
-  position:absolute; top:78%; left:50%; translate:-50% 0; color:#492b1b;
-  white-space:nowrap; font-weight:800; font-size:clamp(.47rem,.58cqw,.66rem);
+.shelf-spot:hover .shelf-pile { filter:drop-shadow(0 0 4px #f9dc9b); }
+[data-holding="true"] .shelf-spot[data-accepts="true"] { box-shadow:inset 0 0 0 1px #f3ddae8c; }
+[data-holding="true"] .shelf-spot[data-accepts="true"]:hover { box-shadow:inset 0 0 0 2px #fff0cd; }
+.glass-spot { width:6%; height:8%; }
+.glass-spot .shelf-pile { top:6%; object-position:center bottom; }
+.stock-basket {
+  position:absolute; left:29%; top:65%; width:11%; height:7%; border:0;
+  border-radius:11% 11% 24% 24%; border-top:7px solid #8f562d; border-bottom:4px solid #572d21;
+  background:repeating-linear-gradient(75deg,#ac7044 0 4px,#b77e4b 4px 6px,#855434 6px 8px);
+  box-shadow:0 4px 6px #423026b0; cursor:pointer;
 }
-.glass-stock { width:11%; }
-.glass-stock .shelf-tag { background:#223b31e8; font-size:clamp(.52rem,.75cqw,.75rem); }
-.glass-stock .shelf-unit { max-width:2.8cqw; aspect-ratio:1.15; }
-.shelf-actions p { flex:1 1 240px; margin:0; color:var(--cream); }
+.stock-basket::before {
+  content:""; position:absolute; inset:-8px 5% auto; height:25%; border:2px solid #b3824d;
+  border-radius:30%; background:#4c3827; box-shadow:inset 0 1px 5px #27231b;
+}
+#basket-peek { position:absolute; bottom:63%; left:30%; width:38%; height:82%; pointer-events:none; }
+#basket-peek img { width:100%; height:100%; object-fit:contain; transform:rotate(-7deg); }
+.stock-basket-tray {
+  position:absolute; z-index:1; top:72%; left:25%; width:28%; min-height:11%; padding:6px;
+  display:flex; gap:5px; flex-wrap:wrap; align-content:start; border:1px solid #b08a5f;
+  border-radius:8px; background:#26382eea; box-shadow:0 5px 14px #211b15aa;
+}
+.stock-basket-tray button { position:relative; width:clamp(33px,4.7cqw,62px); height:clamp(48px,6cqw,76px); background:none; border:0; padding:2px; }
+.stock-basket-tray .shelf-pile { inset:3% 8% auto; width:80%; height:94%; }
+[data-holding="true"] .stock-basket:hover { outline:2px solid #f3ddae; outline-offset:2px; }
+#shelf-held { display:block; width:40px; height:44px; }
+#shelf-held img { width:100%; height:100%; object-fit:contain; }
+.shelf-actions p { margin:0; color:var(--cream); }
+.shelf-actions p:empty { display:none; }
 .supplier-dialog { width:min(94vw,440px); border-radius:10px; padding:16px; }
 .supplier-dialog h2 { margin:0; }
 .supplier-dialog label { display:block; font-size:.85rem; margin-bottom:4px; }
