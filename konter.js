@@ -391,6 +391,7 @@ function renderDrawer(takingPayment) {
     const value = Number(piece.dataset.change);
     const remaining = drawer[value] - change.filter(selected => selected === value).length;
     piece.dataset.count = remaining;
+    piece.style.setProperty("--stack-depth", Math.min(12, Math.max(0, remaining - 1)));
     piece.querySelector(".drawer-count").textContent = remaining;
     const unit = value < 2000 ? "koin" : "lembar";
     piece.setAttribute("aria-label", `Ambil ${rupiah(value)}, tersisa ${remaining} ${unit}`);
