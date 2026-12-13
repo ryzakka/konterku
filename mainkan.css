@@ -91,3 +91,71 @@
   .game-top-actions .ui-icon { width:17px; height:17px; }
   .game-location { max-width:calc(100% - 126px); padding:6px 8px; }
 }
+.story-progress {
+  margin:0; padding:6px 11px; color:var(--gold); background:var(--ink);
+  border-bottom:1px solid var(--edge); font-size:.79rem;
+}
+#lantern-line { color:var(--cream); line-height:1.5; }
+#lantern-dialog form { flex-wrap:wrap; gap:7px; }
+
+.splash-screen {
+  display:grid; place-items:center; min-height:100dvh;
+  background:radial-gradient(ellipse at center,#2f4c3c,#142720 66%);
+}
+#skip-splash { background:none; border:0; padding:10px; border-radius:28px; cursor:pointer; }
+#skip-splash img {
+  display:block; width:clamp(100px,22vw,150px); height:auto; border-radius:24%;
+  filter:drop-shadow(0 13px 28px #081710a8);
+  animation:splash-arrive .44s ease-out both;
+}
+@keyframes splash-arrive {
+  from { opacity:0; scale:.9; }
+}
+.title-screen::after {
+  background:linear-gradient(90deg,#111f17ed 0%,#14251cc9 28%,#1527192a 62%,transparent),
+    linear-gradient(0deg,#111d187a,transparent 45%);
+}
+.title-content { width:min(100%,1480px); }
+.title-content h1 { width:min(100%,410px); }
+.title-content h2 { margin:19px 0 10px; font:500 clamp(1.3rem,3vw,1.8rem) Georgia,serif; }
+.home-play {
+  display:inline-flex; align-items:center; justify-content:space-between; gap:38px;
+  min-width:172px; margin-top:24px; font-size:1.03rem; text-align:left;
+}
+.home-play:hover { background:#f6d593; }
+.home-play span { font-size:1.24em; }
+.save-slots { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); width:min(100%,500px); gap:12px; }
+.save-slot {
+  display:grid; justify-items:start; gap:7px; align-content:start; min-height:132px; min-width:0;
+  padding:13px; border:1px dashed #e1ce9d8f; border-radius:9px;
+  color:var(--cream); background:#14271ee5; text-align:left;
+}
+.save-slot[data-occupied="true"] { border-style:solid; background:#273c30f2; }
+.save-slot:hover { border-color:var(--gold); background:#2f4939; }
+.save-slot:disabled { opacity:.55; cursor:wait; }
+.slot-title { color:var(--gold); font-size:.76rem; font-weight:750; }
+.slot-name { font:700 1.13rem Georgia,serif; }
+.slot-progress { color:var(--sage); font-size:.74rem; }
+.slot-action { color:var(--gold); text-decoration:underline; text-underline-offset:3px; font-size:.78rem; }
+.slot-portrait { position:relative; width:52px; height:52px; overflow:hidden; border-radius:50%; background:#465d4a; }
+.slot-portrait img { position:absolute; top:0; left:-2%; width:204%; max-width:none; }
+.menu-back {
+  border:0; background:none; color:var(--cream); padding:8px 0;
+  margin:7px 12px 0 0; text-decoration:underline; text-underline-offset:4px;
+}
+#new-game-menu .menu-back { display:block; }
+#load-status:empty { display:none; }
+@media (max-width:700px) {
+  .title-screen { align-items:end; }
+  .title-art { object-position:center; }
+  .title-screen::after { background:linear-gradient(0deg,#102018fa 8%,#13241dc9 41%,#15291d20 75%); }
+  .title-content { padding:34px 19px; margin:auto 0 0; }
+  .title-content h1 { width:min(90%,360px); }
+  .save-slots { gap:8px; }
+  .save-slot { min-height:115px; padding:10px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  #skip-splash img { animation:none; }
+}
+
+.title-content h2[tabindex="-1"]:focus { outline:none; }

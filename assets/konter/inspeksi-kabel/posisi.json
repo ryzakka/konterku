@@ -1,0 +1,32 @@
+{
+  "kemasan": {
+    "ukuran": [
+      480,
+      608
+    ],
+    "segelBelakang": {
+      "x": 306,
+      "y": 91,
+      "lebar": 134,
+      "tinggi": 41
+    }
+  },
+  "alatTes": {
+    "ukuran": [
+      624,
+      456
+    ],
+    "lampu": [
+      316,
+      200
+    ],
+    "portUsbC": [
+      191,
+      331
+    ],
+    "portMicroUsb": [
+      446,
+      333
+    ]
+  }
+}
