@@ -212,11 +212,16 @@ for (const button of turnButtons) {
 }
 document.querySelector("#reset").addEventListener("click", reset);
 shortcut.addEventListener("click", takeExit);
-homeDialog.addEventListener("close", () => {
+function closeHomeInteraction(event) {
+  event.preventDefault();
+  homeDialog.close();
   if (homeDialog.dataset.action === "istirahat") fadeStarted = performance.now();
   pauseSideWalk(false);
   world.focus({ preventScroll: true });
-});
+}
+
+homeDialog.addEventListener("cancel", closeHomeInteraction);
+homeDialog.querySelector("form").addEventListener("submit", closeHomeInteraction);
 
 function updateTurn(time, requested) {
   if (turn && time - turn.started >= turnDuration) {
