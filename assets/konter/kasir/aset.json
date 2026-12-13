@@ -12,6 +12,10 @@
       348,
       280
     ],
+    "laci-lapisan-depan.png": [
+      960,
+      680
+    ],
     "laci-menunduk.png": [
       960,
       680
@@ -95,6 +99,11 @@
     "kanan": "printer.png",
     "menunduk": "laci-menunduk.png"
   },
+  "lapisanLaciMenunduk": [
+    "laci-menunduk.png",
+    "pecahanRupiah",
+    "laci-lapisan-depan.png"
+  ],
   "kompartemenLaciMenunduk": {
     "uangKertas": [100000, 50000, 20000, 10000, 5000, 2000],
     "koin": [1000, 500]
