@@ -1,6 +1,34 @@
 {
   "aset": {
+    "alas-serah-terima.png": [
+      460,
+      124
+    ],
+    "hp-agen-depan.png": [
+      202,
+      323
+    ],
+    "kertas-struk.png": [
+      348,
+      280
+    ],
+    "laci-terbuka.png": [
+      446,
+      215
+    ],
+    "laci-tertutup.png": [
+      446,
+      215
+    ],
+    "printer.png": [
+      348,
+      280
+    ],
     "rp-100.png": [
+      104,
+      104
+    ],
+    "rp-1000.png": [
       104,
       104
     ],
@@ -8,7 +36,19 @@
       240,
       111
     ],
-    "rp-5000.png": [
+    "rp-100000.png": [
+      240,
+      111
+    ],
+    "rp-200.png": [
+      104,
+      104
+    ],
+    "rp-2000.png": [
+      240,
+      111
+    ],
+    "rp-20000.png": [
       240,
       111
     ],
@@ -16,47 +56,11 @@
       104,
       104
     ],
-    "kertas-struk.png": [
-      377,
-      324
-    ],
-    "rp-2000.png": [
-      240,
-      111
-    ],
-    "laci-tertutup.png": [
-      460,
-      310
-    ],
-    "rp-200.png": [
-      104,
-      104
-    ],
-    "rp-20000.png": [
+    "rp-5000.png": [
       240,
       111
     ],
     "rp-50000.png": [
-      240,
-      111
-    ],
-    "rp-1000.png": [
-      104,
-      104
-    ],
-    "printer.png": [
-      377,
-      324
-    ],
-    "alas-serah-terima.png": [
-      460,
-      226
-    ],
-    "laci-terbuka.png": [
-      460,
-      310
-    ],
-    "rp-100000.png": [
       240,
       111
     ]
@@ -82,11 +86,12 @@
     "100000": "rp-100000.png"
   },
   "tataLetak": {
-    "kiri": "HP agen",
+    "kiri": "hp-agen-depan.png",
     "tengah": "alas-serah-terima.png",
     "kanan": [
       "laci-tertutup.png",
       "printer.png"
     ]
-  }
+  },
+  "sudutPandang": "Tampak depan dengan sedikit bidang atas. Sisi depan peralatan sejajar dengan bibir etalase."
 }

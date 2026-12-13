@@ -401,17 +401,17 @@
   }
   .counter-scene { position:relative; z-index:0; grid-row:2; aspect-ratio:16 / 9; }
 }
-/* Place the tools against the same image coordinates as the counter art. */
-.counter-object[data-object="phone"] { --x:33%; --y:83%; --w:6.8%; }
-.counter-object[data-object="cash"] { --x:79%; --y:91.5%; --w:15.3%; }
+/* Keep the front edges of the props parallel to the glass counter. */
+.counter-object[data-object="phone"] { --x:34.5%; --y:81%; --w:5.6%; }
+.counter-object[data-object="cash"] { --x:77%; --y:83.4%; --w:13%; }
 .counter-handoff, .counter-printer {
   position:absolute; translate:-50% -100%; pointer-events:none;
 }
-.counter-handoff { left:54%; top:86%; width:17%; }
-.counter-handoff .handoff-mat { display:block; width:100%; height:auto; filter:drop-shadow(1px 4px 4px #1115108e); }
+.counter-handoff { left:54%; top:82%; width:16%; }
+.counter-handoff .handoff-mat { display:block; width:100%; height:auto; filter:drop-shadow(0 2px 2px #1715119c); }
 #handoff-item { position:absolute; width:37%; height:140%; left:31.5%; bottom:35%; }
 #handoff-item img { width:100%; height:100%; object-fit:contain; }
-.counter-printer { left:84%; top:81.5%; width:7.2%; filter:drop-shadow(1px 4px 4px #11151092); }
+.counter-printer { left:87%; top:80%; width:6.4%; filter:drop-shadow(0 2px 2px #171511a3); }
 .counter-printer img { display:block; width:100%; height:auto; }
 .counter-printer .printed-paper { display:none; position:absolute; inset:0; }
 .counter-screen[data-stage="success"] .printed-paper { display:block; animation:print-receipt .34s ease-out both; }
@@ -420,19 +420,25 @@
 .counter-screen[data-stage="payment"] .cash-drawer .drawer-closed { display:none; }
 .counter-screen[data-stage="payment"] .cash-drawer .drawer-open { display:block; }
 .counter-screen[data-stage="payment"] .drawer-money { position:absolute; inset:3px; display:block; pointer-events:none; }
-.counter-object.cash-drawer .drawer-money img { position:absolute; width:12%; rotate:16deg; filter:none; }
-.cash-drawer .drawer-money img:nth-child(1) { left:12%; top:53%; }
-.cash-drawer .drawer-money img:nth-child(2) { left:28%; top:59%; }
-.cash-drawer .drawer-money img:nth-child(3) { left:44%; top:64%; }
-.counter-object.cash-drawer .drawer-money img:nth-child(4) { left:62%; top:71%; width:6%; }
-.counter-object.cash-drawer .drawer-money img:nth-child(5) { left:69%; top:69%; width:7%; }
+.counter-object.cash-drawer .drawer-money img { position:absolute; width:12%; transform:scaleY(.57); filter:none; }
+.cash-drawer .drawer-money img:nth-child(1) { left:11%; top:55%; }
+.cash-drawer .drawer-money img:nth-child(2) { left:33%; top:55%; }
+.cash-drawer .drawer-money img:nth-child(3) { left:53%; top:55%; }
+.counter-object.cash-drawer .drawer-money img:nth-child(4) { left:74%; top:59%; width:6%; }
+.counter-object.cash-drawer .drawer-money img:nth-child(5) { left:81%; top:55%; width:7%; }
+/* The props stay on the surface when hovered or focused. */
+.counter-objects .counter-object img { transform:none; filter:drop-shadow(0 2px 2px #171511a3); }
+.counter-objects .counter-object:enabled:is(:hover,:focus-visible) > img {
+  filter:drop-shadow(0 0 3px #ffe3a88c) drop-shadow(0 2px 2px #171511a3);
+}
+.counter-objects .counter-object:disabled:hover img { filter:drop-shadow(0 2px 2px #171511a3); }
 .side-tool[data-object="tester"] { --x:56%; --y:68%; --w:7.8%; z-index:2; }
 .side-tool[data-object="test-phone"] { --x:67%; --y:68%; --w:4.3%; z-index:2; }
 @media (max-width:850px), (max-aspect-ratio:4/3) {
-  .counter-object[data-object="phone"] { --x:28%; --y:84%; }
-  .counter-object[data-object="cash"] { --x:81%; --y:93%; }
-  .counter-handoff { left:52%; top:87%; }
-  .counter-printer { left:87%; top:82%; }
+  .counter-object[data-object="phone"] { --x:28%; --y:81%; }
+  .counter-object[data-object="cash"] { --x:80%; --y:84%; }
+  .counter-handoff { left:52%; top:82%; }
+  .counter-printer { left:91%; top:80%; }
 }
 @media (prefers-reduced-motion:reduce) { .counter-screen[data-stage="success"] .printed-paper { animation:none; } }
 @media (prefers-reduced-motion:reduce) { .counter-object img { transition:none; } }
