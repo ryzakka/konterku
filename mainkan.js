@@ -96,6 +96,7 @@ startButton.addEventListener("click", () => {
   enterNeighborhood();
   resetCounter();
   restoreLanternProgress();
+  restoreBreadProgress();
   saveShift();
 });
 
@@ -112,6 +113,7 @@ for (const button of saveSlots) {
     enterNeighborhood();
     restoreCounter(save);
     restoreLanternProgress(save.lanterns);
+    restoreBreadProgress(save.bread);
   });
 }
 

@@ -56,6 +56,7 @@ let fadeStarted = 0;
 let sceneElapsed = 0;
 let walkingPaused = false;
 let sideSceneProps = null;
+const sideActions = {};
 
 function worldX(stageX) {
   return stageX * worldWidth / environment.lebar;
@@ -89,7 +90,8 @@ function showScene(id, from = 0, time = 0, entryX) {
 function nearbyExit() {
   if (scene?.pintu) {
     const stageX = player.x * environment.lebar / worldWidth;
-    return scene.pintu.find(door => Math.abs(stageX - door.x) <= door.radius) ?? null;
+    return scene.pintu.find(door =>
+      (!door.action || sideActions[door.action]) && Math.abs(stageX - door.x) <= door.radius) ?? null;
   }
   if (scene?.id === "rumah-pemain") {
     if (player.x < 143) return { id: "depan-konter", direction: 1, label: "Keluar ke gang" };
@@ -132,7 +134,8 @@ function takeExit() {
     return;
   }
   if (exit.action) {
-    playHomeTransition(exit.action);
+    if (sideActions[exit.action]) sideActions[exit.action](exit);
+    else playHomeTransition(exit.action);
     return;
   }
   showScene(exit.id, exit.direction, performance.now(), exit.entryX ?? doorPosition(exit.id, scene.id));
@@ -145,7 +148,7 @@ function takeExit() {
 }
 
 function neighboringScene(step) {
-  if (scene.id === "rumah-pemain" || mallInteriors.includes(scene.id)) return null;
+  if (scene.id === "rumah-pemain" || scene.id === "roti-kenanga" || mallInteriors.includes(scene.id)) return null;
   if (scene.id === "depan-konter" && step > 0) return "jalan-besar";
   if (scene.id === "jalan-besar") return step < 0 ? "depan-konter" : "jalan-melati";
   if (scene.id === "jalan-melati") return step < 0 ? "jalan-besar" : null;
@@ -395,7 +398,7 @@ function animate(time) {
 Promise.all([loadSideEnvironment(), ...Object.values(images).map(image => image.decode())])
   .then(([loaded]) => {
     environment = loaded;
-    [[...route, "gang-pintas", "rumah-pemain"], ["jalan-besar", "jalan-melati", ...mallInteriors]].forEach((ids, index) => {
+    [[...route, "gang-pintas", "rumah-pemain"], ["jalan-besar", "jalan-melati", "roti-kenanga", ...mallInteriors]].forEach((ids, index) => {
       const list = routeLists[index];
       if (!list) return;
       for (const id of ids) {

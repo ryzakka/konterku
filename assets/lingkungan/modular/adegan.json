@@ -736,6 +736,13 @@
           "filter": null,
           "gerak": null,
           "depannya": true
+        },
+        {
+          "aset": "../../cerita/nara-lapangan.webp",
+          "kategori": "warga",
+          "x": 925,
+          "y": 601,
+          "tinggi": 194
         }
       ],
       "rona": "#e79eb61d",
@@ -745,7 +752,16 @@
         "acuan": "Bukaan kios bunga",
         "piksel": 228,
         "meter": 2.0
-      }
+      },
+      "pintu": [
+        {
+          "action": "beri-roti",
+          "resident": "nara",
+          "x": 966,
+          "radius": 135,
+          "label": "Beri roti ke Nara"
+        }
+      ]
     },
     {
       "nama": "Lapangan",
@@ -1514,6 +1530,20 @@
           "radius": 108,
           "direction": -1,
           "label": "Kembali ke Jalan Besar"
+        },
+        {
+          "id": "roti-kenanga",
+          "x": 2807,
+          "radius": 110,
+          "direction": 1,
+          "label": "Masuk Roti Kenanga"
+        },
+        {
+          "action": "beri-roti",
+          "resident": "bu-tatik",
+          "x": 5069,
+          "radius": 133,
+          "label": "Beri roti ke Bu Tatik"
         }
       ],
       "lapisan": [
@@ -1740,12 +1770,25 @@
           "tinggi": 171
         },
         {
-          "aset": "meja-kursi-kafe.png",
+          "aset": "roti/bu-tatik-balai.webp",
+          "kategori": "warga",
+          "x": 5013,
+          "y": 581,
+          "tinggi": 157
+        },
+        {
+          "aset": "peti-dagangan.png",
           "kategori": "properti",
-          "x": 5019,
-          "y": 630,
-          "tinggi": 108,
-          "balik": true
+          "x": 4998,
+          "y": 624,
+          "tinggi": 77
+        },
+        {
+          "aset": "peti-sayur.png",
+          "kategori": "properti",
+          "x": 5083,
+          "y": 628,
+          "tinggi": 51
         },
         {
           "aset": "lampu-jalan.png",
@@ -1753,6 +1796,60 @@
           "x": 5260,
           "y": 630,
           "tinggi": 404
+        }
+      ]
+    },
+    {
+      "id": "roti-kenanga",
+      "nama": "Roti Kenanga",
+      "zoom": 1,
+      "garisPijak": 687,
+      "batasJalan": [
+        73,
+        880
+      ],
+      "suasana": "Etalase roti ada di tengah. Pintu keluar menuju Jalan Melati ada di kiri.",
+      "skalaKarakter": {
+        "acuan": "Pintu toko",
+        "piksel": 320,
+        "meter": 2.3
+      },
+      "arahJalan": {
+        "left": "Pintu keluar",
+        "right": "Etalase roti"
+      },
+      "pintu": [
+        {
+          "id": "jalan-melati",
+          "x": 189,
+          "radius": 96,
+          "direction": -1,
+          "label": "Keluar ke Jalan Melati"
+        },
+        {
+          "action": "beli-roti",
+          "x": 784,
+          "radius": 171,
+          "label": "Lihat etalase roti"
+        }
+      ],
+      "lapisan": [
+        {
+          "aset": "roti/interior.webp",
+          "kategori": "latar",
+          "x": 0,
+          "y": 0,
+          "tinggi": 810,
+          "lebar": 1440
+        },
+        {
+          "aset": "roti/etalase.webp",
+          "kategori": "perabot",
+          "x": 0,
+          "y": 0,
+          "tinggi": 810,
+          "lebar": 1440,
+          "depannya": true
         }
       ]
     },
