@@ -1,0 +1,78 @@
+const morning = 7 * 60;
+const latestHour = 23 * 60;
+const gameClock = { day: 1, minutes: morning };
+const gameDayLabels = document.querySelectorAll("[data-game-day]");
+const gameTimeLabels = document.querySelectorAll("[data-game-time]");
+const residentWait = document.querySelector("#resident-wait");
+const fullGameClock = Boolean(document.querySelector("#game-screen"));
+let lastClockFrame;
+
+function validGameDay(day) {
+  return Number.isSafeInteger(day) && day > 0 ? day : 1;
+}
+
+function validGameMinutes(minutes) {
+  return Number.isFinite(minutes) ? Math.max(morning, Math.min(latestHour, minutes)) : morning;
+}
+
+function formatGameTime(minutes) {
+  const hour = Math.floor(minutes / 60);
+  const minute = Math.floor(minutes % 60);
+  return `${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")}`;
+}
+
+function renderGameTime() {
+  const label = formatGameTime(gameClock.minutes);
+  for (const element of gameTimeLabels) element.textContent = label;
+  if (residentWait) residentWait.disabled = gameClock.minutes === latestHour;
+}
+
+function setGameTime(day, minutes = morning) {
+  gameClock.day = validGameDay(day);
+  gameClock.minutes = validGameMinutes(minutes);
+  for (const element of gameDayLabels) element.textContent = `Hari ${gameClock.day}`;
+  renderGameTime();
+}
+
+function advanceGameTime(minutes) {
+  const before = gameClock.minutes;
+  const after = Math.min(latestHour, before + minutes);
+  gameClock.minutes = after;
+  if (Math.floor(before) === Math.floor(after)) return false;
+  renderGameTime();
+  const rafiVisited = recordRafiCounterVisit(before, after);
+  const rumorPassed = passFlowerRumor(before, after);
+  return rafiVisited || rumorPassed || Math.floor(before / 15) !== Math.floor(after / 15);
+}
+
+function tickGameClock(frame) {
+  const elapsed = Math.min((frame - (lastClockFrame ?? frame)) / 1000, .04);
+  lastClockFrame = frame;
+  if (!fullGameClock || !playing || document.hidden || gameClock.minutes === latestHour ||
+      (walkingPaused && counterScreen.hidden) || document.querySelector(
+        "dialog[open], #counter-screen:not([hidden]) :is(#counter-rafi-answers, #counter-nara-answers):not([hidden])")) return;
+  if (advanceGameTime(elapsed * 1.2)) saveShift({ background: true });
+}
+
+function sleepUntilMorning() {
+  const yesterday = gameClock.day;
+  // Process the rest of the day before committing one complete morning save.
+  if (fullGameClock) advanceGameTime(latestHour - gameClock.minutes);
+  setGameTime(yesterday + 1);
+  if (fullGameClock) {
+    startCounterMorning(yesterday);
+    saveShift();
+  }
+}
+
+if (residentWait) {
+  residentWait.addEventListener("click", () => {
+    advanceGameTime(60);
+    saveShift();
+    resumeWalk(pauseMenu);
+  });
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) saveShift({ background: true });
+  });
+  window.addEventListener("pagehide", () => saveShift({ background: true }));
+}

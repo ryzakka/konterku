@@ -26,13 +26,6 @@ const homeDialog = document.querySelector("#home-interaction");
 const homeTitle = homeDialog.querySelector("h2");
 const homeText = homeDialog.querySelector("p");
 const homeForm = homeDialog.querySelector("form");
-const dayLabel = document.querySelector("#game-day");
-let gameDay = 1;
-
-function setGameDay(day) {
-  gameDay = Number.isSafeInteger(day) && day > 0 ? day : 1;
-  dayLabel.textContent = `Hari ${gameDay}`;
-}
 const ambient = document.querySelector("#ambient");
 const motionPreference = matchMedia("(prefers-reduced-motion: reduce)");
 ambient.checked = !motionPreference.matches;
@@ -282,11 +275,9 @@ async function playHomeTransition(action) {
   await fadeHomeScreen(0, 1);
 
   if (sleeping) {
-    document.dispatchEvent(new Event("home:before-sleep"));
-    setGameDay(gameDay + 1);
-    document.dispatchEvent(new Event("home:slept"));
-    homeTitle.textContent = `Hari ${gameDay}`;
-    homeText.textContent = "Pagi";
+    sleepUntilMorning();
+    homeTitle.textContent = `Hari ${gameClock.day}`;
+    homeText.textContent = formatGameTime(gameClock.minutes);
   } else {
     homeTitle.textContent = "Selesai mandi";
   }
@@ -326,6 +317,7 @@ function updateTurn(time, requested) {
 
 let previousTime;
 function animate(time) {
+  tickGameClock(time);
   if (walkingPaused) {
     requestAnimationFrame(animate);
     return;
@@ -333,7 +325,6 @@ function animate(time) {
   const delta = Math.min((time - (previousTime ?? time)) / 1000, .04);
   previousTime = time;
   if (ambient.checked && !expandedView?.closest("[hidden]")) sceneElapsed += delta * 1000;
-  for (const props of sideSceneProps) props.tick?.(delta);
   const held = [...input.values()].at(-1);
   const requested = queuedFacing ?? held;
   const turning = updateTurn(time, requested);
