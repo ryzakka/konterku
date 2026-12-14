@@ -397,7 +397,8 @@
 .counter-panel .hud-button, #counter-leave {
   color:#f7eaca; background:#192c23d6; border-color:#b6a27d68;
 }
-#counter-leave { margin:10px 0 0; width:auto; justify-self:start; padding:.5rem .75rem; font-size:.8rem; }
+.counter-exits { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
+.counter-exits #counter-leave, .counter-exits #counter-close-day { margin:0; width:auto; padding:.5rem .75rem; font-size:.8rem; }
 #pulse-payment:not([hidden]), #pulse-success:not([hidden]),
 #counter-summary:not([hidden]) { animation:counter-reveal .24s ease-out both; }
 @keyframes counter-reveal { from { opacity:0; transform:translateY(9px); } }

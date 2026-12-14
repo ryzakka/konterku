@@ -114,7 +114,7 @@
           <button id="story-action" class="hud-button portal-button icon-label" type="button" aria-keyshortcuts="G" hidden><img class="ui-icon" src="assets/ui/icons/24/dialog.png" alt=""> <kbd>G</kbd> <span>Temui Nara</span></button>
           <button id="bread-mission-action" class="hud-button portal-button icon-label" type="button" aria-keyshortcuts="T" hidden><img class="ui-icon" src="assets/ui/icons/24/dialog.png" alt=""> <kbd>T</kbd> <span>Titipan roti</span></button>
           <button id="resident-action" class="hud-button portal-button icon-label" type="button" aria-keyshortcuts="Q" aria-haspopup="dialog" hidden><img class="ui-icon" src="assets/ui/icons/24/dialog.png" alt=""> <kbd>Q</kbd> <span>Sapa warga</span></button>
-          <button id="counter-entry" class="hud-button portal-button" type="button" aria-keyshortcuts="F" hidden><img class="ui-icon" src="assets/ui/icons/24/konter.png" alt=""> <kbd>F</kbd> Jaga konter</button>
+          <button id="counter-entry" class="hud-button portal-button" type="button" aria-keyshortcuts="F" hidden><img class="ui-icon" src="assets/ui/icons/24/konter.png" alt=""> <kbd>F</kbd> <span>Jaga konter</span></button>
           <button id="shortcut" class="hud-button portal-button" type="button" aria-keyshortcuts="E" hidden>
             <img class="ui-icon" src="assets/ui/icons/24/keluar.png" alt=""> <kbd>E</kbd> <span>Lewat gang pintas</span>
           </button>
@@ -291,7 +291,10 @@
         <div id="front-counter-feedback">
           <p id="counter-feedback" class="icon-label" role="status"><img class="ui-icon" src="assets/ui/icons/24/peringatan.png" alt=""><span></span></p>
         </div>
-        <button id="counter-leave" class="hud-button icon-label" type="button"><img class="ui-icon" src="assets/ui/icons/24/keluar.png" alt=""> Kembali ke gang</button>
+        <div class="counter-exits">
+          <button id="counter-leave" class="hud-button icon-label" type="button"><img class="ui-icon" src="assets/ui/icons/24/keluar.png" alt=""> Kembali ke gang</button>
+          <button id="counter-close-day" class="hud-button" type="button" aria-haspopup="dialog">Tutup konter hari ini</button>
+        </div>
       </section>
     </div>
     <section id="cashier-view" class="cashier-view" aria-labelledby="cashier-title" hidden>
@@ -723,6 +726,14 @@
     <h2 id="home-interaction-title" aria-live="polite"></h2>
     <p></p>
     <form method="dialog"><button class="primary" autofocus>Tutup</button></form>
+  </dialog>
+  <dialog id="counter-closing" class="pause-menu" aria-labelledby="counter-closing-title" aria-describedby="counter-closing-note">
+    <h2 id="counter-closing-title">Tutup konter sampai besok?</h2>
+    <p id="counter-closing-note">Kamu bisa lanjut melayani pesanan yang tersisa setelah tidur di kost.</p>
+    <form method="dialog">
+      <button type="submit" class="hud-button" value="cancel" autofocus>Batal</button>
+      <button type="submit" class="primary" value="close">Tutup konter</button>
+    </form>
   </dialog>
   <dialog id="resident-dialog" aria-labelledby="resident-name">
     <div class="resident-portrait"><img id="resident-portrait" alt=""></div>

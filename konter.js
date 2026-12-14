@@ -71,6 +71,8 @@ const naraWalkSheet = document.querySelector("#customer-walk-sheet");
 const naraWalkReady = naraWalkSheet.decode().then(() => true, () => false);
 const counterHeading = document.querySelector("#counter-title");
 const leaveCounterButton = document.querySelector("#counter-leave");
+const closeCounterButton = document.querySelector("#counter-close-day");
+const counterClosing = document.querySelector("#counter-closing");
 const naraProfile = document.querySelector("#nara-profile");
 const naraDialog = document.querySelector("#nara-dialog");
 const profileIconSources = Object.fromEntries(
@@ -767,6 +769,10 @@ function setCustomerMoment(moment) {
   const speaking = moment === "standing" || moment === "thanking";
   const order = currentOrder();
   const portrait = order.portrait ?? order.id;
+  if (moment === "standing" && portrait === "rafi") {
+    const followUp = rafiFollowUp();
+    if (followUp) customerLine.textContent = `“${followUp} ${order.request}”`;
+  }
   const isNara = portrait === "nara";
   const animated = isNara || residentWalkSheets.has(portrait);
   const moving = moment === "arriving" || moment === "leaving";
@@ -884,11 +890,13 @@ function resetCounter() {
   counterRun = {
     cash: 50000, float: 100000, stage: "order", draft: null,
     drawer: { ...startingDrawer },
-    index: 0, queue: orders, secondDay: null, thirdDay: null, receipts: [], stock: { ...startingStock }, warrantyIndex: 0, restockSpent: 0,
+    index: 0, queue: orders, secondDay: null, thirdDay: null, closedOn: null, rafiMissedOn: null,
+    receipts: [], stock: { ...startingStock }, warrantyIndex: 0, restockSpent: 0,
     displays: initialDisplays(startingStock),
   };
   prepareCustomer();
   updateBalances();
+  renderCounterHours();
 }
 setupShelf();
 resetCounter();
@@ -1018,11 +1026,12 @@ function readShiftSave(slot) {
 function saveShift() {
   if (!playing || activeSaveSlot === null) return;
   updateMissionTracker();
-  const { cash, float, stock, receipts, warrantyIndex, restockSpent, displays, drawer, secondDay, thirdDay } = counterRun;
+  const { cash, float, stock, receipts, warrantyIndex, restockSpent, displays, drawer, secondDay, thirdDay,
+    closedOn, rafiMissedOn } = counterRun;
   try {
     localStorage.setItem(`${shiftSaveKey}.${activeSaveSlot}`, JSON.stringify({
       character: player.character, day: gameDay, residentMinutes, cash, float, stock, receipts,
-      warrantyIndex, restockSpent, displays, drawer, secondDay, thirdDay,
+      warrantyIndex, restockSpent, displays, drawer, secondDay, thirdDay, closedOn, rafiMissedOn,
       lanterns: { state: lanternStory, hung: [...hungLanterns] },
       gifts: giftProgress,
       missions: missionProgress,
@@ -1033,6 +1042,9 @@ function saveShift() {
 }
 
 document.addEventListener("home:slept", () => {
+  const wasClosed = counterRun.closedOn === gameDay - 1;
+  counterRun.closedOn = null;
+  if (counterRun.rafiMissedOn !== gameDay - 1) counterRun.rafiMissedOn = null;
   let nextShift;
   if (!counterRun.secondDay && firstShiftComplete(counterRun.receipts)) {
     nextShift = counterRun.secondDay = newSecondDay(counterRun.receipts.length);
@@ -1045,7 +1057,11 @@ document.addEventListener("home:slept", () => {
     counterRun.queue = customerQueue(counterRun.secondDay, counterRun.thirdDay);
     counterRun.index = nextShift.startIndex;
     prepareCustomer();
+  } else if (wasClosed && counterRun.receipts.length < counterRun.queue.length) {
+    counterRun.index = counterRun.receipts.length;
+    prepareCustomer();
   }
+  renderCounterHours();
   saveShift();
 });
 
@@ -1060,6 +1076,8 @@ function restoreCounter(save) {
   const queue = customerQueue(secondDay, thirdDay);
   counterRun = {
     cash, float, stock, receipts, warrantyIndex, restockSpent, secondDay, thirdDay, queue,
+    closedOn: save.closedOn === gameDay ? gameDay : null,
+    rafiMissedOn: save.rafiMissedOn > 0 && [gameDay, gameDay - 1].includes(save.rafiMissedOn) ? save.rafiMissedOn : null,
     drawer: Object.fromEntries(denominations.map(value => {
       const count = save.drawer?.[value];
       return [value, Number.isSafeInteger(count) && count >= 0 ? count : startingDrawer[value]];
@@ -1069,6 +1087,7 @@ function restoreCounter(save) {
   };
   prepareCustomer();
   updateBalances();
+  renderCounterHours();
   if (receipts.length === queue.length) {
     setCustomerMoment("gone");
     showShiftSummary();
@@ -1102,7 +1121,7 @@ counterSwipe(document.querySelector(".counter-scene"), "y", 1, openCashierView);
 counterSwipe(document.querySelector(".cashier-art"), "y", -1, () => closeCashierView());
 
 function openCounter() {
-  if (!playing || walkingPaused || gameScreen.hidden || counterEntry.hidden) return;
+  if (!playing || walkingPaused || gameScreen.hidden || counterEntry.hidden || counterEntry.disabled) return;
   pauseSideWalk(true);
   gameScreen.hidden = true;
   counterScreen.hidden = false;
@@ -1114,7 +1133,7 @@ function openCounter() {
 }
 
 function admitCustomer() {
-  if (counterPreparationStep() || customerMoment !== "pending") return;
+  if (counterRun.closedOn === gameDay || counterPreparationStep() || customerMoment !== "pending") return;
   // Make the portrait measurable while it is positioned off screen.
   customerActor.style.transform = "translateX(-150vw)";
   customerActor.hidden = false;
@@ -1131,7 +1150,31 @@ function leaveCounter() {
   counterScreen.hidden = true;
   gameScreen.hidden = false;
   pauseSideWalk(false);
-  counterEntry.focus();
+  (counterEntry.disabled ? world : counterEntry).focus();
+}
+
+function renderCounterHours() {
+  const closed = counterRun.closedOn === gameDay;
+  counterEntry.disabled = closed;
+  counterEntry.querySelector("span").textContent = closed ? "Konter tutup sampai besok" : "Jaga konter";
+  counterEntry.querySelector("kbd").hidden = closed;
+}
+
+function recordRafiCounterVisit(before, after) {
+  if (counterRun.closedOn !== gameDay || counterRun.rafiMissedOn === gameDay) return;
+  const rafi = residents.find(resident => resident.id === "rafi");
+  const stop = rafi.visits.find(visit => visit.counterStop);
+  if (before < stop.from && after >= stop.from && currentResidentVisit(rafi, gameDay, stop.from) === stop) {
+    counterRun.rafiMissedOn = gameDay;
+    saveShift();
+  }
+}
+
+function rafiFollowUp() {
+  if (counterRun.rafiMissedOn !== gameDay - 1) return "";
+  counterRun.rafiMissedOn = null;
+  saveShift();
+  return "Kemarin aku sempat mampir, tapi konternya sudah tutup. Tumben, kenapa tutup lebih awal?";
 }
 
 counterEntry.addEventListener("click", openCounter);
@@ -1141,6 +1184,16 @@ startCounterService.addEventListener("click", () => {
 });
 agentShortcut.addEventListener("click", () => agentProp.click());
 leaveCounterButton.addEventListener("click", leaveCounter);
+closeCounterButton.addEventListener("click", () => counterClosing.showModal());
+counterClosing.querySelector("form").addEventListener("submit", event => {
+  if (event.submitter.value !== "close") return;
+  event.preventDefault();
+  counterClosing.close();
+  counterRun.closedOn = gameDay;
+  renderCounterHours();
+  leaveCounter();
+  saveShift();
+});
 window.addEventListener("keydown", event => {
   if (document.querySelector("dialog[open]") || event.repeat || event.altKey || event.ctrlKey || event.metaKey) return;
   if (!cashierView.hidden && (event.key === "Escape" ||
@@ -1463,7 +1516,7 @@ paymentForm.addEventListener("submit", event => {
     document.querySelector("#receipt-warranty-period").textContent = `${receipt.warrantyMonths} bulan`;
   }
   counterRun.receipts.push(receipt);
-  setResidentTime(residentMinutes + 10);
+  advanceResidentTime(10);
   counterRun.picked = null;
   document.querySelector("#receipt-warranty").hidden = !receipt.serial;
   counterRun.draft = null;

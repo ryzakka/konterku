@@ -106,6 +106,9 @@
   border-color:#ffe1a5; box-shadow:var(--ui-shadow); text-align:left;
 }
 .portal-button kbd { border:1px solid #8f6d3d; }
+.game-actions #counter-entry:disabled { opacity:1; background:var(--ui-plate); color:var(--cream); border-color:var(--ui-line); }
+#counter-closing p { margin:0 0 8px; }
+#counter-closing form { display:flex; justify-content:flex-end; flex-wrap:wrap; gap:8px; }
 .game-controls {
   position:absolute; inset:auto var(--ui-right) var(--ui-bottom) var(--ui-left);
   display:flex; justify-content:space-between; align-items:center; gap:10px; pointer-events:none;

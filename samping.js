@@ -282,6 +282,7 @@ async function playHomeTransition(action) {
   await fadeHomeScreen(0, 1);
 
   if (sleeping) {
+    document.dispatchEvent(new Event("home:before-sleep"));
     setGameDay(gameDay + 1);
     document.dispatchEvent(new Event("home:slept"));
     homeTitle.textContent = `Hari ${gameDay}`;
