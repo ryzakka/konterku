@@ -183,7 +183,7 @@ function missionCard(mission) {
 }
 
 function renderJournal() {
-  journalDay.textContent = `Hari ${gameDay}`;
+  journalDay.textContent = `Hari ${gameClock.day}`;
   journalContent.replaceChildren();
   for (const kind of ["Utama", "Selingan"]) {
     const section = document.createElement("section");

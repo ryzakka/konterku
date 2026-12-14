@@ -1,12 +1,7 @@
-const residentClock = document.querySelector("#resident-clock");
-const residentWait = document.querySelector("#resident-wait");
 const residentButton = document.querySelector("#resident-action");
 const residentButtonLabel = residentButton.querySelector("span");
-const morning = 7 * 60;
-const latestHour = 23 * 60;
 const walkFrameWidth = 164;
 const walkFrameHeight = 240;
-let residentMinutes = morning;
 
 const residentPortraitPath = number => `assets/warga/potret/${String(number).padStart(2, "0")}.webp`;
 const portraitCache = new Map();
@@ -16,64 +11,18 @@ const residentWalkSheets = new Map(["rafi", "bu-tatik", "pak-hendra"].map(id => 
   return [id, image];
 }));
 
-function setResidentTime(minutes = morning) {
-  residentMinutes = Number.isFinite(minutes) ? Math.max(morning, Math.min(latestHour, minutes)) : morning;
-  const hour = Math.floor(residentMinutes / 60);
-  const display = `${String(hour).padStart(2, "0")}:${String(Math.floor(residentMinutes % 60)).padStart(2, "0")}`;
-  if (residentClock.textContent !== display) residentClock.textContent = display;
-  residentWait.disabled = residentMinutes === latestHour;
-}
-
-function advanceResidentTime(minutes) {
-  const before = residentMinutes;
-  setResidentTime(before + minutes);
-  if (Math.floor(before) !== Math.floor(residentMinutes)) {
-    recordRafiCounterVisit(before, residentMinutes);
-    passFlowerRumor(before, residentMinutes);
-  }
-}
-
-function tickResidentTime(delta) {
-  if (!playing || document.hidden || residentMinutes === latestHour) return;
-  const before = Math.floor(residentMinutes / 15);
-  advanceResidentTime(delta * 1.2);
-  if (before !== Math.floor(residentMinutes / 15)) saveResidentTime();
-}
-
-function saveResidentTime() {
-  if (!playing || activeSaveSlot === null) return;
-  try {
-    const key = `${shiftSaveKey}.${activeSaveSlot}`;
-    const save = JSON.parse(localStorage.getItem(key));
-    if (!save || save.character !== player.character || save.day !== gameDay) return;
-    save.residentMinutes = Math.floor(residentMinutes);
-    localStorage.setItem(key, JSON.stringify(save));
-  } catch {
-    // Keep the current time playable when browser storage is unavailable.
-  }
-}
-
-residentWait.addEventListener("click", () => {
-  advanceResidentTime(60);
-  saveShift();
-  resumeWalk(pauseMenu);
-});
-document.addEventListener("home:before-sleep", () => advanceResidentTime(latestHour - residentMinutes));
-document.addEventListener("home:slept", () => setResidentTime());
-window.addEventListener("pagehide", saveResidentTime);
-
-function currentResidentVisit(resident, day = gameDay, time = residentMinutes) {
+function currentResidentVisit(resident, day = gameClock.day, time = gameClock.minutes) {
   const weekday = (day - 1) % 7 + 1;
   return resident.visits.find(visit => visit.days.includes(weekday) && time >= visit.from && time < visit.until);
 }
 
 function naraAtLanternField() {
   return ["invited", "hanging"].includes(lanternStory) ||
-    (lanternStory === "finished" && residentMinutes >= 900 && residentMinutes < 1140);
+    (lanternStory === "finished" && gameClock.minutes >= 900 && gameClock.minutes < 1140);
 }
 
 function streetEncounter(visit) {
-  return `street:${gameDay}:${visit.where}:${visit.from}`;
+  return `street:${gameClock.day}:${visit.where}:${visit.from}`;
 }
 
 function portraitFor(number) {
@@ -156,7 +105,7 @@ function openResidentDialog() {
     });
     return;
   }
-  const missedVisit = visit.counterStop && counterRun.rafiMissedOn === gameDay;
+  const missedVisit = visit.counterStop && counterRun.rafiMissedOn === gameClock.day;
   const greeting = missedVisit ? "Oh, konternya sudah tutup. Besok deh aku mampir lagi." : visit.line ?? resident.line;
   const [label, line] = (missedVisit || topic ? null : visit.reply ?? resident.reply)
     ?? ["Makasih sudah cerita.", "Sama-sama. Sampai ketemu lagi, ya!"];
@@ -230,5 +179,5 @@ function drawResidents(ctx, location) {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
-  sideSceneProps.push({ tick: tickResidentTime, update: updateResidentAction, draw: drawResidents });
+  sideSceneProps.push({ update: updateResidentAction, draw: drawResidents });
 });

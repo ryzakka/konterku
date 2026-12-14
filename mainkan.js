@@ -66,12 +66,13 @@ function renderSaveSlots() {
     button.querySelector(".slot-action").textContent = save ? "Lanjutkan" : "Permainan baru";
     if (!save) continue;
     slotPortrait.querySelector("img").src = portraits[save.character];
-    const day = Number.isSafeInteger(save.day) && save.day > 0 ? save.day : 1;
+    const day = validGameDay(save.day);
+    const time = formatGameTime(validGameMinutes(save.residentMinutes));
     const queue = savedCustomerQueue(save);
     const sales = save.receipts.length === queue.length
       ? "Giliran selesai"
       : `${save.receipts.length} / ${queue.length} transaksi`;
-    progress.textContent = `Hari ${day} · ${sales}`;
+    progress.textContent = `Hari ${day} · ${time} · ${sales}`;
   }
 }
 
@@ -100,6 +101,7 @@ startButton.addEventListener("click", () => {
     openSaveMenu();
     return;
   }
+  setGameTime(1);
   enterNeighborhood();
   resetCounter();
   restoreLanternProgress();
@@ -111,13 +113,14 @@ startButton.addEventListener("click", () => {
 for (const button of saveSlots) {
   button.addEventListener("click", () => {
     activeSaveSlot = Number(button.dataset.slot);
-    const save = readShiftSave(activeSaveSlot);
+    const save = readShiftSave(activeSaveSlot, true);
     if (!save) {
       document.querySelector("#character-title").textContent = `Pilih karakter · Slot ${activeSaveSlot}`;
       showTitlePage(newGameMenu, document.querySelector("#character-title"));
       return;
     }
     characterButtons.find(choice => choice.dataset.character === save.character).click();
+    setGameTime(save.day, save.residentMinutes);
     enterNeighborhood();
     restoreCounter(save);
     restoreLanternProgress(save.lanterns, save.receipts.some(receipt => receipt.customer === "nara"));
