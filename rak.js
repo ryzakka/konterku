@@ -30,6 +30,10 @@ const returnItem = document.querySelector("#return-shelf-item");
 const supplier = document.querySelector("#supplier");
 const supplierProduct = document.querySelector("#supplier-product");
 const buyStock = document.querySelector("#buy-stock");
+const stockCheck = document.querySelector("#stock-check");
+const stockCheckStatus = document.querySelector("#stock-check-status");
+const stockCheckList = document.querySelector("#stock-check-list");
+const stockCheckBuy = document.querySelector("#stock-check-buy");
 const shelfAssets = document.querySelector("#shelf-assets").content;
 const basket = document.querySelector("#open-stock-basket");
 const basketTray = document.querySelector("#stock-basket-tray");
@@ -427,10 +431,56 @@ function renderSupplier() {
   document.querySelector("#supplier-status").textContent = buyStock.disabled ? "Kas belum cukup." : "";
 }
 
-document.querySelector("#open-supplier").addEventListener("click", () => {
+function openSupplier(productId) {
+  if (productId) supplierProduct.value = productId;
   renderSupplier();
   supplier.showModal();
+}
+
+function soldOutProducts() {
+  return shelfStock.filter(product => counterRun.stock[product.id] === 0);
+}
+
+function finishStockPreparation() {
+  const preparation = counterRun.secondDay;
+  if (!preparation?.emptyStock || preparation.stockReady) return;
+  if (!preparation.emptyStock.every(id => counterRun.stock[id] > 0)) return;
+  preparation.stockReady = true;
+  renderCounterStage();
+}
+
+document.querySelector("#open-stock-check").addEventListener("click", () => {
+  const soldOut = soldOutProducts();
+  if (counterRun.secondDay && counterRun.secondDay.emptyStock === null) {
+    counterRun.secondDay.emptyStock = soldOut.map(product => product.id);
+    finishStockPreparation();
+    if (!counterRun.secondDay.stockReady) renderCounterStage();
+    saveShift();
+  }
+  stockCheckStatus.textContent = soldOut.length
+    ? `${soldOut.length} jenis barang habis. Barang baru masuk ke keranjang stok.`
+    : "Semua jenis barang tersedia.";
+  stockCheckBuy.hidden = soldOut.length === 0;
+  stockCheckList.replaceChildren(...shelfStock.map(product => {
+    const row = document.createElement("li");
+    const name = document.createElement("span");
+    const quantity = document.createElement("strong");
+    const count = counterRun.stock[product.id];
+    name.textContent = product.name;
+    quantity.textContent = count ? `${count} unit` : "Habis";
+    if (!count) row.dataset.empty = "true";
+    row.append(name, quantity);
+    return row;
+  }));
+  stockCheck.showModal();
 });
+
+stockCheckBuy.addEventListener("click", () => {
+  stockCheck.close();
+  openSupplier(soldOutProducts()[0]?.id);
+});
+
+document.querySelector("#open-supplier").addEventListener("click", () => openSupplier());
 supplierProduct.addEventListener("change", renderSupplier);
 buyStock.addEventListener("click", () => {
   if (!supplier.open || buyStock.disabled) return;
@@ -440,6 +490,7 @@ buyStock.addEventListener("click", () => {
   counterRun.restockSpent += product.cost;
   updateBalances();
   updateShelf();
+  finishStockPreparation();
   saveShift();
   renderSupplier();
   document.querySelector("#supplier-status").textContent = `Satu ${product.name} sudah masuk keranjang.`;
