@@ -8,6 +8,7 @@ const residentTitle = document.querySelector("#resident-name");
 const residentLine = document.querySelector("#resident-line");
 const residentNext = document.querySelector("#resident-next");
 const residentRafiAnswers = document.querySelector("#resident-rafi-answers");
+const residentGift = document.querySelector("#resident-gift");
 const morning = 7 * 60;
 const latestHour = 23 * 60;
 const walkFrameWidth = 164;
@@ -33,7 +34,10 @@ function setResidentTime(minutes = morning) {
 function advanceResidentTime(minutes) {
   const before = residentMinutes;
   setResidentTime(before + minutes);
-  if (Math.floor(before) !== Math.floor(residentMinutes)) recordRafiCounterVisit(before, residentMinutes);
+  if (Math.floor(before) !== Math.floor(residentMinutes)) {
+    recordRafiCounterVisit(before, residentMinutes);
+    passFlowerRumor(before, residentMinutes);
+  }
 }
 
 function tickResidentTime(delta) {
@@ -86,8 +90,11 @@ function portraitFor(number) {
 
 function residentsAt(location, elapsed = 0) {
   return residents.flatMap(resident => {
-    // The lantern story supplies its own Nara at the field when that scene is active.
-    if (resident.id === "nara" && naraAtLanternField()) return [];
+    if (resident.id === "nara" && naraAtLanternField()) {
+      // Keep the lantern scene's sprite and open a separate conversation beside its story action.
+      if (location !== "lapangan" || !flowerRumorReady()) return [];
+      return [{ resident, visit: resident.visits.find(slot => slot.where === location), x: nrStandingX, drawnByStory: true }];
+    }
     const visit = currentResidentVisit(resident);
     if (visit?.where !== location) return [];
     const period = visit.patrol ? elapsed / 5600 : 0;
@@ -128,13 +135,16 @@ function openResidentDialog() {
   const { resident, visit } = target;
   const encounter = `street:${gameDay}:${visit.where}:${visit.from}`;
   const conversation = resident.id === "rafi" ? rafiClosingConversation(encounter) : null;
+  const rumorLine = flowerRumorLine(resident.id);
   residentPortrait.src = residentPortraitPath(visit.portrait ?? resident.portrait);
   residentDialog.dataset.expression = conversation?.expression ?? "calm";
+  residentDialog.returnValue = "";
   residentTitle.textContent = resident.name;
-  residentLine.textContent = conversation?.line ??
+  residentLine.textContent = (conversation?.line || rumorLine) ||
     (visit.counterStop && counterRun.rafiMissedOn === gameDay ? "Oh, konternya sudah tutup. Besok deh aku mampir lagi." : visit.line ?? resident.line);
   residentRafiAnswers.hidden = true;
-  residentNext.hidden = Boolean(conversation);
+  residentNext.hidden = Boolean(conversation || rumorLine);
+  residentGift.hidden = resident.id !== "rafi";
   if (conversation?.awaitingAnswer) {
     renderRafiAnswers(residentRafiAnswers, encounter, answer => {
       residentLine.textContent = answer.reaction;
@@ -154,6 +164,10 @@ residentNext.addEventListener("click", () => {
   residentDialog.querySelector("[value=close]").focus();
 });
 residentDialog.addEventListener("close", () => {
+  if (residentDialog.returnValue === "gift") {
+    openGiftDialog("gift", { residentId: "rafi" });
+    return;
+  }
   pauseSideWalk(false);
   world.focus({ preventScroll: true });
 });
@@ -198,7 +212,8 @@ function drawResidents(ctx, location) {
   if (!playing) return;
   const floor = scene.garisPijak ?? environment.garisPijak;
   const scale = scene.skalaKarakter ? scene.skalaKarakter.piksel / scene.skalaKarakter.meter : 112;
-  for (const { resident, visit, x, left, frame } of residentsAt(location, sceneElapsed)) {
+  for (const { resident, visit, x, left, frame, drawnByStory } of residentsAt(location, sceneElapsed)) {
+    if (drawnByStory) continue;
     const sheet = residentWalkSheets.get(resident.id);
     if (sheet?.naturalWidth && (resident.id !== "rafi" || !visit.portrait)) {
       const height = (resident.id === "bu-tatik" ? 1.56 : 1.72) * scale;
