@@ -10,6 +10,12 @@ const saveSlots = [...document.querySelectorAll(".save-slot")];
 const loadStatus = document.querySelector("#load-status");
 const pauseMenu = document.querySelector("#pause-menu");
 const mapMenu = document.querySelector("#map-menu");
+const mapRoutes = [...mapMenu.querySelectorAll("[data-route]")];
+const routesByScene = {
+  "depan-konter": "gang", "rumah-pemain": "gang", "pos-ronda": "gang",
+  "jalan-besar": "besar", "mall-koridor": "besar", "mall-bioskop": "besar",
+  "jalan-melati": "melati", "roti-kenanga": "melati",
+};
 const portrait = document.querySelector("#hud-portrait");
 const portraits = { alya: portrait.getAttribute("src"), arga: portrait.dataset.alternate };
 let playing = false;
@@ -127,6 +133,11 @@ document.querySelector("#pause").addEventListener("click", () => openWalkMenu(pa
 document.querySelector("#open-map").addEventListener("click", () => {
   if (!scene) return;
   document.querySelector("#map-current").textContent = `Lokasi saat ini · ${scene.nama}`;
+  const currentRoute = routesByScene[scene.id] ?? "komplek";
+  for (const route of mapRoutes) {
+    if (route.dataset.route === currentRoute) route.setAttribute("aria-current", "location");
+    else route.removeAttribute("aria-current");
+  }
   openWalkMenu(mapMenu);
 });
 window.addEventListener("keydown", event => {
@@ -147,7 +158,10 @@ for (const menu of [pauseMenu, mapMenu]) {
   });
 }
 document.querySelector("#resume").addEventListener("click", () => resumeWalk(pauseMenu));
-document.querySelector("#reset").addEventListener("click", () => resumeWalk(pauseMenu));
+document.querySelector("#reset").addEventListener("click", () => {
+  reset();
+  resumeWalk(pauseMenu);
+});
 document.querySelector("#map-close").addEventListener("click", () => resumeWalk(mapMenu));
 document.querySelector("#return-title").addEventListener("click", () => {
   playing = false;

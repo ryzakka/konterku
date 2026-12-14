@@ -1,6 +1,8 @@
 const counterScreen = document.querySelector("#counter-screen");
 const agentPhone = document.querySelector("#agent-phone");
 const agentProp = document.querySelector('[data-object="phone"]');
+const agentShortcut = document.querySelector("#counter-agent-shortcut");
+let agentReturnFocus = agentProp;
 const agentHome = document.querySelector("#agent-home");
 const agentAppScreen = document.querySelector("#agent-app-screen");
 const agentService = document.querySelector("#agent-service");
@@ -51,6 +53,7 @@ const receiptPhoneRow = document.querySelector("#receipt-phone-row");
 const counterScene = document.querySelector(".counter-scene");
 const cashierScene = document.querySelector(".cashier-scene");
 const drawerPieces = [...document.querySelectorAll("[data-change]")];
+const changeChoices = document.querySelector("#change-choices");
 const changeTotal = document.querySelector("#change-total");
 const undoChange = document.querySelector("#undo-change");
 const exchangeChange = document.querySelector("#exchange-change");
@@ -332,6 +335,7 @@ function selectAgentApp(app, focus = true) {
 }
 
 function openAgentPhone(app = "home", animate = true) {
+  agentReturnFocus = document.activeElement === agentShortcut ? agentShortcut : agentProp;
   const origin = agentProp.querySelector("img").getBoundingClientRect();
   agentOrderNote.open = false;
   document.querySelector("#agent-clock").textContent = new Intl.DateTimeFormat("id-ID", {
@@ -358,7 +362,7 @@ function closeAgentPhone(focus = true) {
   agentPhone.getAnimations().forEach(animation => animation.cancel());
   agentPhone.close();
   delete agentProp.dataset.lifted;
-  if (focus) agentProp.focus({ preventScroll: true });
+  if (focus) agentReturnFocus.focus({ preventScroll: true });
 }
 
 agentPhone.addEventListener("click", event => {
@@ -477,6 +481,7 @@ function updateCounterObjects() {
   }
   const { picked, stage, toolOpen } = counterRun;
   agentProp.disabled = !["order", "warranty", "success", "summary"].includes(stage);
+  agentShortcut.disabled = agentProp.disabled;
   const onCounter = picked && (
     ["inspection", "checkout", "payment"].includes(stage) || (stage === "warranty" && toolOpen)
   );
@@ -519,6 +524,19 @@ function canMakeChange(amount) {
   return false;
 }
 
+const quickChange = new Map(drawerPieces.map(piece => {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "hud-button";
+  const amount = document.createElement("strong");
+  const count = document.createElement("small");
+  amount.textContent = rupiah(Number(piece.dataset.change));
+  button.append(amount, count);
+  button.addEventListener("click", () => takeDrawerPiece(piece, button));
+  changeChoices.append(button);
+  return [piece, { button, count }];
+}));
+
 function renderDrawer(takingPayment) {
   const { drawer, change } = counterRun;
   changeTotal.value = rupiah(selectedChange());
@@ -531,6 +549,10 @@ function renderDrawer(takingPayment) {
     const unit = value < 2000 ? "koin" : "lembar";
     piece.setAttribute("aria-label", `Ambil ${rupiah(value)}, tersisa ${remaining} ${unit}`);
     piece.disabled = !takingPayment || remaining === 0;
+    const quick = quickChange.get(piece);
+    quick.button.disabled = piece.disabled;
+    quick.button.setAttribute("aria-label", `Pilih ${rupiah(value)}, tersisa ${remaining} ${unit}`);
+    quick.count.textContent = `${remaining} ${unit}`;
   }
   undoChange.disabled = change.length === 0;
   exchangeChange.hidden = !takingPayment || canMakeChange(currentOrder().tender - counterRun.draft.price);
@@ -541,20 +563,26 @@ function updateSelectedChange() {
   renderDrawer(true);
 }
 
+function takeDrawerPiece(piece, control) {
+  if (cashierView.hidden || piece.disabled) return;
+  counterRun.change.push(Number(piece.dataset.change));
+  updateSelectedChange();
+  if (control.disabled) undoChange.focus({ preventScroll: true });
+}
+
 for (const piece of drawerPieces) {
-  piece.addEventListener("click", () => {
-    if (cashierView.hidden || piece.disabled) return;
-    counterRun.change.push(Number(piece.dataset.change));
-    updateSelectedChange();
-    if (piece.disabled) undoChange.focus({ preventScroll: true });
-  });
+  piece.addEventListener("click", () => takeDrawerPiece(piece, piece));
 }
 
 undoChange.addEventListener("click", () => {
   if (cashierView.hidden || undoChange.disabled) return;
   const value = counterRun.change.pop();
   updateSelectedChange();
-  if (undoChange.disabled) drawerPieces.find(piece => Number(piece.dataset.change) === value).focus({ preventScroll: true });
+  if (undoChange.disabled) {
+    const piece = drawerPieces.find(piece => Number(piece.dataset.change) === value);
+    const target = changeChoices.offsetParent ? quickChange.get(piece).button : piece;
+    target.focus({ preventScroll: true });
+  }
 });
 
 exchangeChange.addEventListener("click", () => {
@@ -589,6 +617,8 @@ function renderCounterStage() {
   cashierCheckout.hidden = !takingPayment;
   renderDrawer(takingPayment);
   lookDown.classList.toggle("payment-ready", stage === "checkout" || takingPayment);
+  agentShortcut.classList.toggle("counter-recommended", shopping && Boolean(order.agentPhone));
+  openShelfButton.classList.toggle("counter-recommended", shopping && !order.agentPhone);
   successPanel.hidden = stage !== "success";
   counterSummary.hidden = stage !== "summary";
   counterNext.hidden = stage !== "success" || customerMoment !== "gone";
@@ -644,6 +674,9 @@ function openNaraProfile() {
   document.querySelector("#nara-trust").replaceChildren(
     characterIcon(served ? "kepercayaan-penuh" : "kepercayaan-kosong"), served ? "Mulai percaya" : "Belum terbentuk",
   );
+  const { lastDay } = giftProgress.residents.nara;
+  document.querySelector("#nara-gift-status").textContent = !lastDay ? "Belum ada"
+    : lastDay === gameDay ? "Diterima hari ini" : `Terakhir hari ${lastDay}`;
   naraDialog.showModal();
 }
 naraProfile.addEventListener("click", openNaraProfile);
@@ -953,6 +986,7 @@ function leaveCounter() {
 }
 
 counterEntry.addEventListener("click", openCounter);
+agentShortcut.addEventListener("click", () => agentProp.click());
 leaveCounterButton.addEventListener("click", leaveCounter);
 window.addEventListener("keydown", event => {
   if (agentPhone.open || naraDialog.open || supplier.open || event.repeat || event.altKey || event.ctrlKey || event.metaKey) return;

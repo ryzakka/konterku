@@ -84,6 +84,16 @@
       "id": "belanja",
       "label": "Belanja",
       "grup": "Transaksi dan status"
+    },
+    {
+      "id": "tas",
+      "label": "Tas",
+      "grup": "Navigasi"
+    },
+    {
+      "id": "laci",
+      "label": "Laci kasir",
+      "grup": "Transaksi dan status"
     }
   ]
 }
