@@ -206,6 +206,9 @@
 #agent-wallet { padding:14px 7px; }
 #agent-wallet span, #agent-wallet strong { display:block; }
 #agent-wallet strong { margin-top:4px; font-size:1.55rem; }
+#agent-reload-float { margin-top:10px; }
+#agent-reload-feedback { margin:6px 0 0; font-size:.83rem; }
+#agent-reload-feedback:empty { display:none; }
 #agent-history-items { margin:0; padding:0; list-style:none; }
 #agent-history-items li {
   display:flex; align-items:start; justify-content:space-between; gap:6px; padding:8px 0;
@@ -371,6 +374,7 @@
 }
 .counter-paper .pulse-receipt dt, #pulse-payment .pulse-receipt dt, #pulse-payment label { color:#53452c; }
 .counter-paper .counter-success { color:#1d593a; }
+#business-arrival { margin:0; color:var(--cream); font-size:.9rem; line-height:1.35; }
 .warranty-slip { margin-top:14px; border:0; border-top:1px dashed #8f7955; border-radius:0; padding:9px 0 0; background:none; }
 .title-actions { display:flex; align-items:center; flex-wrap:wrap; gap:8px; }
 @media (max-width:700px) {
@@ -701,6 +705,7 @@
 }
 .counter-heading { display:block; min-width:0; }
 .counter-header h2 { margin:0; padding:0; font:700 clamp(1.17rem,3vw,1.85rem)/1.15 Georgia,serif; }
+.counter-time { margin:3px 0 0; color:var(--gold); font-size:.74rem; font-variant-numeric:tabular-nums; }
 .counter-queue { display:block; margin-top:4px; padding:0; white-space:normal; color:var(--gold); }
 .counter-balances { align-items:flex-start; gap:clamp(8px,1.8vw,18px); }
 .counter-balances div { padding:0; }

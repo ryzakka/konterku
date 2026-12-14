@@ -467,6 +467,7 @@ document.querySelector("#open-stock-check").addEventListener("click", () => {
     saveShift();
   }
   const needsVoucher = thirdDay && !thirdDay.stockReady;
+  const inBasket = stockInBasket();
   stockCheckStatus.textContent = needsVoucher ? (counterRun.stock["voucher-gim"] > 0
     ? "Ambil voucher gim dari keranjang dan gantung di rak."
     : "Voucher gim habis. Pesan dari pemasok untuk mengisi rak.")
@@ -480,7 +481,7 @@ document.querySelector("#open-stock-check").addEventListener("click", () => {
     const quantity = document.createElement("strong");
     const count = counterRun.stock[product.id];
     name.textContent = product.name;
-    quantity.textContent = count ? `${count} unit` : "Habis";
+    quantity.textContent = count ? `${count - inBasket[product.id]} di rak · ${inBasket[product.id]} di keranjang` : "Habis";
     if (!count) row.dataset.empty = "true";
     row.append(name, quantity);
     return row;
@@ -492,7 +493,8 @@ stockCheckBuy.addEventListener("click", () => {
   stockCheck.close();
   const soldOut = soldOutProducts();
   const needsVoucher = counterRun.thirdDay && !counterRun.thirdDay.stockReady && counterRun.stock["voucher-gim"] === 0;
-  openSupplier(needsVoucher ? "voucher-gim" : soldOut[0]?.id);
+  const requested = counterRun.stage !== "summary" && soldOut.find(product => product.id === currentOrder().product);
+  openSupplier(needsVoucher ? "voucher-gim" : requested?.id ?? soldOut[0]?.id);
 });
 
 document.querySelector("#open-supplier").addEventListener("click", () => openSupplier());

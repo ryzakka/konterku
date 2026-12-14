@@ -1,3 +1,16 @@
+function recordRafiCounterVisit(before, after) {
+  if (counterRun.closedOn !== gameClock.day || counterRun.rafiMissedOn === gameClock.day) return;
+  const scheduled = counterRun.week ? activeBusinessShift()?.orders.find(order => order.portrait === "rafi") : null;
+  const rafi = residents.find(resident => resident.id === "rafi");
+  const stop = rafi.visits.find(visit => visit.counterStop);
+  const start = counterRun.week ? scheduled?.from
+    : currentResidentVisit(rafi, gameClock.day, stop.from) === stop ? stop.from : undefined;
+  if (before < start && after >= start) {
+    counterRun.rafiMissedOn = gameClock.day;
+    return true;
+  }
+}
+
 const rafiClosingOpening = "Kemarin aku sempat mampir, tapi konternya sudah tutup.";
 const rafiClosingQuestion = "Tumben, kenapa tutup lebih awal?";
 
@@ -28,7 +41,7 @@ function restoreRafiMemory(saved) {
 }
 
 function rafiClosingConversation(encounter) {
-  if (counterRun.rafiMissedOn === gameDay - 1) {
+  if (counterRun.rafiMissedOn === gameClock.day - 1) {
     return {
       line: `${rafiClosingOpening} ${rafiClosingQuestion}`,
       opening: rafiClosingOpening,
@@ -49,7 +62,7 @@ function rafiClosingConversation(encounter) {
 
 function renderRafiAnswers(group, encounter, onAnswer) {
   renderDialogueAnswers(group, rafiClosingAnswers, (id, answer) => {
-    if (counterRun.rafiMissedOn !== gameDay - 1) return;
+    if (counterRun.rafiMissedOn !== gameClock.day - 1) return;
     counterRun.rafiMemory = { answer: id, encounter, recalled: false };
     counterRun.rafiMissedOn = null;
     group.hidden = true;

@@ -137,7 +137,7 @@ function renderGiftProducts(products, mode, canGive) {
 function renderGiftDialog(message = "", focusProduct) {
   const { mode, residentId, shop } = giftView;
   const resident = giftResidents[residentId];
-  const alreadyGifted = resident && giftProgress.residents[residentId].lastDay === gameDay;
+  const alreadyGifted = resident && giftProgress.residents[residentId].lastDay === gameClock.day;
   giftTitle.textContent = resident ? `Hadiah untuk ${resident.name}` : mode === "shop" ? giftShops[shop].title : "Tas";
   giftInfo.textContent = mode === "shop" ? `Uang tersedia · ${rupiah(counterRun.cash)}`
     : resident ? `Keakraban · ${recipientAffinity(residentId).toLocaleString("id-ID")} / 5`
@@ -183,7 +183,7 @@ function buyGift(product) {
 
 function giveGift(product, id) {
   const record = giftProgress.residents[id];
-  if (record.lastDay === gameDay) return "Sudah menerima hadiah hari ini.";
+  if (record.lastDay === gameClock.day) return "Sudah menerima hadiah hari ini.";
   if (giftProgress.bag[product.id] < 1) return "Hadiah ini sudah habis.";
   const resident = giftResidents[id];
   const [bonus, response] = resident.reactions[product.id] ??
@@ -192,7 +192,7 @@ function giveGift(product, id) {
   const before = recipientAffinity(id);
   giftProgress.bag[product.id]--;
   record.affinityUnits = Math.min(10, record.affinityUnits + bonus * 2);
-  record.lastDay = gameDay;
+  record.lastDay = gameClock.day;
   const witnessed = witnessRafiFlower(product, id);
   saveShift();
   const gain = recipientAffinity(id) - before;
