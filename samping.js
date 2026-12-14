@@ -48,7 +48,6 @@ let turn = null;
 let turnPose = "down";
 let queuedFacing = null;
 const route = ["depan-konter", "pos-ronda", "lapangan", "kios-bunga-nara", "warung-bu-tatik"];
-const mainRoad = ["swalayan-mandiri", "kafe-sore", "pasar-pagi", "mall-plaza"];
 const mallInteriors = ["mall-koridor", "mall-bioskop"];
 const routeLists = [...document.querySelectorAll(".side-route")];
 let environment;
@@ -62,9 +61,9 @@ function worldX(stageX) {
   return stageX * worldWidth / environment.lebar;
 }
 
-function gangDoorX(id) {
-  const door = environment.scenes.get("depan-konter").pintu.find(entry => entry.id === id);
-  return worldX(door.x);
+function doorPosition(sceneId, destinationId) {
+  const door = environment.scenes.get(sceneId).pintu?.find(entry => entry.id === destinationId);
+  return door ? worldX(door.x) : undefined;
 }
 
 function showScene(id, from = 0, time = 0, entryX) {
@@ -92,25 +91,19 @@ function nearbyExit() {
     const stageX = player.x * environment.lebar / worldWidth;
     return scene.pintu.find(door => Math.abs(stageX - door.x) <= door.radius) ?? null;
   }
-  if (scene?.id === "pasar-pagi" && player.x >= 745) {
-    return { id: "mall-plaza", direction: 1, entryX: 92, label: "Ke Plaza Kenanga" };
-  }
   if (scene?.id === "rumah-pemain") {
-    if (player.x < 143) return { id: "depan-konter", direction: 1, entryX: gangDoorX("rumah-pemain"), label: "Keluar ke gang" };
+    if (player.x < 143) return { id: "depan-konter", direction: 1, label: "Keluar ke gang" };
     if (player.x >= 416 && player.x <= 543) return { action: "catatan", label: "Baca catatan" };
     if (player.x >= 175 && player.x <= 358) return { action: "tidur", label: "Tidur" };
     if (player.x >= 700) return { action: "mandi", label: "Mandi" };
     return null;
   }
-  if (scene?.id === "swalayan-mandiri" && player.x < 185) {
-    return { id: "depan-konter", direction: -1, entryX: gangDoorX("swalayan-mandiri"), label: "Kembali ke gang" };
-  }
   if (scene?.id === "pos-ronda" && player.x < 185) {
-    return { id: "depan-konter", direction: -1, entryX: gangDoorX("pos-ronda"), label: "Kembali ke Gang Konter" };
+    return { id: "depan-konter", direction: -1, label: "Kembali ke Gang Konter" };
   }
   if (player.x < 300 || player.x > 660) return null;
   switch (scene?.id) {
-    case "gang-pintas": return { id: "depan-konter", direction: -1, entryX: gangDoorX("gang-pintas"), label: "Kembali ke Gang Konter" };
+    case "gang-pintas": return { id: "depan-konter", direction: -1, label: "Kembali ke Gang Konter" };
     case "warung-bu-tatik": return { id: "gang-pintas", direction: 1, label: "Lewat gang pintas" };
     case "lapangan": return { id: "gang-pintas", direction: -1, label: "Lewat gang pintas" };
     default: return null;
@@ -142,7 +135,7 @@ function takeExit() {
     playHomeTransition(exit.action);
     return;
   }
-  showScene(exit.id, exit.direction, performance.now(), exit.entryX);
+  showScene(exit.id, exit.direction, performance.now(), exit.entryX ?? doorPosition(exit.id, scene.id));
   world.focus({ preventScroll: true });
   player.facing = exit.direction === 1 ? "right" : "left";
   player.phase = 0;
@@ -153,13 +146,10 @@ function takeExit() {
 
 function neighboringScene(step) {
   if (scene.id === "rumah-pemain" || mallInteriors.includes(scene.id)) return null;
-  if (scene.id === "depan-konter" && step > 0) return mainRoad[0];
+  if (scene.id === "depan-konter" && step > 0) return "jalan-besar";
+  if (scene.id === "jalan-besar") return step < 0 ? "depan-konter" : null;
   if (scene.id === "gang-pintas") {
     return step < 0 ? "warung-bu-tatik" : "lapangan";
-  }
-  const index = mainRoad.indexOf(scene.id);
-  if (index >= 0) {
-    return mainRoad[index + step] ?? (index === 0 && step < 0 ? "depan-konter" : null);
   }
   return route[(route.indexOf(scene.id) + step + route.length) % route.length];
 }
@@ -167,8 +157,7 @@ function neighboringScene(step) {
 function walkToNeighbor(step, time) {
   const next = neighboringScene(step);
   if (!next) return;
-  const entryX = next === "depan-konter" && scene.id === "pos-ronda" ? gangDoorX(scene.id) : undefined;
-  showScene(next, step, time, entryX);
+  showScene(next, step, time, doorPosition(next, scene.id));
 }
 
 function heightInScene(location, character) {
@@ -405,7 +394,7 @@ function animate(time) {
 Promise.all([loadSideEnvironment(), ...Object.values(images).map(image => image.decode())])
   .then(([loaded]) => {
     environment = loaded;
-    [[...route, "gang-pintas", "rumah-pemain"], [...mainRoad, ...mallInteriors]].forEach((ids, index) => {
+    [[...route, "gang-pintas", "rumah-pemain"], ["jalan-besar", ...mallInteriors]].forEach((ids, index) => {
       const list = routeLists[index];
       if (!list) return;
       for (const id of ids) {
