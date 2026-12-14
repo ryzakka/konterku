@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="mainkan.css">
   <link rel="stylesheet" href="konter.css">
-  <link rel="stylesheet" href="roti.css">
+  <link rel="stylesheet" href="hadiah.css">
   <script src="sprites.js" defer></script>
   <script src="side-environment.js" defer></script>
   <script src="samping.js" defer></script>
@@ -17,7 +17,7 @@
   <script src="rak.js" defer></script>
   <script src="konter.js" defer></script>
   <script src="lampion.js" defer></script>
-  <script src="roti.js" defer></script>
+  <script src="hadiah.js" defer></script>
 </head>
 <body class="play-page">
   <div hidden>
@@ -91,7 +91,7 @@
           <span id="game-day" class="scene-day" role="status">Hari 1</span>
           <span id="scene-intro" class="visually-hidden"></span>
         </div>
-        <div class="game-top-actions"><button id="open-bread-bag" class="hud-button icon-label" type="button" aria-keyshortcuts="B" aria-label="Tas"><img class="ui-icon" src="assets/ui/icons/24/belanja.png" alt=""> <span>Tas</span><span id="bread-bag-count" hidden></span></button>
+        <div class="game-top-actions"><button id="open-gift-bag" class="hud-button icon-label" type="button" aria-keyshortcuts="B" aria-label="Tas"><img class="ui-icon" src="assets/ui/icons/24/belanja.png" alt=""> <span>Tas</span><span id="gift-bag-count" hidden></span></button>
           <button id="open-map" class="hud-button icon-label" type="button"><img class="ui-icon" src="assets/ui/icons/24/peta.png" alt=""> Peta</button>
           <button id="pause" class="hud-button icon-label" type="button" aria-keyshortcuts="Escape"><img class="ui-icon" src="assets/ui/icons/24/jeda.png" alt=""> Jeda <kbd>Esc</kbd></button></div>
         <div class="game-actions">
@@ -447,20 +447,23 @@
     <button type="button" class="primary" id="map-close" autofocus>Tutup peta</button>
   </dialog>
 
-  <dialog class="bread-dialog" id="bread-dialog" aria-labelledby="bread-title">
+  <dialog class="gift-dialog" id="gift-dialog" aria-labelledby="gift-title">
     <header>
-      <div><h2 id="bread-title"></h2><p id="bread-info"></p></div>
+      <div><h2 id="gift-title"></h2><p id="gift-info"></p></div>
       <form method="dialog"><button class="hud-button" type="submit" autofocus>Tutup</button></form>
     </header>
-    <div class="bread-resident" id="bread-resident" hidden></div>
-    <div class="bread-selection" id="bread-selection"></div>
-    <p class="bread-feedback" id="bread-feedback" role="status"></p>
+    <div class="gift-resident" id="gift-resident" hidden></div>
+    <div class="gift-selection" id="gift-selection"></div>
+    <p class="gift-feedback" id="gift-feedback" role="status"></p>
   </dialog>
 
-  <template id="bread-art">
-    <img data-bread="mentega" src="assets/roti/mentega.webp" alt="">
-    <img data-bread="cokelat" src="assets/roti/cokelat.webp" alt="">
-    <img data-bread="kelapa" src="assets/roti/kelapa.webp" alt="">
+  <template id="gift-art">
+    <img data-gift="mentega" src="assets/roti/mentega.webp" alt="">
+    <img data-gift="cokelat" src="assets/roti/cokelat.webp" alt="">
+    <img data-gift="kelapa" src="assets/roti/kelapa.webp" alt="">
+    <img data-gift="mawar" src="assets/bunga/mawar.webp" alt="">
+    <img data-gift="melati" src="assets/bunga/melati.webp" alt="">
+    <img data-gift="matahari" src="assets/bunga/matahari.webp" alt="">
   </template>
 
   <dialog class="agent-phone" id="agent-phone" aria-label="HP agen">

@@ -578,7 +578,7 @@
     {
       "nama": "Kios Bunga Nara",
       "id": "kios-bunga-nara",
-      "suasana": "Teras berbunga dengan kelopak yang terbawa angin.",
+      "suasana": "Pintu masuk kios ada di kanan. Nara juga menerima hadiah di teras.",
       "lapisan": [
         {
           "aset": "langit-dan-pepohonan-jauh.png",
@@ -625,6 +625,13 @@
           "filter": null
         },
         {
+          "aset": "kios/pintu-samping.webp",
+          "kategori": "bangunan",
+          "x": 1160,
+          "y": 561,
+          "tinggi": 304
+        },
+        {
           "aset": "kios-bunga-nara.png",
           "kategori": "bangunan",
           "x": 801,
@@ -645,9 +652,9 @@
         {
           "aset": "bugenvil.png",
           "kategori": "pohon",
-          "x": 1046,
+          "x": 1054,
           "y": 557,
-          "tinggi": 255,
+          "tinggi": 162,
           "balik": true,
           "filter": null
         },
@@ -689,8 +696,8 @@
         {
           "aset": "ember-bunga.png",
           "kategori": "properti",
-          "x": 1124,
-          "y": 575,
+          "x": 1128,
+          "y": 582,
           "tinggi": 65,
           "balik": false,
           "filter": null
@@ -716,11 +723,11 @@
           "depannya": false
         },
         {
-          "aset": "pot-bunga.png",
+          "aset": "gang/pot-terakota.webp",
           "kategori": "pohon",
-          "x": 1138,
-          "y": 563,
-          "tinggi": 125,
+          "x": 1335,
+          "y": 570,
+          "tinggi": 84,
           "balik": true,
           "filter": null,
           "gerak": null,
@@ -755,11 +762,86 @@
       },
       "pintu": [
         {
-          "action": "beri-roti",
+          "action": "beri-hadiah",
           "resident": "nara",
           "x": 966,
-          "radius": 135,
-          "label": "Beri roti ke Nara"
+          "radius": 116,
+          "label": "Beri hadiah ke Nara"
+        },
+        {
+          "id": "kios-bunga-interior",
+          "x": 1257,
+          "radius": 94,
+          "direction": 1,
+          "label": "Masuk Kios Bunga Nara"
+        }
+      ]
+    },
+    {
+      "id": "kios-bunga-interior",
+      "nama": "Dalam Kios Bunga Nara",
+      "zoom": 1,
+      "garisPijak": 683,
+      "batasJalan": [
+        76,
+        873
+      ],
+      "suasana": "Rangkaian bunga ada di meja tengah. Nara ada di dekat jendela kanan.",
+      "skalaKarakter": {
+        "acuan": "Pintu kios",
+        "piksel": 315,
+        "meter": 2.3
+      },
+      "arahJalan": {
+        "left": "Pintu keluar",
+        "right": "Nara dan meja bunga"
+      },
+      "pintu": [
+        {
+          "id": "kios-bunga-nara",
+          "x": 232,
+          "radius": 104,
+          "direction": -1,
+          "label": "Keluar ke teras"
+        },
+        {
+          "action": "beli-bunga",
+          "x": 748,
+          "radius": 171,
+          "label": "Pilih bunga"
+        },
+        {
+          "action": "beri-hadiah",
+          "resident": "nara",
+          "x": 1175,
+          "radius": 124,
+          "label": "Beri hadiah ke Nara"
+        }
+      ],
+      "lapisan": [
+        {
+          "aset": "kios/interior.webp",
+          "kategori": "latar",
+          "x": 0,
+          "y": 0,
+          "tinggi": 810,
+          "lebar": 1440
+        },
+        {
+          "aset": "../../cerita/nara-lapangan.webp",
+          "kategori": "warga",
+          "x": 1125,
+          "y": 657,
+          "tinggi": 216
+        },
+        {
+          "aset": "kios/meja-bunga.webp",
+          "kategori": "perabot",
+          "x": 0,
+          "y": 0,
+          "tinggi": 810,
+          "lebar": 1440,
+          "depannya": true
         }
       ]
     },
@@ -1539,11 +1621,11 @@
           "label": "Masuk Roti Kenanga"
         },
         {
-          "action": "beri-roti",
+          "action": "beri-hadiah",
           "resident": "bu-tatik",
           "x": 5069,
           "radius": 133,
-          "label": "Beri roti ke Bu Tatik"
+          "label": "Beri hadiah ke Bu Tatik"
         }
       ],
       "lapisan": [

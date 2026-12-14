@@ -630,7 +630,7 @@ function populateMeter(selector, symbol, value) {
 function naraAffinity() {
   const served = counterRun.receipts.some(receipt => receipt.customer === "nara");
   const fromStory = served ? (hasFinishedLanterns() ? 1.5 : .5) : 0;
-  return Math.min(5, fromStory + breadAffinity("nara"));
+  return Math.min(5, fromStory + giftAffinity("nara"));
 }
 
 function openNaraProfile() {
@@ -864,7 +864,7 @@ function saveShift() {
       character: player.character, day: gameDay, cash, float, stock, receipts,
       warrantyIndex, restockSpent, displays, drawer,
       lanterns: { state: lanternStory, hung: [...hungLanterns] },
-      bread: breadProgress,
+      gifts: giftProgress,
     }));
   } catch {
     // Browsers may disable local storage. The current session remains playable.

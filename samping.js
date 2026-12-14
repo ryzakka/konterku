@@ -148,7 +148,7 @@ function takeExit() {
 }
 
 function neighboringScene(step) {
-  if (scene.id === "rumah-pemain" || scene.id === "roti-kenanga" || mallInteriors.includes(scene.id)) return null;
+  if (scene.batasJalan) return null;
   if (scene.id === "depan-konter" && step > 0) return "jalan-besar";
   if (scene.id === "jalan-besar") return step < 0 ? "depan-konter" : "jalan-melati";
   if (scene.id === "jalan-melati") return step < 0 ? "jalan-besar" : null;
@@ -398,7 +398,7 @@ function animate(time) {
 Promise.all([loadSideEnvironment(), ...Object.values(images).map(image => image.decode())])
   .then(([loaded]) => {
     environment = loaded;
-    [[...route, "gang-pintas", "rumah-pemain"], ["jalan-besar", "jalan-melati", "roti-kenanga", ...mallInteriors]].forEach((ids, index) => {
+    [[...route, "kios-bunga-interior", "gang-pintas", "rumah-pemain"], ["jalan-besar", "jalan-melati", "roti-kenanga", ...mallInteriors]].forEach((ids, index) => {
       const list = routeLists[index];
       if (!list) return;
       for (const id of ids) {
