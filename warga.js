@@ -7,10 +7,8 @@ const residentPortrait = document.querySelector("#resident-portrait");
 const residentTitle = document.querySelector("#resident-name");
 const residentLine = document.querySelector("#resident-line");
 const residentNext = document.querySelector("#resident-next");
-const residentRafiAnswers = document.querySelector("#resident-rafi-answers");
 const residentNaraAnswers = document.querySelector("#resident-nara-answers");
 const residentNaraAffinity = document.querySelector("#resident-nara-affinity");
-const residentGift = document.querySelector("#resident-gift");
 const morning = 7 * 60;
 const latestHour = 23 * 60;
 const walkFrameWidth = 164;
@@ -154,30 +152,29 @@ function openResidentDialog() {
   const { resident, visit } = target;
   const encounter = streetEncounter(visit);
   const isNara = resident.id === "nara";
+  const isRafi = resident.id === "rafi";
+  const isTatik = resident.id === "bu-tatik";
   const conversation = isNara ? naraFlowerConversation(encounter)
-    : resident.id === "rafi" ? rafiClosingConversation(encounter) : null;
-  if (isNara && scene.id === "lapangan" && conversation?.awaitingAnswer) {
-    openNaraFlowerScene(encounter, conversation);
+    : isRafi ? rafiClosingConversation(encounter) : isTatik ? tatikFlowerConversation() : null;
+  const greeting = visit.counterStop && counterRun.rafiMissedOn === gameDay
+    ? "Oh, konternya sudah tutup. Besok deh aku mampir lagi." : visit.line ?? resident.line;
+  if (isRafi || isTatik || (isNara && scene.id === "lapangan" && conversation?.awaitingAnswer)) {
+    openResidentCinematic(target, encounter, conversation, greeting);
     return;
   }
-  const rumorLine = resident.id === "bu-tatik" ? tatikFlowerRumorLine() : "";
   residentPortrait.src = residentPortraitPath(visit.portrait ?? resident.portrait);
   residentDialog.dataset.expression = conversation?.expression ?? "calm";
   residentDialog.returnValue = "";
   residentTitle.textContent = resident.name;
-  residentLine.textContent = (conversation?.line || rumorLine) ||
-    (visit.counterStop && counterRun.rafiMissedOn === gameDay ? "Oh, konternya sudah tutup. Besok deh aku mampir lagi." : visit.line ?? resident.line);
-  residentRafiAnswers.hidden = true;
+  residentLine.textContent = conversation?.line ?? greeting;
   residentNaraAnswers.hidden = true;
   residentNaraAffinity.hidden = true;
-  residentNext.hidden = Boolean(conversation || rumorLine);
-  residentGift.hidden = resident.id !== "rafi";
+  residentNext.hidden = Boolean(conversation);
   if (conversation?.awaitingAnswer) {
-    const renderAnswers = isNara ? renderNaraFlowerAnswers : renderRafiAnswers;
-    renderAnswers(isNara ? residentNaraAnswers : residentRafiAnswers, encounter, (answer, delta) => {
-      residentLine.textContent = isNara ? answer.line : answer.reaction;
+    renderNaraFlowerAnswers(residentNaraAnswers, encounter, (answer, delta) => {
+      residentLine.textContent = answer.line;
       residentDialog.dataset.expression = answer.expression ?? "calm";
-      if (isNara) showNaraAffinityEffect(residentNaraAffinity, delta);
+      showNaraAffinityEffect(residentNaraAffinity, delta);
       residentDialog.querySelector("[value=close]").focus();
     });
   }
@@ -193,10 +190,6 @@ residentNext.addEventListener("click", () => {
   residentDialog.querySelector("[value=close]").focus();
 });
 residentDialog.addEventListener("close", () => {
-  if (residentDialog.returnValue === "gift") {
-    openGiftDialog("gift", { residentId: "rafi" });
-    return;
-  }
   pauseSideWalk(false);
   world.focus({ preventScroll: true });
 });

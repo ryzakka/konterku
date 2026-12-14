@@ -11,7 +11,7 @@
   <link rel="stylesheet" href="konter.css">
   <link rel="stylesheet" href="hadiah.css">
   <link rel="stylesheet" href="misi.css">
-  <link rel="stylesheet" href="adegan-nara.css">
+  <link rel="stylesheet" href="adegan-warga.css">
   <script src="sprites.js" defer></script>
   <script src="side-environment.js" defer></script>
   <script src="samping.js" defer></script>
@@ -19,7 +19,7 @@
   <script src="rafi.js" defer></script>
   <script src="bunga-rafi.js" defer></script>
   <script src="warga.js" defer></script>
-  <script src="adegan-nara.js" defer></script>
+  <script src="adegan-warga.js" defer></script>
   <script src="mainkan.js" defer></script>
   <script src="rak.js" defer></script>
   <script src="konter.js" defer></script>
@@ -746,28 +746,32 @@
       <button type="submit" class="primary" value="close">Tutup konter</button>
     </form>
   </dialog>
-  <dialog id="nara-flower-scene" aria-labelledby="nara-scene-name">
-    <div class="nara-scene-stage" aria-hidden="true">
-      <div class="nara-scene-portrait">
-        <img class="nara-scene-sheet" src="assets/konter/nara.webp" alt="">
-        <img class="nara-scene-worried" src="assets/ui/adegan-nara/nara-ragu.webp" width="656" height="1199" alt="">
+  <dialog id="resident-cinematic" aria-labelledby="cinematic-name">
+    <div class="cinematic-stage" aria-hidden="true">
+      <canvas class="cinematic-location" id="cinematic-location" hidden></canvas>
+      <div class="cinematic-portrait">
+        <img class="cinematic-sheet" id="cinematic-sheet" src="assets/konter/nara.webp" alt="">
+        <img class="cinematic-worried" src="assets/ui/adegan-nara/nara-ragu.webp" width="656" height="1199" alt="" hidden>
       </div>
     </div>
-    <button class="nara-scene-exit" id="nara-scene-exit" type="button" aria-label="Tutup dialog Nara">×</button>
-    <section class="nara-scene-dialogue">
-      <header class="nara-scene-caption">
-        <h2 id="nara-scene-name">Nara</h2>
-        <p id="nara-scene-affinity" class="nara-scene-affinity" role="status" hidden>
+    <button class="cinematic-exit" id="cinematic-exit" type="button" aria-label="Tutup dialog">×</button>
+    <section class="cinematic-dialogue">
+      <header class="cinematic-caption">
+        <h2 id="cinematic-name"></h2>
+        <p id="cinematic-affinity" class="cinematic-affinity" role="status" hidden>
           <img src="assets/ui/adegan-nara/hati-kaca.webp" alt="">
-          <span class="visually-hidden">Keakraban Nara </span><span id="nara-scene-affinity-value"></span>
+          <span class="visually-hidden">Keakraban Nara </span><span id="cinematic-affinity-value"></span>
         </p>
       </header>
-      <div class="nara-scene-glass">
-        <p id="nara-scene-line" aria-live="polite"></p>
-        <div id="nara-scene-answers" class="dialogue-answers" role="group" aria-label="Jawab Nara" hidden></div>
-        <button type="button" id="nara-scene-next" class="nara-scene-next" autofocus>
-          <span>Lanjut</span><img src="assets/ui/adegan-nara/lanjut.webp" alt="">
-        </button>
+      <div class="cinematic-glass">
+        <p id="cinematic-line" aria-live="polite"></p>
+        <div id="cinematic-answers" class="dialogue-answers" role="group" hidden></div>
+        <div class="cinematic-actions">
+          <button type="button" id="cinematic-gift" class="cinematic-next" hidden>Beri hadiah</button>
+          <button type="button" id="cinematic-next" class="cinematic-next">
+            <span>Lanjut</span><img src="assets/ui/adegan-nara/lanjut.webp" alt="">
+          </button>
+        </div>
       </div>
     </section>
   </dialog>
@@ -776,11 +780,9 @@
     <div class="resident-speaking">
       <h2 id="resident-name"></h2>
       <p id="resident-line" aria-live="polite"></p>
-      <div id="resident-rafi-answers" class="dialogue-answers" role="group" aria-label="Jawab Rafi" hidden></div>
       <div id="resident-nara-answers" class="dialogue-answers" role="group" aria-label="Jawab Nara" hidden></div>
       <p id="resident-nara-affinity" class="dialogue-effect" role="status" hidden></p>
       <form method="dialog">
-        <button class="hud-button" id="resident-gift" type="submit" value="gift" hidden>Beri hadiah</button>
         <button class="hud-button" type="button" id="resident-next">Balas sapaan</button>
         <button class="primary" value="close" autofocus>Tutup</button>
       </form>

@@ -1,4 +1,5 @@
-const rafiClosingQuestion = "Kemarin aku sempat mampir, tapi konternya sudah tutup. Tumben, kenapa tutup lebih awal?";
+const rafiClosingOpening = "Kemarin aku sempat mampir, tapi konternya sudah tutup.";
+const rafiClosingQuestion = "Tumben, kenapa tutup lebih awal?";
 
 const rafiClosingAnswers = {
   rest: {
@@ -27,7 +28,14 @@ function restoreRafiMemory(saved) {
 }
 
 function rafiClosingConversation(encounter) {
-  if (counterRun.rafiMissedOn === gameDay - 1) return { line: rafiClosingQuestion, awaitingAnswer: true };
+  if (counterRun.rafiMissedOn === gameDay - 1) {
+    return {
+      line: `${rafiClosingOpening} ${rafiClosingQuestion}`,
+      opening: rafiClosingOpening,
+      question: rafiClosingQuestion,
+      awaitingAnswer: true,
+    };
+  }
 
   const memory = counterRun.rafiMemory;
   if (!memory || memory.recalled) return null;
