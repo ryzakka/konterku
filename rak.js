@@ -18,6 +18,8 @@ const shelfStock = [
 const counterFront = document.querySelector(".counter-view");
 const shelfView = document.querySelector("#counter-shelf");
 const shelfScroller = document.querySelector(".shelf-scroll");
+const shelfPan = document.querySelector("#shelf-pan");
+const shelfPanButtons = [...shelfPan.querySelectorAll("[data-pan]")];
 const shelfGroups = document.querySelector("#shelf-groups");
 const shelfStatus = document.querySelector("#shelf-status");
 const shelfCash = document.querySelector("#shelf-cash");
@@ -197,11 +199,30 @@ function showShelfFace(show, carry = false, focus = true) {
   shelfView.hidden = !show;
   if (show) {
     updateShelf();
+    updateShelfPan();
     if (focus) closeShelfButton.focus();
   } else if (focus) {
     const nextFocus = { inspection: inspectionPackageFlip, warranty: counterStep, checkout: counterStep }[counterRun.stage];
     (nextFocus?.offsetParent ? nextFocus : openShelfButton).focus();
   }
+}
+
+function updateShelfPan() {
+  const maxScroll = shelfScroller.scrollWidth - shelfScroller.clientWidth;
+  shelfPan.hidden = maxScroll <= 1;
+  shelfPanButtons[0].disabled = shelfScroller.scrollLeft <= 1;
+  shelfPanButtons[1].disabled = shelfScroller.scrollLeft >= maxScroll - 1;
+}
+
+shelfScroller.addEventListener("scroll", updateShelfPan, { passive: true });
+new ResizeObserver(updateShelfPan).observe(shelfScroller);
+for (const button of shelfPanButtons) {
+  button.addEventListener("click", () => {
+    shelfScroller.scrollBy({
+      left: Number(button.dataset.pan) * shelfScroller.clientWidth * .72,
+      behavior: "auto",
+    });
+  });
 }
 
 openShelfButton.addEventListener("click", () => showShelfFace(true));

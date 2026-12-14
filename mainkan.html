@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#162B25">
   <title>Konterku</title>
   <link rel="icon" href="assets/branding/favicon-32.png" type="image/png">
@@ -86,14 +86,22 @@
     <section class="game-view" aria-label="Jelajah Komplek">
       <div class="game-viewport">
         <canvas id="world" width="960" height="540" tabindex="-1" aria-label="Area jalan tampak samping"></canvas>
-        <div class="game-location">
-          <span id="scene-name" aria-live="polite">Gang Konter</span>
-          <span id="game-day" class="scene-day" role="status">Hari 1</span>
-          <span id="scene-intro" class="visually-hidden"></span>
-        </div>
-        <div class="game-top-actions"><button id="open-gift-bag" class="hud-button icon-label" type="button" aria-keyshortcuts="B" aria-label="Tas"><img class="ui-icon" src="assets/ui/icons/24/belanja.png" alt=""> <span>Tas</span><span id="gift-bag-count" hidden></span></button>
-          <button id="open-map" class="hud-button icon-label" type="button"><img class="ui-icon" src="assets/ui/icons/24/peta.png" alt=""> Peta</button>
-          <button id="pause" class="hud-button icon-label" type="button" aria-keyshortcuts="Escape"><img class="ui-icon" src="assets/ui/icons/24/jeda.png" alt=""> Jeda <kbd>Esc</kbd></button></div>
+        <header class="game-hud">
+          <div class="game-location">
+            <img class="location-icon" src="assets/ui/icons/48/peta.png" alt="">
+            <div class="location-copy">
+              <span id="scene-name" aria-live="polite">Gang Konter</span>
+              <span id="game-day" class="scene-day" role="status">Hari 1</span>
+              <span id="scene-intro" class="visually-hidden"></span>
+            </div>
+          </div>
+          <nav class="game-top-actions" aria-label="Menu jelajah">
+            <button id="open-gift-bag" class="hud-button icon-label" type="button" aria-haspopup="dialog" aria-keyshortcuts="B" aria-label="Tas"><img class="ui-icon" src="assets/ui/icons/48/tas.png" alt=""><span class="hud-label">Tas</span><span id="gift-bag-count" hidden></span></button>
+            <button id="open-map" class="hud-button icon-label" type="button" aria-haspopup="dialog" aria-label="Peta"><img class="ui-icon" src="assets/ui/icons/48/peta.png" alt=""><span class="hud-label">Peta</span></button>
+            <button id="pause" class="hud-button icon-label" type="button" aria-haspopup="dialog" aria-label="Jeda" aria-keyshortcuts="Escape"><img class="ui-icon" src="assets/ui/icons/48/jeda.png" alt=""><span class="hud-label">Jeda</span></button>
+          </nav>
+          <p class="story-progress" id="story-progress" role="status" hidden></p>
+        </header>
         <div class="game-actions">
           <button id="story-action" class="hud-button portal-button icon-label" type="button" aria-keyshortcuts="G" hidden><img class="ui-icon" src="assets/ui/icons/24/dialog.png" alt=""> <kbd>G</kbd> <span>Temui Nara</span></button>
           <button id="counter-entry" class="hud-button portal-button" type="button" aria-keyshortcuts="F" hidden><img class="ui-icon" src="assets/ui/icons/24/konter.png" alt=""> <kbd>F</kbd> Jaga konter</button>
@@ -102,7 +110,6 @@
           </button>
         </div>
       </div>
-      <p class="story-progress" id="story-progress" role="status" hidden></p>
       <div class="game-controls">
         <div class="game-player">
           <span class="hud-face" aria-hidden="true">
@@ -154,10 +161,11 @@
           <span id="counter-queue" class="counter-queue" role="status"></span>
           <button class="customer-name icon-label" id="nara-profile" type="button" aria-haspopup="dialog" hidden><img class="ui-icon" src="assets/ui/icons/24/dialog.png" alt=""> Profil Nara</button>
         </div>
-        <div class="counter-camera-actions">
-          <button id="look-down" class="hud-button" type="button" aria-keyshortcuts="ArrowDown">↓ Lihat laci</button>
-          <button id="open-counter-shelf" class="hud-button" type="button" aria-keyshortcuts="ArrowRight">Rak kanan →</button>
-        </div>
+        <nav class="counter-camera-actions" aria-label="Peralatan konter">
+          <button id="counter-agent-shortcut" class="hud-button icon-label" type="button" aria-haspopup="dialog" aria-controls="agent-phone"><img class="ui-icon" src="assets/ui/icons/48/pulsa.png" alt=""> HP agen</button>
+          <button id="look-down" class="hud-button icon-label" type="button" aria-keyshortcuts="ArrowDown"><img class="ui-icon" src="assets/ui/icons/48/laci.png" alt=""> Lihat laci</button>
+          <button id="open-counter-shelf" class="hud-button icon-label" type="button" aria-keyshortcuts="ArrowRight"><img class="ui-icon" src="assets/ui/icons/48/panah-kanan.png" alt=""> Rak kanan</button>
+        </nav>
         <dl class="counter-balances">
           <div><dt class="icon-label"><img class="ui-icon" src="assets/ui/icons/24/kas.png" alt=""> Kas</dt><dd id="counter-cash"></dd></div>
           <div><dt class="icon-label"><img class="ui-icon" src="assets/ui/icons/24/saldo-agen.png" alt=""> Saldo agen</dt><dd id="counter-float"></dd></div>
@@ -325,6 +333,7 @@
           <img class="drawer-foreground" src="assets/konter/kasir/laci-lapisan-depan.png" width="960" height="680" alt="">
         </figure>
         <div class="cashier-checkout" id="cashier-checkout" hidden>
+          <div class="change-choices" id="change-choices" role="group" aria-label="Pilih pecahan"></div>
           <form id="pulse-payment" novalidate hidden>
             <dl class="pulse-receipt">
               <div id="receipt-phone-row"><dt>Nomor tujuan</dt><dd id="receipt-phone"></dd></div>
@@ -356,7 +365,12 @@
         <span id="shelf-cash"></span>
         <button id="open-supplier" class="hud-button" type="button" aria-haspopup="dialog">Beli stok</button>
       </header>
-      <div class="shelf-scroll">
+      <nav class="shelf-pan" id="shelf-pan" aria-label="Geser tampilan rak" hidden>
+        <button class="hud-button" type="button" data-pan="-1" aria-label="Geser rak ke kiri"><img class="ui-icon" src="assets/ui/icons/48/panah-kiri.png" alt=""></button>
+        <span>Geser rak</span>
+        <button class="hud-button" type="button" data-pan="1" aria-label="Geser rak ke kanan"><img class="ui-icon" src="assets/ui/icons/48/panah-kanan.png" alt=""></button>
+      </nav>
+      <div class="shelf-scroll" id="shelf-scroll" tabindex="0" role="region" aria-label="Tampilan rak yang dapat digeser">
         <div id="shelf-scene" class="shelf-scene" aria-label="Barang di rak dan etalase samping">
           <img class="shelf-wall" src="assets/konter/sisi-kanan/latar.webp" alt="">
           <img class="shelf-board" src="assets/konter/sisi-kanan/papan-rak.png" alt="">
@@ -438,22 +452,45 @@
   </dialog>
 
   <dialog class="map-menu" id="map-menu" aria-labelledby="map-title">
-    <h2 id="map-title" class="icon-label"><img class="ui-icon" src="assets/ui/icons/24/peta.png" alt=""> Peta komplek</h2>
-    <p id="map-current"></p>
-    <img class="map-art" src="assets/komplek.webp" alt="Denah lingkar komplek dengan konter, warung, kios bunga, lapangan, pos ronda, dan gang pintas">
-    <p class="icon-label"><img class="ui-icon" src="assets/ui/icons/24/konter.png" alt=""> <span><strong>Gang Konter</strong> · Kost → Konter → Warung kelontong → Gang sempit → Bengkel sepeda → Taman RT → Pos ronda → Gapura</span></p>
-    <p class="icon-label"><img class="ui-icon" src="assets/ui/icons/24/belanja.png" alt=""> <span><strong>Jalan Besar</strong> · Swalayan Mandiri → Kafe Sore → Pasar Pagi → Plaza Kenanga</span></p>
-    <p class="icon-label"><img class="ui-icon" src="assets/ui/icons/24/peta.png" alt=""> <span><strong>Jalan Melati</strong> · Dari Plaza Kenanga, lewat apotek, laundry, Roti Kenanga, rumah warga, toko buku, dan Balai Warga</span></p>
-    <button type="button" class="primary" id="map-close" autofocus>Tutup peta</button>
+    <header class="menu-heading">
+      <div>
+        <h2 id="map-title">Peta komplek</h2>
+        <p id="map-current"></p>
+      </div>
+      <button type="button" class="hud-button" id="map-close" autofocus>Tutup peta</button>
+    </header>
+    <div class="map-content">
+      <img class="map-art" src="assets/komplek.webp" alt="Denah lingkar komplek dengan konter, warung, kios bunga, lapangan, pos ronda, dan gang pintas">
+      <div class="map-routes">
+        <section class="map-route" data-route="gang">
+          <h3>Gang Konter</h3>
+          <p>Kost, konter, warung kelontong, gang sempit, bengkel sepeda, Taman RT, dan pos ronda.</p>
+        </section>
+        <section class="map-route" data-route="besar">
+          <h3>Jalan Besar</h3>
+          <p>Dari gapura, lewati Swalayan Mandiri, Kafe Sore, dan Pasar Pagi sampai Plaza Kenanga.</p>
+        </section>
+        <section class="map-route" data-route="melati">
+          <h3>Jalan Melati</h3>
+          <p>Setelah Plaza Kenanga, lewati apotek, laundry, Roti Kenanga, rumah warga, toko buku, dan Balai Warga.</p>
+        </section>
+        <section class="map-route" data-route="komplek">
+          <h3>Sekitar lapangan</h3>
+          <p>Temukan Kios Bunga Nara dan Warung Bu Tatik. Gang pintas menghubungkan lapangan dengan gang.</p>
+        </section>
+      </div>
+    </div>
   </dialog>
 
   <dialog class="gift-dialog" id="gift-dialog" aria-labelledby="gift-title">
-    <header>
+    <header class="menu-heading">
       <div><h2 id="gift-title"></h2><p id="gift-info"></p></div>
       <form method="dialog"><button class="hud-button" type="submit" autofocus>Tutup</button></form>
     </header>
-    <div class="gift-resident" id="gift-resident" hidden></div>
-    <div class="gift-selection" id="gift-selection"></div>
+    <div class="gift-content">
+      <div class="gift-resident" id="gift-resident" hidden></div>
+      <div class="gift-selection" id="gift-selection"></div>
+    </div>
     <p class="gift-feedback" id="gift-feedback" role="status"></p>
   </dialog>
 
@@ -605,7 +642,7 @@
       <div><dt>Kesan</dt><dd id="nara-impression"></dd></div>
       <div><dt>Suasana hati</dt><dd id="nara-mood" class="icon-label"></dd></div>
       <div><dt>Kepercayaan</dt><dd id="nara-trust" class="icon-label"></dd></div>
-      <div><dt>Hadiah</dt><dd class="icon-label"><img class="ui-icon" src="assets/ui/indikator-karakter/24/hadiah.png" alt=""> Belum ada</dd></div>
+      <div><dt>Hadiah</dt><dd class="icon-label"><img class="ui-icon" src="assets/ui/indikator-karakter/24/hadiah.png" alt=""><span id="nara-gift-status">Belum ada</span></dd></div>
     </dl>
     <form method="dialog"><button class="primary" autofocus>Tutup profil</button></form>
   </dialog>
