@@ -12,6 +12,7 @@
   <link rel="stylesheet" href="hadiah.css">
   <link rel="stylesheet" href="misi.css">
   <link rel="stylesheet" href="adegan-warga.css">
+  <link rel="stylesheet" href="pesan.css">
   <script src="sprites.js" defer></script>
   <script src="side-environment.js" defer></script>
   <script src="waktu.js" defer></script>
@@ -27,6 +28,8 @@
   <script src="rak.js" defer></script>
   <script src="giliran-konter.js" defer></script>
   <script src="konter-mandiri.js" defer></script>
+  <script src="janji.js" defer></script>
+  <script src="pesan.js" defer></script>
   <script src="konter.js" defer></script>
   <script src="lampion.js" defer></script>
   <script src="hadiah.js" defer></script>
@@ -110,6 +113,7 @@
             </div>
           </div>
           <nav class="game-top-actions" aria-label="Menu jelajah">
+            <button class="hud-button" data-messages type="button" aria-haspopup="dialog" aria-keyshortcuts="M" aria-label="Pesan" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="m3 7 9 6 9-6"/></svg></button>
             <button id="open-journal" class="hud-button" type="button" aria-haspopup="dialog" aria-keyshortcuts="J" aria-label="Jurnal Misi" title="Jurnal Misi"><img class="ui-icon" src="assets/ui/icons/48/struk.png" alt=""></button>
             <button id="open-gift-bag" class="hud-button" type="button" aria-haspopup="dialog" aria-keyshortcuts="B" aria-label="Tas" title="Tas"><img class="ui-icon" src="assets/ui/icons/48/tas.png" alt=""><span id="gift-bag-count" hidden></span></button>
             <button id="open-map" class="hud-button" type="button" aria-haspopup="dialog" aria-label="Peta" title="Peta"><img class="ui-icon" src="assets/ui/icons/48/peta.png" alt=""></button>
@@ -186,6 +190,7 @@
           <div><dt class="icon-label"><img class="ui-icon" src="assets/ui/icons/24/saldo-agen.png" alt=""> Saldo agen</dt><dd id="counter-float"></dd></div>
         </dl>
         <nav class="counter-quick" aria-label="Info konter">
+          <button class="hud-button" data-messages type="button" aria-haspopup="dialog" aria-keyshortcuts="M" aria-label="Pesan" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="m3 7 9 6 9-6"/></svg></button>
           <button id="counter-journal" class="hud-button" type="button" aria-haspopup="dialog" aria-keyshortcuts="J" aria-label="Jurnal Misi" title="Jurnal Misi"><img class="ui-icon" src="assets/ui/icons/48/struk.png" alt=""></button>
           <button class="hud-button" id="nara-profile" type="button" aria-haspopup="dialog" aria-label="Profil Nara" title="Profil Nara" hidden><img class="ui-icon" src="assets/ui/icons/48/dialog.png" alt=""></button>
         </nav>
@@ -721,6 +726,25 @@
     <img class="ui-icon" src="assets/ui/icons/24/struk.png" data-variant="struk" alt="">
   </template>
 
+  <dialog id="messages" aria-labelledby="messages-title">
+    <header>
+      <div><time></time><h2 id="messages-title">Pesan</h2></div>
+      <button class="message-close" type="button" aria-label="Tutup pesan" autofocus>×</button>
+    </header>
+    <div class="message-body">
+      <div class="message-list"></div>
+      <figure id="lantern-photo" hidden>
+        <div class="photo-scene">
+          <span class="photo-companion"><img alt=""></span>
+          <span class="photo-nara"><img src="assets/warga/potret/24.webp" alt=""></span>
+          <img class="photo-light" src="assets/cerita/lampion.webp" alt="Lampion di lapangan">
+          <img class="photo-jasmine" src="assets/bunga/melati.webp" alt="Melati">
+        </div>
+        <figcaption></figcaption>
+      </figure>
+      <div class="message-choices"></div>
+    </div>
+  </dialog>
   <dialog id="home-interaction" aria-labelledby="home-interaction-title">
     <h2 id="home-interaction-title" aria-live="polite"></h2>
     <p></p>

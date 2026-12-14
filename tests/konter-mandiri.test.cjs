@@ -12,7 +12,7 @@ function simulation(startedOn = 4) {
     counterRun: { week: { startedOn, startIndex: 0, skipped: [] }, receipts: [], queue: [] },
     missionProgress: { tracked: "pekan-konter" },
   });
-  for (const file of ["warga-data.js", "giliran-konter.js", "konter-mandiri.js", "rafi.js"]) {
+  for (const file of ["warga-data.js", "giliran-konter.js", "konter-mandiri.js", "rafi.js", "janji.js"]) {
     vm.runInContext(fs.readFileSync(path.join(__dirname, "..", file), "utf8"), context, { filename: file });
   }
   vm.runInContext(`
@@ -65,7 +65,7 @@ test("Setahun berjualan, jam kunjungan tidak bertabrakan dan barang punya masa p
     const snapshot = { day, week: { ...week, plan: shift.orders.map(o => o.id) }, receipts };
     assert.deepEqual(sim.restoreIndependentShift(week, JSON.parse(JSON.stringify(snapshot))), shift);
   }
-  assert.equal(visitors.size, new Set(Object.values(sim.catalog).map(n => n.who)).size);
+  assert.equal(visitors.size, new Set(Object.values(sim.catalog).filter(n => !n.byRequest).map(n => n.who)).size);
 });
 
 test("Penjualan panduan menunda pembelian ulang, melewati pesanan tidak memakai stok", () => {
@@ -103,4 +103,97 @@ test("Tutup, tunggu, buka lagi, tidur dan muat ulang tidak menggandakan kunjunga
   assert.ok(sim.rafiClosingConversation("street").awaitingAnswer);
   assert.equal(run.week.skipped.length, 0);
   assert.equal(run.queue.length, sim.tutorial.length + run.freeShift.orders.length);
+});
+
+function bookingDay() {
+  const sim = simulation();
+  sim.shelfView = { hidden: true };
+  sim.friendship = 0;
+  sim.changeFriendship = (_, delta) => { sim.friendship += delta; };
+  sim.startIndependentDay();
+  sim.counterRun.promises = sim.restorePromises(null, 8);
+  sim.counterRun.displays = [{ id: "usb-c", quantity: 1 }];
+  sim.schedulePromises();
+  return sim;
+}
+
+function nextMorning(sim) {
+  sim.settlePromiseTime(sim.gameClock.minutes, 1380);
+  sim.gameClock.day++;
+  sim.gameClock.minutes = 420;
+  sim.startIndependentDay();
+  sim.schedulePromises();
+}
+
+test("Titipan hanya bisa diambil dari rak, satu unit ditahan sampai dibatalkan", () => {
+  const sim = bookingDay();
+  const run = sim.counterRun;
+  run.displays = [];
+  assert.equal(sim.acceptBooking(), false);
+  run.displays = [null, { id: "usb-c", quantity: 1 }];
+  assert.ok(sim.acceptBooking());
+  assert.equal(sim.reservedSlot(), 1);
+  assert.equal(sim.lastReservedUnit("usb-c"), true);
+  run.displays.push({ id: "usb-c", quantity: 1 });
+  assert.equal(sim.lastReservedUnit("usb-c"), false);
+  sim.cancelBooking();
+  assert.equal(sim.reservedSlot(), -1);
+  nextMorning(sim);
+  assert.equal(sim.friendship, 0);
+  assert.equal(run.promises.story.outcome, "cancelled");
+  assert.ok(!run.rafiMissedOn);
+});
+
+test("Janji besok tetap satu saat disimpan dan dipulihkan", () => {
+  const sim = bookingDay();
+  const run = sim.counterRun;
+  sim.acceptBooking();
+  sim.gameClock.minutes = 980;
+  assert.ok(sim.postponeCable());
+  assert.ok(!sim.postponeCable());
+  assert.ok(!run.freeShift.orders.some(o => o.who === "rafi"));
+  run.promises = sim.restorePromises(JSON.parse(JSON.stringify(run.promises)), 8);
+  run.closedOn = 8;
+  assert.equal(sim.recordRafiCounterVisit(980, 1380), undefined);
+  nextMorning(sim);
+  sim.schedulePromises();
+  const visits = run.freeShift.orders.filter(o => o.who === "rafi");
+  assert.equal(visits.length, 1);
+  assert.equal(visits[0].from, 480);
+  assert.equal(visits[0].id, run.promises.booking.id);
+  assert.ok(run.freeShift.orders.every((o, i, list) => !i || list[i-1].until <= o.from));
+  assert.equal(sim.reservedSlot(), 0);
+  assert.ok(!run.rafiMissedOn);
+});
+
+test("Tepat waktu memicu kunjungan Dimas satu kali dan foto bersama Hana", () => {
+  const sim = bookingDay();
+  sim.acceptBooking();
+  sim.finishBooking("done");
+  sim.finishBooking("done");
+  nextMorning(sim);
+  sim.schedulePromises();
+  const visits = sim.activeBusinessShift().orders.filter(o => o.who === "dimas");
+  assert.equal(sim.friendship, .5);
+  assert.equal(visits.length, 1);
+  assert.equal(visits[0].from, 510);
+  assert.equal(sim.counterRun.promises.story.photo, "hana");
+  assert.equal(sim.reservedSlot(), -1);
+});
+
+test("Permintaan terlambat ditolak, janji terlewat cukup sekali dan Rafi ingat", () => {
+  const sim = bookingDay();
+  sim.acceptBooking();
+  sim.gameClock.minutes = 1011;
+  assert.equal(sim.postponeCable(), false);
+  assert.equal(sim.counterRun.promises.story.late, true);
+  sim.settlePromiseTime(1011, 1050);
+  nextMorning(sim);
+  assert.equal(sim.friendship, -.5);
+  assert.equal(sim.reservedSlot(), -1);
+  assert.equal(sim.counterRun.rafiMissedOn, 8);
+  assert.match(sim.rafiClosingConversation("street").opening, /ambil kabel/);
+  assert.equal(sim.counterRun.displays[0].quantity, 1);
+  nextMorning(sim);
+  assert.ok(sim.promisedOrder()?.state === "offer");
 });

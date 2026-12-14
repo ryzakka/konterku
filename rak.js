@@ -154,6 +154,7 @@ function updateShelf() {
     heldArt.dataset.product = picked.id;
     heldArt.replaceChildren(productImage(picked.id));
   }
+  const reserved = reservedSlot();
   for (const [index, { button, pile }] of shelfButtons.entries()) {
     const stack = displays[index];
     const quantity = (stack?.quantity ?? 0) - Number(picked?.slot === index);
@@ -162,6 +163,10 @@ function updateShelf() {
     button.dataset.count = String(quantity);
     button.dataset.accepts = String(Boolean(heldProduct) && spotAcceptsProduct(index, heldProduct));
     button.setAttribute("aria-label", quantity ? `${name}, ${quantity} unit` : `Tempat kosong ${index + 1}`);
+    if (index === reserved && quantity) {
+      button.dataset.booking = pickupLabel(promisedOrder());
+      button.setAttribute("aria-label", `${name}, ${quantity} unit, titipan ${button.dataset.booking}`);
+    } else delete button.dataset.booking;
     renderPile(pile, stack?.id, quantity);
   }
   const available = stockInBasket();
@@ -293,6 +298,12 @@ function placeHeldOnShelf(index) {
 }
 
 function putHeldInBasket() {
+  if (lastReservedUnit(counterRun.picked.id)) {
+    counterRun.picked = null;
+    updateShelf();
+    shelfStatus.textContent = `Sisakan satu di kait untuk ${promisedOrder().name}.`;
+    return;
+  }
   if (counterRun.picked.slot !== null) removeDisplayedUnit(counterRun.picked.slot);
   counterRun.picked = null;
   updateShelf();

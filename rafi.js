@@ -42,10 +42,13 @@ function restoreRafiMemory(saved) {
 
 function rafiClosingConversation(encounter) {
   if (counterRun.rafiMissedOn === gameClock.day - 1) {
+    const cable = counterRun.promises?.story?.outcome === "missed" &&
+      counterRun.promises.story.day + Number(counterRun.promises.story.postponed) === counterRun.rafiMissedOn;
+    const opening = cable ? "Kemarin aku menunggu di depan konter buat ambil kabel. Akhirnya aku beli di tempat lain." : rafiClosingOpening;
+    const question = cable ? "Ada apa kemarin? Lain kali kabari dulu, ya." : rafiClosingQuestion;
     return {
-      line: `${rafiClosingOpening} ${rafiClosingQuestion}`,
-      opening: rafiClosingOpening,
-      question: rafiClosingQuestion,
+      line: `${opening} ${question}`,
+      opening, question,
       awaitingAnswer: true,
     };
   }

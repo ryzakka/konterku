@@ -1,5 +1,11 @@
 // Keys form part of saved receipt IDs. A need can recur after its cooldown in game days.
 const counterNeeds = {
+  titipan: { who: "rafi", byRequest: true, product: "usb-c", tender: 25000,
+    request: "Aku ambil kabel USB-C yang kutitip, ya. Tolong tes dulu. Ini Rp25.000.",
+    thanks: "Pas! Makasih sudah menyimpannya buatku." },
+  rujukan: { who: "dimas", byRequest: true, minutes: 25, agentPhone: "pulsa", phone: "085300002204", product: "pulsa-10", tender: 15000,
+    request: "Rafi bilang kamu bisa diandalkan. Isi pulsa Rp10.000 ke 0853 0000 2204, ya. Ini Rp15.000.",
+    thanks: "Sudah masuk, terima kasih. Nanti saya mampir lagi." },
   "peta": { who: "rafi", cooldown: 7, agentPhone: "data", phone: "085300007312", tender: 50000,
     needs: { quota: 6, days: 14, budget: 25000 },
     request: "Peta makan banyak kuota minggu ini. Bantu pilih paket buat 0853 0000 7312, ya. Ini Rp50.000.",
@@ -97,12 +103,12 @@ const counterNeeds = {
 };
 
 const counterResidents = new Map(residents.map(resident => [resident.id, resident]));
-const needKeys = Object.keys(counterNeeds);
+const needKeys = Object.keys(counterNeeds).filter(key => !counterNeeds[key].byRequest);
 
 function independentOrder(day, from, key) {
   const need = counterNeeds[key];
   const resident = counterResidents.get(need.who);
-  const minutes = resident.id === "rafi" ? 30 : resident.id === "bu-tatik" ? 60 : 45;
+  const minutes = need.minutes ?? (resident.id === "rafi" ? 30 : resident.id === "bu-tatik" ? 60 : 45);
   return { ...need, id: `mandiri:${day}:${from}:${key}`, portrait: resident.id, name: resident.name,
     from, until: from + minutes };
 }
@@ -186,7 +192,9 @@ function independentShift(week, receipts, day) {
       const recentlyServed = lastVisit.get(who) === day - 1;
       // A stable tie-breaker varies the mix without rerolling on every visit to the counter.
       const variety = ((day * 73 + i * 37 + index * 17) * (i + 13)) % 101;
-      const score = variety + (regular ? 105 : 0) - (recentlyServed ? 120 : 0);
+      const firstWeekday = weekday <= 5 && day - week.startedOn - businessWeek.length < 3;
+      const score = variety + (regular ? 105 : 0) - (recentlyServed ? 120 : 0) +
+        (who === "rafi" && firstWeekday ? 125 : 0);
       candidates.push({ score, order });
     }
     candidates.sort((a, b) => b.score - a.score);

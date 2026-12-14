@@ -155,6 +155,10 @@ function openResidentDialog() {
     return;
   }
   const { resident, visit } = target;
+  if (resident.id === "nara" && scene.id === field && photoInvitation()) {
+    openPhotoScene();
+    return;
+  }
   const encounter = streetEncounter(visit);
   const isNara = resident.id === "nara";
   const isRafi = resident.id === "rafi";

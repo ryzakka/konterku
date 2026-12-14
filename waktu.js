@@ -43,9 +43,10 @@ function advanceGameTime(minutes) {
   renderGameTime();
   const rafiVisited = recordRafiCounterVisit(before, after);
   const visitsChanged = processIndependentVisits(before, after);
+  const promiseChanged = settlePromiseTime(before, after);
   const rumorPassed = passFlowerRumor(before, after);
   refreshWaitingBusinessCustomer();
-  return rafiVisited || visitsChanged || rumorPassed || Math.floor(before / 15) !== Math.floor(after / 15);
+  return rafiVisited || visitsChanged || promiseChanged || rumorPassed || Math.floor(before / 15) !== Math.floor(after / 15);
 }
 
 function tickGameClock(frame) {
@@ -71,7 +72,8 @@ function sleepUntilMorning() {
 
 if (residentWait) {
   residentWait.addEventListener("click", () => {
-    advanceGameTime(60);
+    const target = gameClock.minutes + 60;
+    advanceGameTime(pauseForInvitation(target) ? inviteTime - gameClock.minutes : 60);
     saveShift();
     resumeWalk(pauseMenu);
   });

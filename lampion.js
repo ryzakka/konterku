@@ -16,6 +16,7 @@ function positionNear(x, artX, reach) {
 }
 
 function availableStoryAction(location, x) {
+  if (location === field && photoInvitation() && positionNear(x, nrStandingX, 125)) return "photo";
   if (location !== "lapangan" || lanternStory === "inactive") return null;
   if (waitingAtCounter("nara", gameClock.minutes)) return null;
   if (lanternStory === "invited") {
@@ -32,7 +33,7 @@ function availableStoryAction(location, x) {
 function updateLanternStory(location, x) {
   const action = availableStoryAction(location, x);
   storyAction.hidden = action === null;
-  const label = action === "meet" ? "Temui Nara" : action === "profile" ? "Profil Nara" : "Pasang lampion";
+  const label = action === "photo" ? "Foto lampion bersama Nara" : action === "meet" ? "Temui Nara" : action === "profile" ? "Profil Nara" : "Pasang lampion";
   if (storyActionLabel.textContent !== label) storyActionLabel.textContent = label;
 }
 
@@ -69,7 +70,9 @@ function playLanternAction() {
   if (!playing || walkingPaused || gameScreen.hidden) return;
   const action = availableStoryAction(scene.id, player.x);
   if (action === null) return;
-  if (action === "meet") {
+  if (action === "photo") {
+    openPhotoScene();
+  } else if (action === "meet") {
     openLanternDialog(false);
   } else if (action === "profile") {
     showLanternProfile();

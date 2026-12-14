@@ -1138,7 +1138,7 @@ function saveShift({ background = false } = {}) {
       week: counterRun.freeShift ? { ...week, plan: counterRun.freeShift.orders.map(order => order.id) } : week,
       lanterns: { state: lanternStory, hung: [...hungLanterns] },
       gifts: giftProgress,
-      missions: missionProgress,
+      missions: missionProgress, promises: counterRun.promises,
     });
     localStorage.setItem(key, value);
     lastSlotValue = value;
@@ -1166,6 +1166,10 @@ function startCounterMorning(yesterday) {
   }
   if (counterRun.week) {
     startIndependentDay();
+    if (counterRun.freeShift) {
+      counterRun.promises ??= restorePromises(null, gameClock.day);
+      schedulePromises();
+    }
     syncBusinessQueue();
   } else if (nextShift) {
     counterRun.queue = customerQueue(counterRun.secondDay, counterRun.thirdDay);
@@ -1185,6 +1189,7 @@ function restoreCounter(save) {
   const { secondDay, thirdDay, week, queue, freeShift } = savedShiftPlan(save);
   counterRun = {
     cash, float, stock, receipts, warrantyIndex, restockSpent, secondDay, thirdDay, week, queue, freeShift,
+    promises: restorePromises(save.promises, gameClock.day),
     closedOn: save.closedOn === gameClock.day ? gameClock.day : null,
     rafiMissedOn: save.rafiMissedOn > 0 && [gameClock.day, gameClock.day - 1].includes(save.rafiMissedOn) ? save.rafiMissedOn : null,
     rafiMemory: restoreRafiMemory(save.rafiMemory),
@@ -1195,6 +1200,7 @@ function restoreCounter(save) {
     displays: restoreDisplays(save.displays, stock),
     index: Math.min(receipts.length, queue.length - 1), stage: "order",
   };
+  if (freeShift) schedulePromises();
   if (week) syncBusinessQueue();
   else prepareCustomer();
   updateBalances();
@@ -1287,7 +1293,8 @@ function renderBusinessService() {
   const arrival = counterRun.freeShift ? independentArrival(order) : waiting
     ? `${order.name} bisa mampir pukul ${formatGameTime(order.from)}–${formatGameTime(order.until)}.`
     : `${order.name} siap dilayani sampai pukul ${formatGameTime(order.until)}.`;
-  const service = waiting ? `Tunggu sampai ${formatGameTime(order.from)}` : `Layani ${order.name}`;
+  const service = pauseForInvitation(order.from) ? "Tunggu pesan sore · 16.20"
+    : waiting ? `Tunggu sampai ${formatGameTime(order.from)}` : `Layani ${order.name}`;
   if (businessArrival.textContent !== arrival) businessArrival.textContent = arrival;
   if (startCounterService.textContent !== service) startCounterService.textContent = service;
 }
@@ -1356,6 +1363,12 @@ startCounterService.addEventListener("click", () => {
       return;
     }
     if (gameClock.minutes < order.from) {
+      if (pauseForInvitation(order.from)) {
+        advanceGameTime(inviteTime - gameClock.minutes);
+        saveShift();
+        openMessages();
+        return;
+      }
       advanceGameTime(order.from - gameClock.minutes);
       saveShift();
       return;
@@ -1367,6 +1380,7 @@ startCounterService.addEventListener("click", () => {
 skipBusinessOrder.addEventListener("click", () => {
   if (!counterRun.week || customerMoment !== "standing") return;
   counterRun.week.skipped.push(currentOrder().id);
+  settlePromiseTime(gameClock.minutes, gameClock.minutes);
   syncBusinessQueue();
   saveShift();
   (startCounterService.hidden ? counterStep : startCounterService).focus({ preventScroll: true });
@@ -1383,6 +1397,7 @@ counterClosing.querySelector("form").addEventListener("submit", event => {
     if (order && gameClock.minutes >= order.from) counterRun.week.skipped.push(order.id);
   }
   counterRun.closedOn = gameClock.day;
+  settlePromiseTime(gameClock.minutes, gameClock.minutes);
   renderCounterHours();
   leaveCounter();
   saveShift();
@@ -1407,6 +1422,10 @@ window.addEventListener("keydown", event => {
 });
 
 function canSell(product, status = feedback) {
+  if (product.stock !== undefined && lastReservedUnit(product.id) && currentOrder().id !== counterRun.promises.booking.id) {
+    status.textContent = `Unit terakhir di rak sudah dititip ${promisedOrder().name}. Pajang satu lagi sebelum menjualnya.`;
+    return false;
+  }
   if (product.stock !== undefined && counterRun.stock[product.id] < 1) {
     status.textContent = "Stok barang ini sudah habis.";
     return false;
@@ -1463,12 +1482,14 @@ function renderInspection(message) {
     sealed: "Buka segel", passed: "Lanjut ke pembayaran",
   }[step] ?? "";
   inspectionAction.hidden = !inspectionAction.textContent;
-  inspectionStatus.textContent = message ?? inspectionInstructions[step];
+  const name = currentOrder().name;
+  inspectionStatus.textContent = (message ?? inspectionInstructions[step]).replace("Bu Tatik", name);
+  if (step === "permission") inspectionAction.textContent = `Minta izin ${name}`;
 }
 
 function openCableInspection(product) {
   counterRun.inspection = { step: "flip", product, back: false };
-  inspectionArt(document.querySelector("#inspection-old-tip"), `ujung-${currentOrder().product}`, "Konektor kabel lama Bu Tatik berbentuk oval");
+  inspectionArt(document.querySelector("#inspection-old-tip"), `ujung-${currentOrder().product}`, `Konektor kabel lama ${currentOrder().name}`);
   inspectionArt(document.querySelector("#inspection-tip"), `ujung-${product.id}`, `Konektor ${product.name}`);
   inspectionArt(document.querySelector("#inspection-plug"), `ujung-${product.id}`, `${product.name} tercolok`);
   setCounterStage("inspection");
@@ -1502,7 +1523,9 @@ inspectionAction.addEventListener("click", () => {
       inspection.step = "permission";
       break;
     case "permission":
-      customerLine.textContent = "“Boleh dibuka. Tolong dites juga, ya. Ibu mau lihat lampunya.”";
+      customerLine.textContent = currentOrder().portrait === "rafi"
+        ? "“Boleh dibuka. Aku mau lihat lampu tesnya menyala dulu, ya.”"
+        : "“Boleh dibuka. Tolong dites juga, ya. Ibu mau lihat lampunya.”";
       inspection.step = "sealed";
       break;
     case "sealed":
@@ -1709,6 +1732,7 @@ paymentForm.addEventListener("submit", event => {
     document.querySelector("#receipt-warranty-period").textContent = `${receipt.warrantyMonths} bulan`;
   }
   counterRun.receipts.push(receipt);
+  if (counterRun.promises?.booking?.id === order.id && counterRun.promises.booking.state === "held") finishBooking("done");
   advanceGameTime(10);
   counterRun.picked = null;
   document.querySelector("#receipt-warranty").hidden = !receipt.serial;

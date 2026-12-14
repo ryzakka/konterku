@@ -1,0 +1,73 @@
+[data-messages] { position:relative; display:grid; place-items:center; }
+[data-messages] svg {
+  width:24px; height:24px; fill:#274338; stroke:#ffe4ad; stroke-width:1.65;
+  filter:drop-shadow(0 1px 3px #091914); stroke-linejoin:round;
+}
+[data-messages].has-message::after {
+  content:""; position:absolute; top:6px; right:5px; width:9px; height:9px;
+  background:#ff9869; border:1px solid #ffedb8; border-radius:50%; box-shadow:0 0 7px #ef8f52;
+}
+@media (max-width:390px) {
+  .game-top-actions:has([data-messages]:not([hidden])) .hud-button { width:10.2vw; padding:4px; }
+  .game-hud:has([data-messages]:not([hidden])) .scene-day { font-size:.68rem; }
+  .counter-header:has([data-messages]:not([hidden])) .counter-quick { display:grid; grid-template-columns:repeat(2,34px); }
+  .counter-header:has([data-messages]:not([hidden])) .counter-quick .hud-button { min-width:34px; min-height:34px; }
+}
+#messages {
+  width:min(408px,calc(100vw - 24px)); max-height:min(760px,94dvh); overflow:hidden;
+  padding:0; border:1px solid #dfc38a80; border-radius:23px;
+  background:radial-gradient(ellipse at right top,#395445 0%,#182e28 54%,#10231f);
+  color:var(--cream); box-shadow:0 18px 80px #07181385;
+}
+#messages[open] { display:flex; flex-direction:column; }
+#messages::backdrop { background:#091b167d; backdrop-filter:blur(4px); }
+#messages header {
+  display:flex; align-items:center; justify-content:space-between; margin:0 20px;
+  padding:16px 0 12px; border-bottom:1px solid var(--ui-line);
+}
+#messages h2 { margin:3px 0 0; color:var(--cream); font:500 1.8rem/1.15 Georgia,serif; }
+#messages time { font-size:.77rem; color:var(--gold); font-variant-numeric:tabular-nums; }
+.message-close { width:44px; height:44px; font:300 1.65rem/1 system-ui; color:var(--cream); background:none; border:0; }
+.message-body { padding:18px 20px 22px; overflow:auto; overscroll-behavior:contain; }
+.message-list, .message-choices { display:grid; gap:16px; }
+.message-list, .message-list p { margin:0; line-height:1.5; font-size:.93rem; }
+.message-list > p { font-size:.84rem; color:var(--sage); }
+.message-row { display:grid; align-items:start; gap:13px; grid-template-columns:50px 1fr; }
+.message-row > span { width:50px; height:50px; border-radius:50%; background:#98734f60; overflow:hidden; border:1px solid #f5d79e88; }
+.message-row img { max-width:none; width:204%; margin-left:-2%; }
+.message-row strong { display:block; color:var(--gold); margin:0 0 3px; }
+.message-choices { gap:7px; margin-top:15px; }
+.message-choices:empty { display:none; }
+.message-choices button { font-size:.9rem; width:100%; min-height:44px; line-height:1.35; }
+.message-choices .hud-button { border:0; border-top:1px solid var(--ui-line); border-radius:0; background:transparent; }
+.message-choices .hud-button:hover { background:#efd29e12; }
+.message-list .booking-note, .journal-mission .booking-note { color:var(--gold); padding-left:10px; border-left:2px solid var(--gold); }
+.shelf-spot[data-booking]::after {
+  content:attr(data-booking); z-index:4; position:absolute; left:-7%; bottom:23%; width:104%;
+  padding:3px; background:#ffedb7; color:#562e1c; transform:rotate(-5deg); pointer-events:none;
+  box-shadow:1px 2px 3px #281e17b5; font:700 clamp(10px,.8cqw,16px)/1.1 Georgia,serif;
+}
+#lantern-photo {
+  margin:18px 6px 10px; transform:rotate(-1.5deg); padding:8px; color:#35271c;
+  background:#fbf0d9; box-shadow:0 4px 10px #081610ba;
+}
+#lantern-photo figcaption { text-align:center; font:italic 14px Georgia,serif; margin:8px 0 2px; }
+.photo-scene {
+  aspect-ratio:1.8; overflow:hidden; position:relative;
+  background:linear-gradient(#ffac5744,transparent),url("assets/ui/adegan-nara/lapangan.webp") center 61%/cover;
+}
+.photo-scene span { position:absolute; top:19%; width:34%; overflow:hidden; }
+.photo-scene span img { width:200%; max-width:none; margin-left:-100%; }
+.photo-companion { left:17%; }
+.photo-nara { right:16%; }
+.photo-light { position:absolute; width:19%; left:1%; top:-3%; filter:drop-shadow(0 0 8px #ffad24); }
+.photo-jasmine { position:absolute; width:23%; right:0; bottom:-7%; }
+#lantern-photo:not([data-detail="melati"]) .photo-jasmine { display:none; }
+#lantern-photo[data-framing="dekat"] span { width:45%; top:7%; }
+#lantern-photo[data-framing="dekat"] .photo-companion { left:6%; }
+#lantern-photo[data-framing="dekat"] .photo-nara { right:5%; }
+@media (max-height:450px) {
+  #messages header { padding:4px 0; }
+  #messages h2 { display:inline; font-size:1.25rem; margin-left:10px; }
+  .message-body { padding-block:10px; }
+}

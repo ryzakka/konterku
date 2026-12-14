@@ -103,6 +103,31 @@ const missions = [
     },
   },
   {
+    id: "jam-lima",
+    title: "Jam Lima, Satu Janji",
+    kind: "Selingan",
+    locked: () => counterRun.promises?.story ? "" : "Tunggu pesan Rafi saat ia akan mampir pukul 17.00 di Konter Mandiri.",
+    goals: () => {
+      const story = counterRun.promises?.story;
+      if (!story) return [];
+      const result = {
+        done: story.postponed ? "Rafi mengambil kabel pagi hari" : "Rafi membeli kabel dan merekomendasikan konter ke Dimas",
+        missed: "Rafi membeli kabel di tempat lain",
+        cancelled: "Rafi sudah dikabari. Kabel bisa dijual lagi",
+        declined: "Titipan ditolak", expired: "Waktu membalas pesan Rafi sudah habis",
+      };
+      const answered = Boolean(story.outcome || promisedOrder()?.state === "held");
+      const goals = [
+        ["Buka Pesan dan jawab permintaan Rafi", answered],
+        [story.photo ? (story.photo === "hana" ? "Hana menemani Nara" : "Foto lampion bersama Nara")
+          : "Baca pesan Nara pukul 16.20 dan pilih kegiatan sore", Boolean(story.photo)],
+        [result[story.outcome] ?? (story.postponed ? "Siapkan kabel Rafi pukul 08.00" : "Temui Rafi pukul 17.00 atau kabari perubahan"), Boolean(story.outcome)],
+        [story.print ? "Foto tersimpan di Pesan" : "Pilih foto di Pesan mulai besok pagi", Boolean(story.print)],
+      ];
+      return goals;
+    },
+  },
+  {
     id: "lampion-nara",
     title: "Lampion Nara",
     kind: "Selingan",
@@ -159,6 +184,7 @@ function recordCounterOpening() {
 }
 
 function updateMissionTracker() {
+  renderMessageButtons();
   const mission = missions.find(item => item.id === missionProgress.tracked);
   tracker.hidden = !mission;
   if (!mission) return;
@@ -167,7 +193,7 @@ function updateMissionTracker() {
     const next = nextBusinessCustomer();
     const { sales, profit } = dailySales(counterRun.freeShift, counterRun.receipts);
     trackedName.textContent = `${counterRun.closedOn ? "Konter tutup" : mission.title} · ${sales.length} transaksi · Laba ${rupiah(profit)}`;
-    trackedStep.textContent = next ? independentArrival(next) : "Kunjungan selesai · Besok ada pesanan baru";
+    trackedStep.textContent = promiseReminder() || (next ? independentArrival(next) : "Kunjungan selesai · Besok ada pesanan baru");
     return;
   }
   trackedStep.textContent = mission.locked?.() ||
@@ -208,6 +234,13 @@ function missionCard(mission) {
       const recap = document.createElement("p");
       recap.textContent = `Kemarin · ${sales.length} transaksi, laba ${rupiah(profit)}. Hari ini kamu bisa tutup dan buka lagi. Warga pergi jika konter tutup saat mereka tiba.`;
       card.append(recap);
+      const reminder = promiseReminder();
+      if (reminder) {
+        const message = document.createElement("p");
+        message.className = "booking-note";
+        message.textContent = reminder;
+        card.append(message);
+      }
       list.classList.add("counter-visits");
       for (const order of freeShift.orders) {
         const sold = hasServed(order.id);
@@ -261,7 +294,10 @@ function renderJournal() {
     title.className = "journal-group-title";
     title.textContent = `Misi ${kind.toLowerCase()}`;
     const group = missions.filter(mission => mission.kind === kind);
-    if (counterRun.freeShift) group.sort((a, b) => Number(b.id === "mandiri") - Number(a.id === "mandiri"));
+    if (counterRun.freeShift && kind === "Utama") {
+      const index = group.findIndex(item => item.id === "mandiri");
+      group.unshift(...group.splice(index, 1));
+    }
     section.append(title, ...group.map(missionCard));
     journalContent.append(section);
   }
