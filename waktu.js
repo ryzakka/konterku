@@ -42,15 +42,17 @@ function advanceGameTime(minutes) {
   if (Math.floor(before) === Math.floor(after)) return false;
   renderGameTime();
   const rafiVisited = recordRafiCounterVisit(before, after);
+  const visitsChanged = processIndependentVisits(before, after);
   const rumorPassed = passFlowerRumor(before, after);
   refreshWaitingBusinessCustomer();
-  return rafiVisited || rumorPassed || Math.floor(before / 15) !== Math.floor(after / 15);
+  return rafiVisited || visitsChanged || rumorPassed || Math.floor(before / 15) !== Math.floor(after / 15);
 }
 
 function tickGameClock(frame) {
   const elapsed = Math.min((frame - (lastClockFrame ?? frame)) / 1000, .04);
   lastClockFrame = frame;
   if (!fullGameClock || !playing || document.hidden || gameClock.minutes === latestHour ||
+      (counterRun.freeShift && !counterScreen.hidden && ["arriving", "standing"].includes(customerMoment)) ||
       (walkingPaused && counterScreen.hidden) || document.querySelector(
         "dialog[open], #counter-screen:not([hidden]) :is(#counter-rafi-answers, #counter-nara-answers):not([hidden])")) return;
   if (advanceGameTime(elapsed * gameMinutesPerSecond)) saveShift({ background: true });

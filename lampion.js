@@ -17,6 +17,7 @@ function positionNear(x, artX, reach) {
 
 function availableStoryAction(location, x) {
   if (location !== "lapangan" || lanternStory === "inactive") return null;
+  if (waitingAtCounter("nara", gameClock.minutes)) return null;
   if (lanternStory === "invited") {
     return positionNear(x, nrStandingX, 125) ? "meet" : null;
   }

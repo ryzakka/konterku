@@ -71,3 +71,13 @@
   #counter-journal { min-height:44px; padding-inline:5px; }
   #counter-journal span { display:none; }
 }
+
+.counter-visits li[data-visit] {
+  display:grid; grid-template-columns:auto 1fr auto; align-items:baseline; gap:9px;
+  padding:4px 0; border-top:1px solid var(--ui-line);
+}
+.counter-visits li[data-visit]::before { content:none; }
+.counter-visits time { font-variant-numeric:tabular-nums; color:var(--gold); }
+.counter-visits small { color:var(--sage); }
+.counter-visits [data-visit="missed"] { opacity:.75; }
+.counter-visits [data-visit="sold"] small { color:var(--success); }

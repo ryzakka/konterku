@@ -70,7 +70,7 @@ function renderSaveSlots() {
     const time = formatGameTime(validGameMinutes(save.residentMinutes));
     const { queue, week } = savedShiftPlan(save);
     const shift = week ? businessWeek[day - week.startedOn] : undefined;
-    const sales = week ? shift?.title ?? "Pekan selesai" : save.receipts.length === queue.length
+    const sales = week ? shift?.title ?? "Konter mandiri" : save.receipts.length === queue.length
       ? "Giliran selesai" : `${save.receipts.length} / ${queue.length} transaksi`;
     progress.textContent = `Hari ${day} · ${time} · ${sales}`;
   }

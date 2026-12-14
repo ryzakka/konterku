@@ -34,6 +34,13 @@ function naraAtLanternField(time = gameClock.minutes) {
 
 function effectiveResidentVisit(resident, day = gameClock.day, time = gameClock.minutes) {
   if (playing && day === gameClock.day && residentAtCounter(resident.id)) return undefined;
+  if (playing && day === gameClock.day && counterRun.freeShift) {
+    const stop = waitingAtCounter(resident.id, time);
+    if (stop) return stop;
+    // The tutorial's 17:00 stop gives way to actual orders after the first week.
+    if (resident.id === "rafi" && currentResidentVisit(resident, day, time)?.counterStop &&
+        counterRun.rafiMissedOn !== day) return resident.visits.find(v => v.where === gang && v.patrol);
+  }
   if (resident.id === "nara" && naraAtLanternField(time)) {
     const fieldVisit = resident.visits.find(visit => visit.where === "lapangan");
     return { ...fieldVisit, x: nrStandingX, patrol: 40, walkFrom: morning };
@@ -162,7 +169,7 @@ function openResidentDialog() {
     });
     return;
   }
-  const missedVisit = visit.counterStop && counterRun.rafiMissedOn === gameClock.day;
+  const missedVisit = isRafi && visit.counterStop && counterRun.rafiMissedOn === gameClock.day;
   const greeting = missedVisit ? "Oh, konternya sudah tutup. Besok deh aku mampir lagi." : visit.line ?? resident.line;
   const [label, line] = (missedVisit || topic ? null : visit.reply ?? resident.reply)
     ?? ["Makasih sudah cerita.", "Sama-sama. Sampai ketemu lagi, ya!"];

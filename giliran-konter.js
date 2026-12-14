@@ -95,7 +95,7 @@ function restoreBusinessWeek(saved, receipts, day, thirdDay, queue) {
 
 function activeBusinessShift() {
   const { week } = counterRun;
-  return week ? businessWeek[gameClock.day - week.startedOn] : undefined;
+  return counterRun.freeShift ?? (week ? businessWeek[gameClock.day - week.startedOn] : undefined);
 }
 
 function nextBusinessCustomer() {

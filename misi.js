@@ -90,6 +90,19 @@ const missions = [
     }),
   },
   {
+    id: "mandiri",
+    title: "Konter Mandiri",
+    kind: "Utama",
+    locked: () => counterRun.freeShift ? "" : "Tidur setelah giliran ketujuh untuk mengatur jam buka sendiri.",
+    goals: () => {
+      const { freeShift, receipts } = counterRun;
+      if (!freeShift) return [];
+      const { sales, profit } = dailySales(freeShift, receipts);
+      const target = Math.min(3, freeShift.orders.length);
+      return [[`Hari ini · ${sales.length} transaksi · Target ${target} · Laba ${rupiah(profit)}`, sales.length >= target]];
+    },
+  },
+  {
     id: "lampion-nara",
     title: "Lampion Nara",
     kind: "Selingan",
@@ -123,6 +136,7 @@ function restoreMissionProgress(saved) {
   if (counterRun.secondDay) trackSecondDay();
   if (counterRun.thirdDay) trackThirdDay();
   if (counterRun.week) trackBusinessWeek();
+  if (counterRun.freeShift && missionProgress.tracked === "pekan-konter") missionProgress.tracked = "mandiri";
   updateMissionTracker();
 }
 
@@ -149,6 +163,13 @@ function updateMissionTracker() {
   tracker.hidden = !mission;
   if (!mission) return;
   trackedName.textContent = mission.title;
+  if (mission.id === "mandiri" && counterRun.freeShift) {
+    const next = nextBusinessCustomer();
+    const { sales, profit } = dailySales(counterRun.freeShift, counterRun.receipts);
+    trackedName.textContent = `${counterRun.closedOn ? "Konter tutup" : mission.title} · ${sales.length} transaksi · Laba ${rupiah(profit)}`;
+    trackedStep.textContent = next ? independentArrival(next) : "Kunjungan selesai · Besok ada pesanan baru";
+    return;
+  }
   trackedStep.textContent = mission.locked?.() ||
     mission.goals().find(([, done]) => !done)?.[0] || "Misi selesai";
 }
@@ -177,6 +198,33 @@ function missionCard(mission) {
   } else {
     const list = document.createElement("ol");
     list.className = "mission-goals";
+    if (mission.id === "mandiri") {
+      const { receipts, week, freeShift } = counterRun;
+      const yesterday = gameClock.day - 1;
+      const sales = yesterday === week.startedOn + businessWeek.length - 1
+        ? dailySales(businessWeek.at(-1), receipts).sales
+        : receipts.filter(receipt => readIndependentId(receipt.customer)?.day === yesterday);
+      const profit = sales.reduce((sum, receipt) => sum + receipt.profit, 0);
+      const recap = document.createElement("p");
+      recap.textContent = `Kemarin · ${sales.length} transaksi, laba ${rupiah(profit)}. Hari ini kamu bisa tutup dan buka lagi. Warga pergi jika konter tutup saat mereka tiba.`;
+      card.append(recap);
+      list.classList.add("counter-visits");
+      for (const order of freeShift.orders) {
+        const sold = hasServed(order.id);
+        const missed = week.skipped.includes(order.id) || gameClock.minutes >= order.until;
+        const item = document.createElement("li");
+        const status = sold ? "Terjual" : missed ? "Terlewat" : gameClock.minutes >= order.from ? "Menunggu" : "Direncanakan";
+        const time = document.createElement("time");
+        time.textContent = formatGameTime(order.from);
+        const label = document.createElement("span");
+        label.textContent = `${order.name} · ${independentItem(order)}`;
+        const state = document.createElement("small");
+        state.textContent = status;
+        item.dataset.visit = sold ? "sold" : missed ? "missed" : "upcoming";
+        item.append(time, label, state);
+        list.append(item);
+      }
+    }
     for (const [text, done] of goals) {
       const step = document.createElement("li");
       step.dataset.done = String(done);
@@ -184,13 +232,14 @@ function missionCard(mission) {
       mark.className = "visually-hidden";
       mark.textContent = done ? "Selesai: " : "Belum selesai: ";
       step.append(mark, text);
-      list.append(step);
+      if (mission.id === "mandiri") list.prepend(step);
+      else list.append(step);
     }
     card.append(list);
   }
 
   const tracked = missionProgress.tracked === mission.id;
-  if (tracked || (!locked && !completed)) {
+  if (tracked || (!locked && (!completed || mission.id === "mandiri"))) {
     const button = document.createElement("button");
     button.type = "button";
     button.className = "hud-button mission-track-button";
@@ -211,7 +260,9 @@ function renderJournal() {
     const title = document.createElement("h3");
     title.className = "journal-group-title";
     title.textContent = `Misi ${kind.toLowerCase()}`;
-    section.append(title, ...missions.filter(mission => mission.kind === kind).map(missionCard));
+    const group = missions.filter(mission => mission.kind === kind);
+    if (counterRun.freeShift) group.sort((a, b) => Number(b.id === "mandiri") - Number(a.id === "mandiri"));
+    section.append(title, ...group.map(missionCard));
     journalContent.append(section);
   }
 }
