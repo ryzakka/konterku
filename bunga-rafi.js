@@ -59,14 +59,27 @@ function flowerRumorReady() {
   return Boolean(rumor && rumor.heardOn !== null && !rumor.discussed);
 }
 
-function tatikFlowerRumorLine() {
+function tatikFlowerConversation() {
   const rumor = giftProgress.flowerRumor;
-  if (!rumor || rumor.discussed) return "";
+  if (!rumor || rumor.discussed) return null;
 
   const flower = giftCatalog.find(product => product.id === rumor.flower).name.toLowerCase();
-  return rumor.heardOn === null
-    ? `Ibu lihat kamu kasih ${flower} ke Rafi. Dia kelihatan senang dapat bunganya.`
-    : `Ibu sempat cerita ke Nara soal ${flower} yang kamu kasih ke Rafi.`;
+  if (rumor.heardOn === null) {
+    return {
+      line: `Ibu lihat kamu kasih ${flower} ke Rafi. Dia kelihatan senang dapat bunganya.`,
+      choices: {
+        gift: { label: "Aku senang dia suka, Bu.", line: "Iya, habis itu dia masih senyum waktu pamit dari warung.", expression: "bright" },
+        noticed: { label: "Ibu sempat lihat, ya?", line: "Iya, Ibu pas lagi beresin meja di dekat kalian." },
+      },
+    };
+  }
+  return {
+    line: `Ibu sempat cerita ke Nara soal ${flower} yang kamu kasih ke Rafi.`,
+    choices: {
+      told: { label: "Ibu cerita apa ke Nara?", line: `Ibu bilang kamu kasih ${flower} ke Rafi waktu dia mampir ke warung. Itu yang Ibu lihat.` },
+      nara: { label: "Nara bilang apa, Bu?", line: "Dia sempat tanya jenis bunganya. Habis itu kami lanjut beresin kudapan." },
+    },
+  };
 }
 
 function restoreNaraFlowerMemory(saved) {
