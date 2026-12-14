@@ -15,6 +15,7 @@
   <script src="side-environment.js" defer></script>
   <script src="samping.js" defer></script>
   <script src="warga-data.js" defer></script>
+  <script src="rafi.js" defer></script>
   <script src="warga.js" defer></script>
   <script src="mainkan.js" defer></script>
   <script src="rak.js" defer></script>
@@ -185,7 +186,8 @@
       <div class="counter-customer">
         <div class="customer-message" hidden>
           <strong id="customer-name"></strong>
-          <p id="customer-line" aria-live="polite"></p>
+          <p id="customer-line" aria-live="polite" tabindex="-1"></p>
+          <div id="counter-rafi-answers" class="rafi-answers" role="group" aria-label="Jawab Rafi" hidden></div>
           <p id="counter-object-status" role="status"></p>
         </div>
       </div>
@@ -739,7 +741,8 @@
     <div class="resident-portrait"><img id="resident-portrait" alt=""></div>
     <div class="resident-speaking">
       <h2 id="resident-name"></h2>
-      <p id="resident-line"></p>
+      <p id="resident-line" aria-live="polite"></p>
+      <div id="resident-rafi-answers" class="rafi-answers" role="group" aria-label="Jawab Rafi" hidden></div>
       <form method="dialog">
         <button class="hud-button" type="button" id="resident-next">Balas sapaan</button>
         <button class="primary" value="close" autofocus>Tutup</button>

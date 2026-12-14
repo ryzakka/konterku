@@ -62,6 +62,7 @@ const feedback = document.querySelector("#counter-feedback span");
 const frontFeedback = document.querySelector("#front-counter-feedback");
 const cashierFeedback = document.querySelector("#cashier-feedback");
 const customerLine = document.querySelector("#customer-line");
+const counterRafiAnswers = document.querySelector("#counter-rafi-answers");
 const customerMessage = customerLine.parentElement;
 const customerActor = document.querySelector(".customer-portrait");
 const customerIdle = document.querySelector(".customer-idle");
@@ -769,10 +770,8 @@ function setCustomerMoment(moment) {
   const speaking = moment === "standing" || moment === "thanking";
   const order = currentOrder();
   const portrait = order.portrait ?? order.id;
-  if (moment === "standing" && portrait === "rafi") {
-    const followUp = rafiFollowUp();
-    if (followUp) customerLine.textContent = `“${followUp} ${order.request}”`;
-  }
+  counterRafiAnswers.hidden = true;
+  if (moment === "standing" && portrait === "rafi") renderRafiAtCounter(order);
   const isNara = portrait === "nara";
   const animated = isNara || residentWalkSheets.has(portrait);
   const moving = moment === "arriving" || moment === "leaving";
@@ -782,6 +781,19 @@ function setCustomerMoment(moment) {
   customerIdle.hidden = !(speaking || (moving && !animated));
   customerWalk.hidden = !moving || !animated;
   renderCounterStage();
+}
+
+function renderRafiAtCounter(order) {
+  const encounter = `counter:${gameDay}:${order.id}`;
+  const conversation = rafiClosingConversation(encounter);
+  counterRafiAnswers.hidden = true;
+  customerLine.textContent = conversation ? `“${conversation.line} ${order.request}”` : `“${order.request}”`;
+  if (conversation?.awaitingAnswer) {
+    renderRafiAnswers(counterRafiAnswers, encounter, answer => {
+      customerLine.textContent = `“${answer.reaction} ${order.request}”`;
+      customerLine.focus({ preventScroll: true });
+    });
+  }
 }
 
 function cancelCustomerMotion() {
@@ -890,7 +902,7 @@ function resetCounter() {
   counterRun = {
     cash: 50000, float: 100000, stage: "order", draft: null,
     drawer: { ...startingDrawer },
-    index: 0, queue: orders, secondDay: null, thirdDay: null, closedOn: null, rafiMissedOn: null,
+    index: 0, queue: orders, secondDay: null, thirdDay: null, closedOn: null, rafiMissedOn: null, rafiMemory: null,
     receipts: [], stock: { ...startingStock }, warrantyIndex: 0, restockSpent: 0,
     displays: initialDisplays(startingStock),
   };
@@ -1027,11 +1039,11 @@ function saveShift() {
   if (!playing || activeSaveSlot === null) return;
   updateMissionTracker();
   const { cash, float, stock, receipts, warrantyIndex, restockSpent, displays, drawer, secondDay, thirdDay,
-    closedOn, rafiMissedOn } = counterRun;
+    closedOn, rafiMissedOn, rafiMemory } = counterRun;
   try {
     localStorage.setItem(`${shiftSaveKey}.${activeSaveSlot}`, JSON.stringify({
       character: player.character, day: gameDay, residentMinutes, cash, float, stock, receipts,
-      warrantyIndex, restockSpent, displays, drawer, secondDay, thirdDay, closedOn, rafiMissedOn,
+      warrantyIndex, restockSpent, displays, drawer, secondDay, thirdDay, closedOn, rafiMissedOn, rafiMemory,
       lanterns: { state: lanternStory, hung: [...hungLanterns] },
       gifts: giftProgress,
       missions: missionProgress,
@@ -1078,6 +1090,7 @@ function restoreCounter(save) {
     cash, float, stock, receipts, warrantyIndex, restockSpent, secondDay, thirdDay, queue,
     closedOn: save.closedOn === gameDay ? gameDay : null,
     rafiMissedOn: save.rafiMissedOn > 0 && [gameDay, gameDay - 1].includes(save.rafiMissedOn) ? save.rafiMissedOn : null,
+    rafiMemory: restoreRafiMemory(save.rafiMemory),
     drawer: Object.fromEntries(denominations.map(value => {
       const count = save.drawer?.[value];
       return [value, Number.isSafeInteger(count) && count >= 0 ? count : startingDrawer[value]];
@@ -1129,6 +1142,8 @@ function openCounter() {
   showShelfFace(false, false, false);
   recordCounterOpening();
   counterHeading.focus();
+  const order = currentOrder();
+  if (customerMoment === "standing" && (order.portrait ?? order.id) === "rafi") renderRafiAtCounter(order);
   if (customerMoment === "pending" && counterRun.thirdDay?.startIndex !== counterRun.index) admitCustomer();
 }
 
@@ -1168,13 +1183,6 @@ function recordRafiCounterVisit(before, after) {
     counterRun.rafiMissedOn = gameDay;
     saveShift();
   }
-}
-
-function rafiFollowUp() {
-  if (counterRun.rafiMissedOn !== gameDay - 1) return "";
-  counterRun.rafiMissedOn = null;
-  saveShift();
-  return "Kemarin aku sempat mampir, tapi konternya sudah tutup. Tumben, kenapa tutup lebih awal?";
 }
 
 counterEntry.addEventListener("click", openCounter);

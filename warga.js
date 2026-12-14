@@ -7,6 +7,7 @@ const residentPortrait = document.querySelector("#resident-portrait");
 const residentTitle = document.querySelector("#resident-name");
 const residentLine = document.querySelector("#resident-line");
 const residentNext = document.querySelector("#resident-next");
+const residentRafiAnswers = document.querySelector("#resident-rafi-answers");
 const morning = 7 * 60;
 const latestHour = 23 * 60;
 const walkFrameWidth = 164;
@@ -125,12 +126,22 @@ function openResidentDialog() {
   const target = nearestResident(scene.id, player.x);
   if (!target) return;
   const { resident, visit } = target;
+  const encounter = `street:${gameDay}:${visit.where}:${visit.from}`;
+  const conversation = resident.id === "rafi" ? rafiClosingConversation(encounter) : null;
   residentPortrait.src = residentPortraitPath(visit.portrait ?? resident.portrait);
-  residentDialog.dataset.expression = "calm";
+  residentDialog.dataset.expression = conversation?.expression ?? "calm";
   residentTitle.textContent = resident.name;
-  residentLine.textContent = (resident.id === "rafi" && rafiFollowUp()) ||
+  residentLine.textContent = conversation?.line ??
     (visit.counterStop && counterRun.rafiMissedOn === gameDay ? "Oh, konternya sudah tutup. Besok deh aku mampir lagi." : visit.line ?? resident.line);
-  residentNext.hidden = false;
+  residentRafiAnswers.hidden = true;
+  residentNext.hidden = Boolean(conversation);
+  if (conversation?.awaitingAnswer) {
+    renderRafiAnswers(residentRafiAnswers, encounter, answer => {
+      residentLine.textContent = answer.reaction;
+      residentDialog.dataset.expression = answer.expression;
+      residentDialog.querySelector("[value=close]").focus();
+    });
+  }
   pauseSideWalk(true);
   residentDialog.showModal();
 }
