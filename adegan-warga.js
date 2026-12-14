@@ -6,7 +6,9 @@ const cinematicNext = document.querySelector("#cinematic-next");
 const cinematicNextLabel = cinematicNext.querySelector("span");
 const cinematicGift = document.querySelector("#cinematic-gift");
 const cinematicAffinity = document.querySelector("#cinematic-affinity");
+const cinematicAffinityLabel = document.querySelector("#cinematic-affinity-label");
 const cinematicAffinityValue = document.querySelector("#cinematic-affinity-value");
+const cinematicRelationship = document.querySelector("#cinematic-relationship");
 const cinematicLocation = document.querySelector("#cinematic-location");
 const cinematicSheet = document.querySelector("#cinematic-sheet");
 const cinematicWorried = document.querySelector(".cinematic-worried");
@@ -68,6 +70,8 @@ function openResidentCinematic({ resident, visit, x }, conversation) {
   cinematicAnswers.setAttribute("aria-label", `Jawab ${resident.name}`);
   cinematicAnswers.hidden = true;
   cinematicAffinity.hidden = true;
+  cinematicRelationship.hidden = !conversation.showRelationship;
+  if (conversation.showRelationship) cinematicRelationship.textContent = describeRelationship(resident.id);
   cinematicGift.hidden = resident.id !== "rafi";
   cinematicNext.hidden = !hasOpening;
 
@@ -83,15 +87,19 @@ function openResidentCinematic({ resident, visit, x }, conversation) {
   }
 }
 
-function showCinematicReaction(answer, delta) {
+function showCinematicReaction(answer) {
   residentCinematic.dataset.beat = "reaction";
-  residentCinematic.dataset.expression = answer.expression ?? (delta === undefined ? "calm" : "worried");
+  residentCinematic.dataset.expression = answer.expression ?? "calm";
   cinematicLine.textContent = answer.line ?? answer.reaction;
   cinematicAnswers.hidden = true;
-  if (delta !== undefined) {
+  if (answer.effect) {
+    const { metric, amount, delta } = answer.effect;
     cinematicAffinity.dataset.direction = delta > 0 ? "up" : delta < 0 ? "down" : "steady";
-    cinematicAffinityValue.textContent = delta ? `${delta > 0 ? "+" : "−"}${Math.abs(delta).toLocaleString("id-ID")}` : "tetap";
+    cinematicAffinity.dataset.metric = metric;
+    cinematicAffinityLabel.textContent = metric;
+    cinematicAffinityValue.textContent = amount;
     cinematicAffinity.hidden = false;
+    if (!cinematicRelationship.hidden) cinematicRelationship.textContent = describeRelationship(cinematic.resident);
   }
   cinematicNextLabel.textContent = "Selesai";
   cinematicNext.hidden = false;
@@ -104,7 +112,6 @@ function showCinematicAnswers() {
   cinematicNext.hidden = true;
   if (conversation.renderAnswers) {
     cinematicLine.textContent = conversation.question;
-    if (cinematic.resident === "nara") residentCinematic.dataset.expression = "worried";
     conversation.renderAnswers(cinematicAnswers, showCinematicReaction);
   } else {
     renderDialogueAnswers(cinematicAnswers, conversation.choices, (_id, answer) => {

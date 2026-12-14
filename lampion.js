@@ -1,6 +1,5 @@
 const storyAction = document.querySelector("#story-action");
 const storyActionLabel = storyAction.querySelector("span");
-const outdoorNara = document.querySelector("#park-nara-sprite");
 const lanternSprite = document.querySelector("#lantern-sprite");
 const lanternResident = residents.find(resident => resident.id === "nara");
 const lanternPositions = [326, 720, 1100];
@@ -157,13 +156,6 @@ function drawLanternScene(ctx, location, time) {
     });
   }
 
-  if (naraAtLanternField() && outdoorNara.naturalWidth) {
-    const height = 176;
-    const width = height * outdoorNara.naturalWidth / outdoorNara.naturalHeight;
-    const floor = environment.garisPijak - 70;
-    ellipse(ctx, "#24221e73", nrStandingX, floor, 18, 4);
-    ctx.drawImage(outdoorNara, nrStandingX - width / 2, floor - height, width, height);
-  }
   ctx.restore();
 }
 

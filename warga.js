@@ -2,23 +2,43 @@ const residentButton = document.querySelector("#resident-action");
 const residentButtonLabel = residentButton.querySelector("span");
 const walkFrameWidth = 164;
 const walkFrameHeight = 240;
+const walkFootY = 234;
+const walkFigureHeight = 222;
+const residentTalkReach = 122;
+const residentMeters = { nara: 1.61, rafi: 1.72, "bu-tatik": 1.56, "pak-hendra": 1.72,
+  "pak-harun": 1.63, "bu-ratmi": 1.55, "nenek-sari": 1.54 };
 
 const residentPortraitPath = number => `assets/warga/potret/${String(number).padStart(2, "0")}.webp`;
 const portraitCache = new Map();
-const residentWalkSheets = new Map(["rafi", "bu-tatik", "pak-hendra"].map(id => {
-  const image = new Image();
-  image.src = `assets/warga/jalan/${id}.webp`;
-  return [id, image];
-}));
+const residentSpriteIds = new Set(residents.map(resident => resident.id));
+const residentWalkSheets = new Map();
+
+function residentWalkSheet(id) {
+  if (!residentWalkSheets.has(id) && residentSpriteIds.has(id)) {
+    const image = new Image();
+    image.src = `assets/warga/jalan/${id}.webp`;
+    residentWalkSheets.set(id, image);
+  }
+  return residentWalkSheets.get(id);
+}
 
 function currentResidentVisit(resident, day = gameClock.day, time = gameClock.minutes) {
   const weekday = (day - 1) % 7 + 1;
   return resident.visits.find(visit => visit.days.includes(weekday) && time >= visit.from && time < visit.until);
 }
 
-function naraAtLanternField() {
+function naraAtLanternField(time = gameClock.minutes) {
   return ["invited", "hanging"].includes(lanternStory) ||
-    (lanternStory === "finished" && gameClock.minutes >= 900 && gameClock.minutes < 1140);
+    (lanternStory === "finished" && time >= 900 && time < 1140);
+}
+
+function effectiveResidentVisit(resident, day = gameClock.day, time = gameClock.minutes) {
+  if (playing && day === gameClock.day && residentAtCounter(resident.id)) return undefined;
+  if (resident.id === "nara" && naraAtLanternField(time)) {
+    const fieldVisit = resident.visits.find(visit => visit.where === "lapangan");
+    return { ...fieldVisit, x: nrStandingX, patrol: 40, walkFrom: morning };
+  }
+  return currentResidentVisit(resident, day, time);
 }
 
 function streetEncounter(visit) {
@@ -34,34 +54,65 @@ function portraitFor(number) {
   return portraitCache.get(number);
 }
 
-function residentsAt(location, elapsed = 0) {
+function residentHeight(resident, location) {
+  const scale = heightInScene(location, "alya") / characterMeters.alya;
+  return (residentMeters[resident.id] ?? 1.68) * scale;
+}
+
+function residentPose(resident, visit, minute = gameClock.minutes) {
+  const location = environment.scenes.get(visit.where);
+  const height = residentHeight(resident, location);
+  if (visit.counterStop) return { x: visit.x, left: false, frame: 0, height };
+
+  const [min, max] = location.batasJalan?.map(x => x / worldX(1)) ?? [46, location.lebar - 46];
+  const center = Math.min(max, Math.max(min, visit.x));
+  const radius = visit.patrol === undefined
+    ? (location.batasJalan ? 32 : Math.max(63, height * .4)) : visit.patrol / 2;
+  const start = Math.max(min, center - radius);
+  const end = Math.min(max, center + radius);
+  const distance = end - start;
+  if (distance <= 0) return { x: center, left: false, frame: 0, height };
+
+  // Keep the patrol and the stride on the game clock, including when the player leaves a scene.
+  const speed = height * .5;
+  const walkTime = distance / speed;
+  const rest = .9 + visit.x % 3 * .2;
+  const cycle = 2 * (walkTime + rest);
+  const startsLeft = Math.round(visit.x / 10) % 2 === 1;
+  const startPhase = startsLeft ? walkTime + rest + (end - center) / speed : (center - start) / speed;
+  const elapsed = Math.max(0, minute - (visit.walkFrom ?? visit.from)) / gameMinutesPerSecond;
+  const phase = (elapsed + startPhase) % cycle;
+  const secondHalf = phase >= walkTime + rest;
+  const legTime = secondHalf ? phase - walkTime - rest : phase;
+  if (legTime >= walkTime) {
+    const turned = legTime >= walkTime + rest * .6;
+    return { x: secondHalf ? start : end, left: turned ? !secondHalf : secondHalf, frame: 0, height };
+  }
+
+  const traveled = legTime * speed;
+  const frame = 1 + Math.floor(traveled / (height * .42) * 6) % 6;
+  return { x: secondHalf ? end - traveled : start + traveled, left: secondHalf, frame, height };
+}
+
+function residentsAt(location) {
   return residents.flatMap(resident => {
-    if (resident.id === "nara" && naraAtLanternField()) {
-      // Keep the lantern scene's sprite and open a separate conversation beside its story action.
-      if (location !== "lapangan") return [];
-      const visit = resident.visits.find(slot => slot.where === location);
-      return [{ resident, visit, x: nrStandingX, drawnByStory: true }];
-    }
-    const visit = currentResidentVisit(resident);
+    const visit = effectiveResidentVisit(resident);
     if (visit?.where !== location) return [];
-    const period = visit.patrol ? elapsed / 5600 : 0;
-    const progress = 1 - Math.abs(period % 2 - 1);
-    const x = visit.x + (progress - .5) * (visit.patrol ?? 0);
-    const left = period % 2 > 1;
-    const turning = progress < .06 || progress > .94;
-    const frame = elapsed && visit.patrol && !turning ? 1 + Math.floor(elapsed / 125) % 6 : 0;
-    return [{ resident, visit, x, left, frame }];
+    return [{ resident, visit, ...residentPose(resident, visit) }];
   });
 }
 
 function nearestResident(location, x) {
   let closest = null;
-  let reach = 122;
-  for (const actor of residentsAt(location, sceneElapsed)) {
+  let bestScore = Infinity;
+  for (const actor of residentsAt(location)) {
     const distance = Math.abs(worldX(actor.x) - x);
-    if (distance >= reach) continue;
+    if (distance >= residentTalkReach) continue;
+    // Keep the current prompt steady when two walkers pass at nearly the same distance.
+    const score = distance - (actor.resident.id === residentButton.dataset.resident ? 20 : 0);
+    if (score >= bestScore) continue;
     closest = actor;
-    reach = distance;
+    bestScore = score;
   }
   return closest;
 }
@@ -69,6 +120,7 @@ function nearestResident(location, x) {
 function updateResidentAction(location, x) {
   const target = nearestResident(location, x);
   residentButton.hidden = !target;
+  if (!target) delete residentButton.dataset.resident;
   if (target && residentButton.dataset.resident !== target.resident.id) {
     residentButton.dataset.resident = target.resident.id;
     residentButtonLabel.textContent = `Sapa ${target.resident.name}`;
@@ -89,8 +141,12 @@ function renderDialogueAnswers(group, choices, onSelect) {
 
 function openResidentDialog() {
   if (!playing || walkingPaused || gameScreen.hidden || document.querySelector("dialog[open]")) return;
-  const target = nearestResident(scene.id, player.x);
-  if (!target) return;
+  const target = residentsAt(scene.id).find(actor => actor.resident.id === residentButton.dataset.resident &&
+    Math.abs(worldX(actor.x) - player.x) < residentTalkReach);
+  if (!target) {
+    updateResidentAction(scene.id, player.x);
+    return;
+  }
   const { resident, visit } = target;
   const encounter = streetEncounter(visit);
   const isNara = resident.id === "nara";
@@ -98,10 +154,10 @@ function openResidentDialog() {
   const topic = isNara ? naraFlowerConversation(encounter)
     : isRafi ? rafiClosingConversation(encounter) : resident.id === "bu-tatik" ? tatikFlowerConversation() : null;
   if (topic?.awaitingAnswer) {
-    const renderAnswers = isNara ? renderNaraFlowerAnswers : renderRafiAnswers;
     openResidentCinematic(target, {
       ...topic,
-      renderAnswers: (group, onAnswer) => renderAnswers(group, encounter, onAnswer),
+      showRelationship: true,
+      renderAnswers: topic.renderAnswers ?? ((group, onAnswer) => renderRafiAnswers(group, encounter, onAnswer)),
     });
     return;
   }
@@ -109,11 +165,16 @@ function openResidentDialog() {
   const greeting = missedVisit ? "Oh, konternya sudah tutup. Besok deh aku mampir lagi." : visit.line ?? resident.line;
   const [label, line] = (missedVisit || topic ? null : visit.reply ?? resident.reply)
     ?? ["Makasih sudah cerita.", "Sama-sama. Sampai ketemu lagi, ya!"];
+  const romance = missedVisit || topic ? null : romanceChoice(resident.id);
+  const reply = missedVisit || topic ? { label, line, expression: "bright" }
+    : { label, action: () => answerSmallTalk(resident.id, line) };
   openResidentCinematic(target, {
     ...topic,
+    showRelationship: true,
     line: topic?.line ?? greeting,
     choices: topic?.choices ?? {
-      reply: { label, line, expression: "bright" },
+      reply,
+      ...(romance ? { romance } : {}),
       leave: { label: "Aku pamit dulu, ya.", line: "Hati-hati di jalan!" },
     },
   });
@@ -130,7 +191,7 @@ function drawResidentFrame(ctx, sheet, frame, x, y, width, height, left) {
   ctx.translate(x, y);
   if (left) ctx.scale(-1, 1);
   ctx.drawImage(sheet, frame * walkFrameWidth, 0, walkFrameWidth, walkFrameHeight,
-    -width / 2, -height, width, height);
+    -width / 2, -height * walkFootY / walkFrameHeight, width, height);
   ctx.restore();
 }
 
@@ -160,18 +221,12 @@ function drawResidentMarker(ctx, resident, visit, x, floor) {
 function drawResidents(ctx, location) {
   if (!playing) return;
   const floor = scene.garisPijak ?? environment.garisPijak;
-  const scale = scene.skalaKarakter ? scene.skalaKarakter.piksel / scene.skalaKarakter.meter : 112;
-  for (const { resident, visit, x, left, frame, drawnByStory } of residentsAt(location, sceneElapsed)) {
-    if (drawnByStory) continue;
-    const sheet = residentWalkSheets.get(resident.id);
-    if (sheet?.naturalWidth && (resident.id !== "rafi" || !visit.portrait)) {
-      const height = (resident.id === "bu-tatik" ? 1.56 : 1.72) * scale;
+  for (const { resident, visit, x, left, frame, height } of residentsAt(location)) {
+    const sheet = residentWalkSheet(resident.id);
+    if (sheet?.naturalWidth) {
+      const scale = height / walkFigureHeight;
       ellipse(ctx, "#241e1d70", x, floor + 1, height * .13, height * .032);
-      drawResidentFrame(ctx, sheet, frame, x, floor + 2, height * walkFrameWidth / walkFrameHeight, height, left);
-    } else if (resident.id === "nara" && outdoorNara.naturalWidth) {
-      const height = 1.61 * scale;
-      const width = height * outdoorNara.naturalWidth / outdoorNara.naturalHeight;
-      ctx.drawImage(outdoorNara, x - width / 2, floor - height, width, height);
+      drawResidentFrame(ctx, sheet, frame, x, floor, walkFrameWidth * scale, walkFrameHeight * scale, left);
     } else {
       drawResidentMarker(ctx, resident, visit, x, floor);
     }
