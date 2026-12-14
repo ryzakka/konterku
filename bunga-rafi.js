@@ -12,6 +12,7 @@ const naraFlowerReplies = {
       line: "Oh, semoga kalian bisa cari waktu ketemu lagi. Rafi sering lewat sini, kok.",
       recall: "Rafi sempat lewat tadi. Aku jadi ingat obrolan kita soal bunga.",
       delta: 0,
+      expression: "terkejut",
     },
     dismissive: {
       label: "Aku mau simpan ceritanya sendiri.",
@@ -33,12 +34,14 @@ const naraFlowerReplies = {
       line: "Oh… aku perlu waktu buat mencerna. Makasih sudah jujur sama aku.",
       recall: "Aku masih ingat kamu bilang lagi dekat sama Rafi. Aku menghargai kamu mau cerita terus terang.",
       delta: 0,
+      expression: "terkejut",
     },
     dismissive: {
       label: "Kamu kepo banget, sih.",
       line: "Aku tadi tanya baik-baik. Jawabanmu bikin aku agak sakit hati.",
       recall: "Aku masih kepikiran cara kita ngobrol soal bunga itu. Kalau nanti kita bahas lagi, aku ingin ngobrol baik-baik.",
       delta: -.5,
+      expression: "cemberut",
     },
   },
 };
@@ -163,7 +166,7 @@ function naraFlowerConversation(encounter) {
     : "Apa ada acara khusus, atau kamu lagi ingin kasih hadiah saja?";
   return {
     line: `${opening} ${question}`, opening, question, awaitingAnswer: true,
-    expression: rumor.romantic ? "worried" : "calm",
+    expression: rumor.romantic ? "cemberut" : "calm",
     renderAnswers: (group, onAnswer) => renderNaraFlowerAnswers(group, encounter, rumor, onAnswer),
   };
 }
@@ -178,6 +181,6 @@ function renderNaraFlowerAnswers(group, encounter, rumor, onAnswer) {
     giftProgress.naraFlowerMemory = { tone, answer: id, encounter, recalled: false };
     group.hidden = true;
     saveShift();
-    onAnswer({ ...answer, effect, expression: answer.expression ?? (rumor.romantic ? "worried" : "calm") });
+    onAnswer({ ...answer, effect });
   });
 }

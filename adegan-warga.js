@@ -11,7 +11,7 @@ const cinematicAffinityValue = document.querySelector("#cinematic-affinity-value
 const cinematicRelationship = document.querySelector("#cinematic-relationship");
 const cinematicLocation = document.querySelector("#cinematic-location");
 const cinematicSheet = document.querySelector("#cinematic-sheet");
-const cinematicWorried = document.querySelector(".cinematic-worried");
+const cinematicReaction = document.querySelector("#cinematic-reaction");
 
 const cinematicPortraits = {
   15: "assets/ui/adegan-warga/potret-15.webp",
@@ -21,6 +21,7 @@ const cinematicPortraits = {
   74: "assets/ui/adegan-warga/potret-74.webp",
   75: "assets/konter/bu-tatik.webp",
 };
+const cinematicExpressions = ["merona", "cemberut", "terkejut"];
 let cinematic;
 
 function drawCinematicLocation() {
@@ -48,23 +49,52 @@ function drawCinematicLocation() {
 
 new ResizeObserver(drawCinematicLocation).observe(residentCinematic);
 
+function preloadCinematicReactions(id) {
+  return Object.fromEntries(cinematicExpressions.map(expression => {
+    const portrait = new Image();
+    portrait.src = `assets/warga/ekspresi/${id}/${expression}.webp`;
+    return [expression, portrait.decode().then(() => portrait.src, () => null)];
+  }));
+}
+
+function setCinematicExpression(expression = "calm") {
+  residentCinematic.dataset.expression = expression;
+  const active = cinematic;
+  const reaction = active.reactions?.[expression];
+  if (!reaction) {
+    delete residentCinematic.dataset.reaction;
+    return;
+  }
+
+  reaction.then(src => {
+    if (cinematic !== active || !residentCinematic.open || residentCinematic.dataset.expression !== expression) return;
+    if (!src) {
+      delete residentCinematic.dataset.reaction;
+      return;
+    }
+    cinematicReaction.src = src;
+    residentCinematic.dataset.reaction = expression;
+  });
+}
+
 function openResidentCinematic({ resident, visit, x }, conversation) {
   const isNara = resident.id === "nara";
   const naraField = isNara && scene.id === "lapangan";
   const hasOpening = Boolean(conversation.opening);
-  cinematic = { resident: resident.id, conversation, x, location: scene };
+  const reactions = conversation.expressive ? preloadCinematicReactions(resident.id) : null;
+  cinematic = { resident: resident.id, conversation, reactions, x, location: scene };
   residentCinematic.dataset.resident = resident.id;
   residentCinematic.dataset.backdrop = naraField ? "nara-field" : "location";
-  residentCinematic.dataset.expression = conversation.expression ?? "calm";
+  delete residentCinematic.dataset.reaction;
   cinematicTitle.textContent = resident.name;
   const visitScene = cinematic;
-  const portrait = visit?.portrait ?? resident.portrait;
+  // Keep the same outfit when swapping from the greeting to a reaction portrait.
+  const portrait = reactions ? resident.portrait : visit?.portrait ?? resident.portrait;
   cinematicSheet.hidden = true;
   cinematicSheet.src = cinematicPortraits[portrait] ?? residentPortraitPath(portrait);
   cinematicSheet.decode().then(() => {
     if (cinematic === visitScene) cinematicSheet.hidden = false;
   }, () => {});
-  cinematicWorried.hidden = !isNara;
   cinematicLocation.hidden = naraField;
   cinematicLine.textContent = conversation.opening ?? conversation.line;
   cinematicAnswers.setAttribute("aria-label", `Jawab ${resident.name}`);
@@ -77,6 +107,7 @@ function openResidentCinematic({ resident, visit, x }, conversation) {
 
   pauseSideWalk(true);
   residentCinematic.showModal();
+  setCinematicExpression(conversation.expression);
   drawCinematicLocation();
   if (hasOpening) {
     residentCinematic.dataset.beat = "opening";
@@ -89,7 +120,7 @@ function openResidentCinematic({ resident, visit, x }, conversation) {
 
 function showCinematicReaction(answer) {
   residentCinematic.dataset.beat = "reaction";
-  residentCinematic.dataset.expression = answer.expression ?? "calm";
+  setCinematicExpression(answer.expression);
   cinematicLine.textContent = answer.line ?? answer.reaction;
   cinematicAnswers.hidden = true;
   if (answer.effect) {
