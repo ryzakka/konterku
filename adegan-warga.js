@@ -46,41 +46,46 @@ function drawCinematicLocation() {
 
 new ResizeObserver(drawCinematicLocation).observe(residentCinematic);
 
-function openResidentCinematic({ resident, visit, x }, encounter, conversation, greeting) {
-  cinematic = { resident: resident.id, encounter, conversation, x, location: scene };
+function openResidentCinematic({ resident, visit, x }, conversation) {
   const isNara = resident.id === "nara";
-  const hasOpening = Boolean(conversation?.awaitingAnswer);
-  residentCinematic.returnValue = "";
+  const naraField = isNara && scene.id === "lapangan";
+  const hasOpening = Boolean(conversation.opening);
+  cinematic = { resident: resident.id, conversation, x, location: scene };
   residentCinematic.dataset.resident = resident.id;
-  residentCinematic.dataset.beat = hasOpening ? "opening" : conversation ? "line" : "greeting";
-  residentCinematic.dataset.expression = conversation?.expression ?? "calm";
+  residentCinematic.dataset.backdrop = naraField ? "nara-field" : "location";
+  residentCinematic.dataset.expression = conversation.expression ?? "calm";
   cinematicTitle.textContent = resident.name;
   const visitScene = cinematic;
+  const portrait = visit?.portrait ?? resident.portrait;
   cinematicSheet.hidden = true;
-  cinematicSheet.src = cinematicPortraits[visit.portrait ?? resident.portrait];
+  cinematicSheet.src = cinematicPortraits[portrait] ?? residentPortraitPath(portrait);
   cinematicSheet.decode().then(() => {
     if (cinematic === visitScene) cinematicSheet.hidden = false;
   }, () => {});
   cinematicWorried.hidden = !isNara;
-  cinematicLocation.hidden = isNara;
-  cinematicLine.textContent = conversation?.opening ?? conversation?.line ?? greeting;
+  cinematicLocation.hidden = naraField;
+  cinematicLine.textContent = conversation.opening ?? conversation.line;
   cinematicAnswers.setAttribute("aria-label", `Jawab ${resident.name}`);
   cinematicAnswers.hidden = true;
   cinematicAffinity.hidden = true;
   cinematicGift.hidden = resident.id !== "rafi";
-  cinematicNextLabel.textContent = hasOpening ? "Lanjut" : conversation ? "Selesai" : "Balas sapaan";
-  cinematicNext.hidden = false;
+  cinematicNext.hidden = !hasOpening;
 
   pauseSideWalk(true);
   residentCinematic.showModal();
   drawCinematicLocation();
-  if (conversation?.choices) showCinematicAnswers();
-  else cinematicNext.focus({ preventScroll: true });
+  if (hasOpening) {
+    residentCinematic.dataset.beat = "opening";
+    cinematicNextLabel.textContent = "Lanjut";
+    cinematicNext.focus({ preventScroll: true });
+  } else {
+    showCinematicAnswers();
+  }
 }
 
 function showCinematicReaction(answer, delta) {
   residentCinematic.dataset.beat = "reaction";
-  residentCinematic.dataset.expression = answer.expression ?? (cinematic.resident === "nara" ? "worried" : "calm");
+  residentCinematic.dataset.expression = answer.expression ?? (delta === undefined ? "calm" : "worried");
   cinematicLine.textContent = answer.line ?? answer.reaction;
   cinematicAnswers.hidden = true;
   if (delta !== undefined) {
@@ -94,39 +99,38 @@ function showCinematicReaction(answer, delta) {
 }
 
 function showCinematicAnswers() {
+  const { conversation } = cinematic;
   residentCinematic.dataset.beat = "question";
   cinematicNext.hidden = true;
-  if (cinematic.conversation.choices) {
-    renderDialogueAnswers(cinematicAnswers, cinematic.conversation.choices, (_id, answer) => showCinematicReaction(answer));
+  if (conversation.renderAnswers) {
+    cinematicLine.textContent = conversation.question;
+    if (cinematic.resident === "nara") residentCinematic.dataset.expression = "worried";
+    conversation.renderAnswers(cinematicAnswers, showCinematicReaction);
   } else {
-    cinematicLine.textContent = cinematic.conversation.question;
-    if (cinematic.resident === "nara") {
-      residentCinematic.dataset.expression = "worried";
-      renderNaraFlowerAnswers(cinematicAnswers, cinematic.encounter, showCinematicReaction);
-    } else {
-      renderRafiAnswers(cinematicAnswers, cinematic.encounter, showCinematicReaction);
-    }
+    renderDialogueAnswers(cinematicAnswers, conversation.choices, (_id, answer) => {
+      if (answer.close) closeCinematic(answer.action);
+      else showCinematicReaction(answer.action ? answer.action() : answer);
+    });
   }
   cinematicAnswers.querySelector("button").focus({ preventScroll: true });
 }
 
+function closeCinematic(afterClose) {
+  cinematic.afterClose = afterClose;
+  residentCinematic.close();
+}
+
 cinematicNext.addEventListener("click", () => {
-  switch (residentCinematic.dataset.beat) {
-    case "opening": showCinematicAnswers(); break;
-    case "greeting": showCinematicReaction({ line: "Sampai ketemu lagi, ya!", expression: "bright" }); break;
-    case "line":
-    case "reaction": residentCinematic.close(); break;
-  }
+  if (residentCinematic.dataset.beat === "opening") showCinematicAnswers();
+  else closeCinematic();
 });
 
-cinematicGift.addEventListener("click", () => residentCinematic.close("gift"));
-document.querySelector("#cinematic-exit").addEventListener("click", () => residentCinematic.close());
+cinematicGift.addEventListener("click", () => closeCinematic(() => openGiftDialog("gift", { residentId: "rafi" })));
+document.querySelector("#cinematic-exit").addEventListener("click", () => closeCinematic());
 residentCinematic.addEventListener("close", () => {
+  const afterClose = cinematic.afterClose;
   cinematic = null;
-  if (residentCinematic.returnValue === "gift") {
-    openGiftDialog("gift", { residentId: "rafi" });
-    return;
-  }
   pauseSideWalk(false);
   world.focus({ preventScroll: true });
+  afterClose?.();
 });

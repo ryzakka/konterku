@@ -1,11 +1,8 @@
 const storyAction = document.querySelector("#story-action");
 const storyActionLabel = storyAction.querySelector("span");
-const lanternDialog = document.querySelector("#lantern-dialog");
-const lanternLine = document.querySelector("#lantern-line");
-const lanternConfirm = document.querySelector("#lantern-confirm");
-const lanternLater = document.querySelector("#lantern-later");
 const outdoorNara = document.querySelector("#park-nara-sprite");
 const lanternSprite = document.querySelector("#lantern-sprite");
+const lanternResident = residents.find(resident => resident.id === "nara");
 const lanternPositions = [326, 720, 1100];
 const nrStandingX = 810;
 const hungLanterns = new Set();
@@ -40,15 +37,32 @@ function updateLanternStory(location, x) {
 }
 
 function openLanternDialog(done) {
+  const conversation = done ? {
+    line: "Makasih sudah bantu. Besok aku mau lihat lampionnya pas dinyalakan lagi. Kalau sempat, mampir ya.",
+    expression: "bright",
+    choices: {
+      profile: { label: "Lihat profil", close: true, action: showLanternProfile },
+      leave: { label: "Lanjut jalan", close: true },
+    },
+  } : {
+    line: "Pas sekali kamu datang! Bisa bantu pasang tiga lampion di tali itu? Aku sudah siapkan tempatnya.",
+    choices: {
+      help: { label: "Bantu pasang", close: true, action: startHangingLanterns },
+      later: { label: "Nanti dulu", close: true },
+    },
+  };
+  openResidentCinematic({ resident: lanternResident, x: nrStandingX }, conversation);
+}
+
+function startHangingLanterns() {
+  lanternStory = "hanging";
+  updateLanternStory(scene.id, player.x);
+  saveShift();
+}
+
+function showLanternProfile() {
   pauseSideWalk(true);
-  lanternLine.textContent = done
-    ? "“Makasih sudah bantu. Besok aku mau lihat lampionnya pas dinyalakan lagi. Kalau sempat, mampir ya.”"
-    : "“Pas sekali kamu datang! Bisa bantu pasang tiga lampion di tali itu? Aku sudah siapkan tempatnya.”";
-  lanternLater.textContent = done ? "Lanjut jalan" : "Nanti dulu";
-  lanternConfirm.textContent = done ? "Lihat profil" : "Bantu pasang";
-  lanternConfirm.value = done ? "profile" : "help";
-  lanternDialog.returnValue = "";
-  lanternDialog.showModal();
+  openNaraProfile();
 }
 
 function playLanternAction() {
@@ -58,8 +72,7 @@ function playLanternAction() {
   if (action === "meet") {
     openLanternDialog(false);
   } else if (action === "profile") {
-    pauseSideWalk(true);
-    openNaraProfile();
+    showLanternProfile();
   } else {
     hungLanterns.add(action);
     if (hungLanterns.size === lanternPositions.length) {
@@ -71,19 +84,6 @@ function playLanternAction() {
   }
 }
 
-lanternDialog.addEventListener("close", () => {
-  if (lanternDialog.returnValue === "profile") {
-    openNaraProfile();
-    return;
-  }
-  if (lanternDialog.returnValue === "help" && lanternStory === "invited") {
-    lanternStory = "hanging";
-    updateLanternStory(scene.id, player.x);
-    saveShift();
-  }
-  pauseSideWalk(false);
-  world.focus();
-});
 naraDialog.addEventListener("close", () => {
   if (gameScreen.hidden) return;
   pauseSideWalk(false);

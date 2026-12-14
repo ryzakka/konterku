@@ -87,11 +87,6 @@ function restoreNaraFlowerMemory(saved) {
   return { answer: saved.answer, encounter: saved.encounter, recalled: saved.recalled === true };
 }
 
-function naraFlowerTopicAvailable(encounter) {
-  const memory = giftProgress.naraFlowerMemory;
-  return flowerRumorReady() || Boolean(memory && !memory.recalled && memory.encounter !== encounter);
-}
-
 function naraFlowerConversation(encounter) {
   if (flowerRumorReady()) {
     const rumor = giftProgress.flowerRumor;
