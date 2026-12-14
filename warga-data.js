@@ -25,7 +25,7 @@ const residents = [
   { id: "rafi", name: "Rafi", portrait: 17, line: "Aku lewat sini sebelum ambil pesanan berikutnya.",
     reply: ["Ramai pesanan hari ini?", "Lumayan. Kalau dekat-dekat sini, aku sudah hafal jalan pintasnya."],
     visits: [visit(mainStreet, 1825, 7, 11, { patrol: 155 }),
-      visit(warung, 590, 11, 12, { line: "Aku lagi mampir ke warung Bu Tatik sebelum lanjut narik.", reply: ["Biasanya pesan apa di sini?", "Teh manis dan gorengan. Cepat habis kalau lagi ramai."] }),
+      visit(warung, 605, 11, 12, { patrol: 52, line: "Aku lagi mampir ke warung Bu Tatik sebelum lanjut narik.", reply: ["Biasanya pesan apa di sini?", "Teh manis dan gorengan. Cepat habis kalau lagi ramai."] }),
       visit(mainStreet, 2980, 12, 15, { portrait: 16, line: "Lagi istirahat. Nanti sore baru narik lagi.", reply: ["Mau rehat sampai jam berapa?", "Sampai sore. Lumayan buat lepas helm sebentar."] }),
       visit(gang, 1945, 16, 17, { days: weekdays, patrol: 125 }),
       visit(gang, 1665, 17, 17 + 10 / 60, { days: weekdays, counterStop: true }),

@@ -1,5 +1,6 @@
 const morning = 7 * 60;
 const latestHour = 23 * 60;
+const gameMinutesPerSecond = 1.2;
 const gameClock = { day: 1, minutes: morning };
 const gameDayLabels = document.querySelectorAll("[data-game-day]");
 const gameTimeLabels = document.querySelectorAll("[data-game-time]");
@@ -52,7 +53,7 @@ function tickGameClock(frame) {
   if (!fullGameClock || !playing || document.hidden || gameClock.minutes === latestHour ||
       (walkingPaused && counterScreen.hidden) || document.querySelector(
         "dialog[open], #counter-screen:not([hidden]) :is(#counter-rafi-answers, #counter-nara-answers):not([hidden])")) return;
-  if (advanceGameTime(elapsed * 1.2)) saveShift({ background: true });
+  if (advanceGameTime(elapsed * gameMinutesPerSecond)) saveShift({ background: true });
 }
 
 function sleepUntilMorning() {

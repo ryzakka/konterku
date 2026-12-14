@@ -806,7 +806,7 @@ function setCustomerMoment(moment) {
   if (moment === "standing" && portrait === "rafi") renderRafiAtCounter(order);
   const isNara = portrait === "nara";
   if (moment === "standing" && isNara) renderNaraFlowerLine(order);
-  const animated = isNara || residentWalkSheets.has(portrait);
+  const animated = residentSpriteIds.has(portrait);
   const moving = moment === "arriving" || moment === "leaving";
   naraProfile.hidden = !(counterRun.receipts.some(receipt => receipt.customer === "nara") || (isNara && speaking));
   customerMessage.hidden = !speaking;
@@ -879,7 +879,7 @@ async function walkCustomer(direction) {
   const order = currentOrder();
   const portrait = order.portrait ?? order.id;
   const isNara = portrait === "nara";
-  const sheet = residentWalkSheets.get(portrait);
+  const sheet = isNara ? null : residentWalkSheet(portrait);
   const ready = isNara ? await naraWalkReady : !sheet || await sheet.decode().then(() => true, () => false);
   if (version !== motionVersion) return;
   if (!ready || motionPreference.matches) {
@@ -921,6 +921,8 @@ async function walkCustomer(direction) {
 function prepareCustomer() {
   cancelCustomerMotion();
   const order = currentOrder();
+  const portrait = order.portrait ?? order.id;
+  if (portrait !== "nara") residentWalkSheet(portrait);
   counterRun.change = [];
   counterRun.toolOpen = false;
   counterRun.picked = null;
@@ -943,7 +945,7 @@ function prepareCustomer() {
   renderAgentPhone();
   customerName.textContent = order.name;
   customerLine.textContent = `“${order.request}”`;
-  customerIdle.src = counterAssets.querySelector(`[data-customer="${order.portrait ?? order.id}"]`).src;
+  customerIdle.src = counterAssets.querySelector(`[data-customer="${portrait}"]`).src;
   setCustomerMoment("pending");
   setCounterStage(order.warranty ? "warranty" : "order");
 }

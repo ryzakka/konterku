@@ -61,7 +61,7 @@ function restoreFlowerRumors(saved) {
 
 function witnessRafiFlower(product, recipient) {
   if (recipient !== "rafi" || product.shop !== "florist" || gameScreen.hidden) return false;
-  const nearby = residentsAt(scene.id, sceneElapsed);
+  const nearby = residentsAt(scene.id);
   const rafi = nearby.find(actor => actor.resident.id === "rafi");
   const tatik = nearby.find(actor => actor.resident.id === "bu-tatik");
   if (!rafi || !tatik || Math.abs(tatik.x - rafi.x) > 170 ||
@@ -84,7 +84,10 @@ function passFlowerRumor(before, after) {
   for (let minute = Math.floor(before) + 1; minute <= Math.floor(after); minute++) {
     const tatikVisit = effectiveResidentVisit(tatik, day, minute);
     const naraVisit = effectiveResidentVisit(nara, day, minute);
-    if (!tatikVisit || naraVisit?.where !== tatikVisit.where || Math.abs(tatikVisit.x - naraVisit.x) > 150) continue;
+    if (!tatikVisit || naraVisit?.where !== tatikVisit.where) continue;
+    const tatikPose = residentPose(tatik, tatikVisit, minute);
+    const naraPose = residentPose(nara, naraVisit, minute);
+    if (Math.abs(tatikPose.x - naraPose.x) > 150) continue;
 
     const witnessed = pending.filter(rumor => rumor.seenOn < day || (rumor.seenOn === day && rumor.seenAt < minute));
     if (!witnessed.length) continue;

@@ -2,14 +2,24 @@ const residentButton = document.querySelector("#resident-action");
 const residentButtonLabel = residentButton.querySelector("span");
 const walkFrameWidth = 164;
 const walkFrameHeight = 240;
+const walkFootY = 234;
+const walkFigureHeight = 222;
+const residentMeters = { nara: 1.61, rafi: 1.72, "bu-tatik": 1.56, "pak-hendra": 1.72,
+  "pak-harun": 1.63, "bu-ratmi": 1.55, "nenek-sari": 1.54 };
 
 const residentPortraitPath = number => `assets/warga/potret/${String(number).padStart(2, "0")}.webp`;
 const portraitCache = new Map();
-const residentWalkSheets = new Map(["rafi", "bu-tatik", "pak-hendra"].map(id => {
-  const image = new Image();
-  image.src = `assets/warga/jalan/${id}.webp`;
-  return [id, image];
-}));
+const residentSpriteIds = new Set(residents.map(resident => resident.id));
+const residentWalkSheets = new Map();
+
+function residentWalkSheet(id) {
+  if (!residentWalkSheets.has(id) && residentSpriteIds.has(id)) {
+    const image = new Image();
+    image.src = `assets/warga/jalan/${id}.webp`;
+    residentWalkSheets.set(id, image);
+  }
+  return residentWalkSheets.get(id);
+}
 
 function currentResidentVisit(resident, day = gameClock.day, time = gameClock.minutes) {
   const weekday = (day - 1) % 7 + 1;
@@ -25,7 +35,7 @@ function effectiveResidentVisit(resident, day = gameClock.day, time = gameClock.
   if (playing && day === gameClock.day && residentAtCounter(resident.id)) return undefined;
   if (resident.id === "nara" && naraAtLanternField(time)) {
     const fieldVisit = resident.visits.find(visit => visit.where === "lapangan");
-    return { ...fieldVisit, x: nrStandingX, drawnByStory: true };
+    return { ...fieldVisit, x: nrStandingX, patrol: 40, walkFrom: morning };
   }
   return currentResidentVisit(resident, day, time);
 }
@@ -43,24 +53,58 @@ function portraitFor(number) {
   return portraitCache.get(number);
 }
 
-function residentsAt(location, elapsed = 0) {
+function residentHeight(resident, location) {
+  const scale = heightInScene(location, "alya") / characterMeters.alya;
+  return (residentMeters[resident.id] ?? 1.68) * scale;
+}
+
+function residentPose(resident, visit, minute = gameClock.minutes) {
+  const location = environment.scenes.get(visit.where);
+  const height = residentHeight(resident, location);
+  if (visit.counterStop) return { x: visit.x, left: false, frame: 0, height };
+
+  const [min, max] = location.batasJalan?.map(x => x / worldX(1)) ?? [46, location.lebar - 46];
+  const center = Math.min(max, Math.max(min, visit.x));
+  const radius = visit.patrol === undefined
+    ? (location.batasJalan ? 32 : Math.max(63, height * .4)) : visit.patrol / 2;
+  const start = Math.max(min, center - radius);
+  const end = Math.min(max, center + radius);
+  const distance = end - start;
+  if (distance <= 0) return { x: center, left: false, frame: 0, height };
+
+  // Keep the patrol and the stride on the game clock, including when the player leaves a scene.
+  const speed = height * .5;
+  const walkTime = distance / speed;
+  const rest = .9 + visit.x % 3 * .2;
+  const cycle = 2 * (walkTime + rest);
+  const startsLeft = Math.round(visit.x / 10) % 2 === 1;
+  const startPhase = startsLeft ? walkTime + rest + (end - center) / speed : (center - start) / speed;
+  const elapsed = Math.max(0, minute - (visit.walkFrom ?? visit.from)) / gameMinutesPerSecond;
+  const phase = (elapsed + startPhase) % cycle;
+  const secondHalf = phase >= walkTime + rest;
+  const legTime = secondHalf ? phase - walkTime - rest : phase;
+  if (legTime >= walkTime) {
+    const turned = legTime >= walkTime + rest * .6;
+    return { x: secondHalf ? start : end, left: turned ? !secondHalf : secondHalf, frame: 0, height };
+  }
+
+  const traveled = legTime * speed;
+  const frame = 1 + Math.floor(traveled / (height * .42) * 6) % 6;
+  return { x: secondHalf ? end - traveled : start + traveled, left: secondHalf, frame, height };
+}
+
+function residentsAt(location) {
   return residents.flatMap(resident => {
     const visit = effectiveResidentVisit(resident);
     if (visit?.where !== location) return [];
-    const period = visit.patrol ? elapsed / 5600 : 0;
-    const progress = 1 - Math.abs(period % 2 - 1);
-    const x = visit.x + (progress - .5) * (visit.patrol ?? 0);
-    const left = period % 2 > 1;
-    const turning = progress < .06 || progress > .94;
-    const frame = elapsed && visit.patrol && !turning ? 1 + Math.floor(elapsed / 125) % 6 : 0;
-    return [{ resident, visit, x, left, frame, drawnByStory: visit.drawnByStory }];
+    return [{ resident, visit, ...residentPose(resident, visit) }];
   });
 }
 
 function nearestResident(location, x) {
   let closest = null;
   let reach = 122;
-  for (const actor of residentsAt(location, sceneElapsed)) {
+  for (const actor of residentsAt(location)) {
     const distance = Math.abs(worldX(actor.x) - x);
     if (distance >= reach) continue;
     closest = actor;
@@ -138,7 +182,7 @@ function drawResidentFrame(ctx, sheet, frame, x, y, width, height, left) {
   ctx.translate(x, y);
   if (left) ctx.scale(-1, 1);
   ctx.drawImage(sheet, frame * walkFrameWidth, 0, walkFrameWidth, walkFrameHeight,
-    -width / 2, -height, width, height);
+    -width / 2, -height * walkFootY / walkFrameHeight, width, height);
   ctx.restore();
 }
 
@@ -168,18 +212,12 @@ function drawResidentMarker(ctx, resident, visit, x, floor) {
 function drawResidents(ctx, location) {
   if (!playing) return;
   const floor = scene.garisPijak ?? environment.garisPijak;
-  const scale = scene.skalaKarakter ? scene.skalaKarakter.piksel / scene.skalaKarakter.meter : 112;
-  for (const { resident, visit, x, left, frame, drawnByStory } of residentsAt(location, sceneElapsed)) {
-    if (drawnByStory) continue;
-    const sheet = residentWalkSheets.get(resident.id);
-    if (sheet?.naturalWidth && (resident.id !== "rafi" || !visit.portrait)) {
-      const height = (resident.id === "bu-tatik" ? 1.56 : 1.72) * scale;
+  for (const { resident, visit, x, left, frame, height } of residentsAt(location)) {
+    const sheet = residentWalkSheet(resident.id);
+    if (sheet?.naturalWidth) {
+      const scale = height / walkFigureHeight;
       ellipse(ctx, "#241e1d70", x, floor + 1, height * .13, height * .032);
-      drawResidentFrame(ctx, sheet, frame, x, floor + 2, height * walkFrameWidth / walkFrameHeight, height, left);
-    } else if (resident.id === "nara" && outdoorNara.naturalWidth) {
-      const height = 1.61 * scale;
-      const width = height * outdoorNara.naturalWidth / outdoorNara.naturalHeight;
-      ctx.drawImage(outdoorNara, x - width / 2, floor - height, width, height);
+      drawResidentFrame(ctx, sheet, frame, x, floor, walkFrameWidth * scale, walkFrameHeight * scale, left);
     } else {
       drawResidentMarker(ctx, resident, visit, x, floor);
     }
