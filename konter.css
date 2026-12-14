@@ -474,6 +474,7 @@
 .counter-object:is([data-lifted="true"],[data-empty="true"]) img { visibility:hidden; }
 .counter-object[data-empty="true"] span::after { content:" · Habis"; }
 .counter-customer { pointer-events:none; }
+#counter-rafi-answers button { pointer-events:auto; }
 #counter-object-status { color:#ffda92; font-size:.84rem; font-weight:700; }
 #counter-object-status:empty { display:none; }
 .counter-screen[data-stage="desk"] .counter-panel { pointer-events:none; }
