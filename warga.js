@@ -156,6 +156,10 @@ function openResidentDialog() {
   const isNara = resident.id === "nara";
   const conversation = isNara ? naraFlowerConversation(encounter)
     : resident.id === "rafi" ? rafiClosingConversation(encounter) : null;
+  if (isNara && scene.id === "lapangan" && conversation?.awaitingAnswer) {
+    openNaraFlowerScene(encounter, conversation);
+    return;
+  }
   const rumorLine = resident.id === "bu-tatik" ? tatikFlowerRumorLine() : "";
   residentPortrait.src = residentPortraitPath(visit.portrait ?? resident.portrait);
   residentDialog.dataset.expression = conversation?.expression ?? "calm";

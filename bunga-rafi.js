@@ -84,8 +84,12 @@ function naraFlowerConversation(encounter) {
     const rumor = giftProgress.flowerRumor;
     const flower = giftCatalog.find(product => product.id === rumor.flower).name.toLowerCase();
     if (naraAffinity() >= naraCloseAffinity) {
+      const opening = `Bu Tatik bilang kamu kasih ${flower} ke Rafi.`;
+      const question = "Aku jadi kepikiran. Kamu lagi dekat sama dia?";
       return {
-        line: `Bu Tatik bilang kamu kasih ${flower} ke Rafi. Aku jadi kepikiran. Kamu lagi dekat sama dia?`,
+        line: `${opening} ${question}`,
+        opening,
+        question,
         awaitingAnswer: true,
       };
     }
