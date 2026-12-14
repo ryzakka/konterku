@@ -63,6 +63,8 @@ const frontFeedback = document.querySelector("#front-counter-feedback");
 const cashierFeedback = document.querySelector("#cashier-feedback");
 const customerLine = document.querySelector("#customer-line");
 const counterRafiAnswers = document.querySelector("#counter-rafi-answers");
+const counterNaraAnswers = document.querySelector("#counter-nara-answers");
+const counterNaraAffinity = document.querySelector("#counter-nara-affinity");
 const customerMessage = customerLine.parentElement;
 const customerActor = document.querySelector(".customer-portrait");
 const customerIdle = document.querySelector(".customer-idle");
@@ -733,10 +735,13 @@ function populateMeter(selector, symbol, value) {
   target.replaceChildren(marks, count);
 }
 
-function naraAffinity() {
+function naraStoryAffinity() {
   const served = counterRun.receipts.some(receipt => receipt.customer === "nara");
-  const fromStory = served ? (hasFinishedLanterns() ? 1.5 : .5) : 0;
-  return Math.min(5, fromStory + giftAffinity("nara"));
+  return served ? (hasFinishedLanterns() ? 1.5 : .5) : 0;
+}
+
+function naraAffinity() {
+  return Math.min(5, naraStoryAffinity() + giftAffinity("nara"));
 }
 
 function openNaraProfile() {
@@ -771,6 +776,9 @@ function setCustomerMoment(moment) {
   const order = currentOrder();
   const portrait = order.portrait ?? order.id;
   counterRafiAnswers.hidden = true;
+  counterNaraAnswers.hidden = true;
+  counterNaraAffinity.hidden = true;
+  delete counterScreen.dataset.naraExpression;
   if (moment === "standing" && portrait === "rafi") renderRafiAtCounter(order);
   const isNara = portrait === "nara";
   if (moment === "standing" && isNara) renderNaraFlowerLine(order);
@@ -785,8 +793,20 @@ function setCustomerMoment(moment) {
 }
 
 function renderNaraFlowerLine(order) {
-  const line = flowerRumorLine("nara");
-  if (line) customerLine.textContent = `“${line} ${order.request}”`;
+  const encounter = `counter:${gameDay}:${order.id}`;
+  const conversation = naraFlowerConversation(encounter);
+  counterNaraAnswers.hidden = true;
+  counterNaraAffinity.hidden = true;
+  counterScreen.dataset.naraExpression = conversation?.expression ?? "calm";
+  customerLine.textContent = conversation ? `“${conversation.line} ${order.request}”` : `“${order.request}”`;
+  if (conversation?.awaitingAnswer) {
+    renderNaraFlowerAnswers(counterNaraAnswers, encounter, (answer, delta) => {
+      customerLine.textContent = `“${answer.line} ${order.request}”`;
+      counterScreen.dataset.naraExpression = answer.expression ?? "calm";
+      showNaraAffinityEffect(counterNaraAffinity, delta);
+      customerLine.focus({ preventScroll: true });
+    });
+  }
 }
 
 function renderRafiAtCounter(order) {

@@ -68,6 +68,7 @@ function restoreGiftProgress(saved) {
       return [id, { lastDay, affinityUnits }];
     })),
     flowerRumor: restoreFlowerRumor(saved?.flowerRumor),
+    naraFlowerMemory: restoreNaraFlowerMemory(saved?.naraFlowerMemory),
   };
   updateGiftBag();
 }
