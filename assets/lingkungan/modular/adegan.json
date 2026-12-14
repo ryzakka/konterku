@@ -6,11 +6,11 @@
     {
       "nama": "Gang Konter",
       "id": "depan-konter",
-      "lebar": 5600,
+      "lebar": 8400,
       "zoom": 1,
       "garisPijak": 682,
       "titikAwal": 1635,
-      "suasana": "Kost, konter, warung kelontong, dan rumah warga berjajar menuju Jalan Besar.",
+      "suasana": "Dari kost dan konter, lewati bengkel sepeda, Taman RT, dan pos ronda untuk sampai ke Jalan Besar.",
       "skalaKarakter": {
         "acuan": "Pintu kost dan pintu konter",
         "piksel": 364,
@@ -42,11 +42,18 @@
           "label": "Lewat gang sempit"
         },
         {
-          "id": "swalayan-mandiri",
-          "x": 5481,
+          "id": "pos-ronda",
+          "x": 7735,
+          "radius": 111,
+          "direction": 1,
+          "entryX": 105,
+          "label": "Ke Pos Ronda"
+        },
+        {
+          "id": "jalan-besar",
+          "x": 8220,
           "radius": 105,
           "direction": 1,
-          "entryX": 64,
           "label": "Ke Jalan Besar"
         }
       ],
@@ -176,6 +183,79 @@
           "tinggi": 235
         },
         {
+          "aset": "permukaan-lapangan.png",
+          "kategori": "tanah",
+          "x": 6360,
+          "y": 565,
+          "tinggi": 47,
+          "lebar": 1255
+        },
+        {
+          "aset": "pohon-mangga.png",
+          "kategori": "pohon",
+          "x": 6330,
+          "y": 609,
+          "tinggi": 555
+        },
+        {
+          "aset": "rumpun-pisang.png",
+          "kategori": "pohon",
+          "x": 7350,
+          "y": 606,
+          "tinggi": 391,
+          "balik": true
+        },
+        {
+          "aset": "pohon-mangga.png",
+          "kategori": "pohon",
+          "x": 7290,
+          "y": 623,
+          "tinggi": 489,
+          "balik": true
+        },
+        {
+          "aset": "tembok-rendah.png",
+          "kategori": "pagar",
+          "x": 6240,
+          "y": 613,
+          "tinggi": 106
+        },
+        {
+          "aset": "tembok-rendah.png",
+          "kategori": "pagar",
+          "x": 7070,
+          "y": 611,
+          "tinggi": 110
+        },
+        {
+          "aset": "gang/fasad-bengkel-sepeda.webp",
+          "kategori": "bangunan",
+          "x": 5583,
+          "y": 613,
+          "tinggi": 721
+        },
+        {
+          "aset": "pos-ronda.png",
+          "kategori": "bangunan",
+          "x": 7505,
+          "y": 628,
+          "tinggi": 539
+        },
+        {
+          "aset": "gang/jalan-ke-gapura.webp",
+          "kategori": "jalan",
+          "x": 7992,
+          "y": 624,
+          "tinggi": 215
+        },
+        {
+          "aset": "gapura.png",
+          "kategori": "bangunan",
+          "x": 7950,
+          "y": 620,
+          "tinggi": 438
+        },
+        {
           "aset": "gang/jalan.webp",
           "kategori": "jalan",
           "x": 0,
@@ -187,6 +267,14 @@
           "aset": "gang/jalan.webp",
           "kategori": "jalan",
           "x": 2800,
+          "y": 602,
+          "tinggi": 208,
+          "lebar": 2800
+        },
+        {
+          "aset": "gang/jalan.webp",
+          "kategori": "jalan",
+          "x": 5600,
           "y": 602,
           "tinggi": 208,
           "lebar": 2800
@@ -299,6 +387,62 @@
           "tinggi": 60,
           "laju": 109,
           "jeda": 2.2
+        },
+        {
+          "aset": "gang/sepeda-parkir.webp",
+          "kategori": "properti",
+          "x": 6050,
+          "y": 645,
+          "tinggi": 185
+        },
+        {
+          "aset": "bangku-pendek.png",
+          "kategori": "properti",
+          "x": 6692,
+          "y": 630,
+          "tinggi": 94
+        },
+        {
+          "aset": "gang/papan-taman.webp",
+          "kategori": "properti",
+          "x": 6551,
+          "y": 630,
+          "tinggi": 114
+        },
+        {
+          "aset": "gang/pot-daun.webp",
+          "kategori": "properti",
+          "x": 6401,
+          "y": 633,
+          "tinggi": 106
+        },
+        {
+          "aset": "gang/pot-terakota.webp",
+          "kategori": "properti",
+          "x": 6805,
+          "y": 635,
+          "tinggi": 76
+        },
+        {
+          "aset": "bugenvil.png",
+          "kategori": "pohon",
+          "x": 6970,
+          "y": 627,
+          "tinggi": 201
+        },
+        {
+          "aset": "lampu-jalan.png",
+          "kategori": "properti",
+          "x": 7170,
+          "y": 631,
+          "tinggi": 415
+        },
+        {
+          "aset": "gang/pot-daun.webp",
+          "kategori": "properti",
+          "x": 7880,
+          "y": 627,
+          "tinggi": 91
         }
       ]
     },
@@ -434,7 +578,7 @@
     {
       "nama": "Kios Bunga Nara",
       "id": "kios-bunga-nara",
-      "suasana": "Teras berbunga dengan kelopak yang terbawa angin.",
+      "suasana": "Pintu masuk kios ada di kanan. Nara juga menerima hadiah di teras.",
       "lapisan": [
         {
           "aset": "langit-dan-pepohonan-jauh.png",
@@ -481,6 +625,13 @@
           "filter": null
         },
         {
+          "aset": "kios/pintu-samping.webp",
+          "kategori": "bangunan",
+          "x": 1160,
+          "y": 561,
+          "tinggi": 304
+        },
+        {
           "aset": "kios-bunga-nara.png",
           "kategori": "bangunan",
           "x": 801,
@@ -501,9 +652,9 @@
         {
           "aset": "bugenvil.png",
           "kategori": "pohon",
-          "x": 1046,
+          "x": 1054,
           "y": 557,
-          "tinggi": 255,
+          "tinggi": 162,
           "balik": true,
           "filter": null
         },
@@ -545,8 +696,8 @@
         {
           "aset": "ember-bunga.png",
           "kategori": "properti",
-          "x": 1124,
-          "y": 575,
+          "x": 1128,
+          "y": 582,
           "tinggi": 65,
           "balik": false,
           "filter": null
@@ -572,11 +723,11 @@
           "depannya": false
         },
         {
-          "aset": "pot-bunga.png",
+          "aset": "gang/pot-terakota.webp",
           "kategori": "pohon",
-          "x": 1138,
-          "y": 563,
-          "tinggi": 125,
+          "x": 1335,
+          "y": 570,
+          "tinggi": 84,
           "balik": true,
           "filter": null,
           "gerak": null,
@@ -592,6 +743,13 @@
           "filter": null,
           "gerak": null,
           "depannya": true
+        },
+        {
+          "aset": "../../cerita/nara-lapangan.webp",
+          "kategori": "warga",
+          "x": 925,
+          "y": 601,
+          "tinggi": 194
         }
       ],
       "rona": "#e79eb61d",
@@ -601,7 +759,91 @@
         "acuan": "Bukaan kios bunga",
         "piksel": 228,
         "meter": 2.0
-      }
+      },
+      "pintu": [
+        {
+          "action": "beri-hadiah",
+          "resident": "nara",
+          "x": 966,
+          "radius": 116,
+          "label": "Beri hadiah ke Nara"
+        },
+        {
+          "id": "kios-bunga-interior",
+          "x": 1257,
+          "radius": 94,
+          "direction": 1,
+          "label": "Masuk Kios Bunga Nara"
+        }
+      ]
+    },
+    {
+      "id": "kios-bunga-interior",
+      "nama": "Dalam Kios Bunga Nara",
+      "zoom": 1,
+      "garisPijak": 683,
+      "batasJalan": [
+        76,
+        873
+      ],
+      "suasana": "Rangkaian bunga ada di meja tengah. Nara ada di dekat jendela kanan.",
+      "skalaKarakter": {
+        "acuan": "Pintu kios",
+        "piksel": 315,
+        "meter": 2.3
+      },
+      "arahJalan": {
+        "left": "Pintu keluar",
+        "right": "Nara dan meja bunga"
+      },
+      "pintu": [
+        {
+          "id": "kios-bunga-nara",
+          "x": 232,
+          "radius": 104,
+          "direction": -1,
+          "label": "Keluar ke teras"
+        },
+        {
+          "action": "beli-bunga",
+          "x": 748,
+          "radius": 171,
+          "label": "Pilih bunga"
+        },
+        {
+          "action": "beri-hadiah",
+          "resident": "nara",
+          "x": 1175,
+          "radius": 124,
+          "label": "Beri hadiah ke Nara"
+        }
+      ],
+      "lapisan": [
+        {
+          "aset": "kios/interior.webp",
+          "kategori": "latar",
+          "x": 0,
+          "y": 0,
+          "tinggi": 810,
+          "lebar": 1440
+        },
+        {
+          "aset": "../../cerita/nara-lapangan.webp",
+          "kategori": "warga",
+          "x": 1125,
+          "y": 657,
+          "tinggi": 216
+        },
+        {
+          "aset": "kios/meja-bunga.webp",
+          "kategori": "perabot",
+          "x": 0,
+          "y": 0,
+          "tinggi": 810,
+          "lebar": 1440,
+          "depannya": true
+        }
+      ]
     },
     {
       "nama": "Lapangan",
@@ -985,278 +1227,713 @@
       }
     },
     {
-      "id": "swalayan-mandiri",
-      "nama": "Swalayan Mandiri",
-      "suasana": "Pintu kaca, rak belanja yang terang, dan troli di depan swalayan. Ujung kiri kembali ke konter.",
-      "rona": "#8cb5db15",
-      "lampu": [
-        714,
-        438,
-        123
+      "id": "jalan-besar",
+      "nama": "Jalan Besar",
+      "lebar": 7200,
+      "zoom": 1,
+      "garisPijak": 690,
+      "suasana": "Swalayan Mandiri, Kafe Sore, Pasar Pagi, dan Plaza Kenanga berjajar dari gapura Gang Konter menuju Jalan Melati.",
+      "skalaKarakter": {
+        "acuan": "Pintu swalayan dan Plaza Kenanga",
+        "piksel": 366,
+        "meter": 2
+      },
+      "arahJalan": {
+        "left": "Arah Gang Konter",
+        "right": "Arah Jalan Melati"
+      },
+      "pintu": [
+        {
+          "id": "depan-konter",
+          "x": 187,
+          "radius": 131,
+          "direction": -1,
+          "label": "Kembali ke Gang Konter"
+        },
+        {
+          "id": "mall-koridor",
+          "x": 6350,
+          "radius": 144,
+          "direction": 1,
+          "entryX": 109,
+          "label": "Masuk Plaza Kenanga"
+        },
+        {
+          "id": "jalan-melati",
+          "x": 7059,
+          "radius": 94,
+          "direction": 1,
+          "label": "Ke Jalan Melati"
+        }
       ],
-      "suasanaGerak": "cahaya",
       "lapisan": [
         {
           "aset": "langit-dan-pepohonan-jauh.png",
           "kategori": "latar",
           "x": 0,
           "y": 0,
-          "tinggi": 557,
+          "tinggi": 617,
           "lebar": 1440
         },
         {
-          "aset": "ruko-tutup.png",
-          "kategori": "bangunan",
-          "x": -129,
-          "y": 556,
-          "tinggi": 470,
-          "filter": "saturate(.72)"
+          "aset": "jalan-besar/trotoar.webp",
+          "kategori": "trotoar",
+          "x": 0,
+          "y": 575,
+          "tinggi": 52,
+          "lebar": 2400
+        },
+        {
+          "aset": "jalan-besar/trotoar.webp",
+          "kategori": "trotoar",
+          "x": 2400,
+          "y": 575,
+          "tinggi": 52,
+          "lebar": 2400
+        },
+        {
+          "aset": "jalan-besar/trotoar.webp",
+          "kategori": "trotoar",
+          "x": 4800,
+          "y": 575,
+          "tinggi": 52,
+          "lebar": 2400
+        },
+        {
+          "aset": "pohon-mangga.png",
+          "kategori": "pohon",
+          "x": -105,
+          "y": 606,
+          "tinggi": 568,
+          "balik": true
+        },
+        {
+          "aset": "pohon-mangga.png",
+          "kategori": "pohon",
+          "x": 1710,
+          "y": 610,
+          "tinggi": 619
+        },
+        {
+          "aset": "pohon-mangga.png",
+          "kategori": "pohon",
+          "x": 3080,
+          "y": 607,
+          "tinggi": 648,
+          "balik": true
         },
         {
           "aset": "rumpun-pisang.png",
           "kategori": "pohon",
-          "x": 1114,
-          "y": 553,
-          "tinggi": 399
+          "x": 5020,
+          "y": 605,
+          "tinggi": 413
         },
         {
           "aset": "tembok-rendah.png",
           "kategori": "pagar",
-          "x": 1101,
-          "y": 555,
-          "tinggi": 93
+          "x": -190,
+          "y": 611,
+          "tinggi": 102
+        },
+        {
+          "aset": "tembok-pagar.png",
+          "kategori": "pagar",
+          "x": 147,
+          "y": 614,
+          "tinggi": 159
+        },
+        {
+          "aset": "tembok-rendah.png",
+          "kategori": "pagar",
+          "x": 1894,
+          "y": 609,
+          "tinggi": 107
+        },
+        {
+          "aset": "tembok-rendah.png",
+          "kategori": "pagar",
+          "x": 3160,
+          "y": 611,
+          "tinggi": 106
+        },
+        {
+          "aset": "tembok-pagar.png",
+          "kategori": "pagar",
+          "x": 5031,
+          "y": 614,
+          "tinggi": 172
         },
         {
           "aset": "swalayan-mandiri.png",
           "kategori": "bangunan",
-          "x": 294,
-          "y": 565,
-          "tinggi": 423
+          "x": 519,
+          "y": 610,
+          "tinggi": 708
         },
         {
-          "aset": "jalan-aspal.png",
+          "aset": "kafe-sore.png",
+          "kategori": "bangunan",
+          "x": 2359,
+          "y": 611,
+          "tinggi": 795
+        },
+        {
+          "aset": "los-pasar.png",
+          "kategori": "bangunan",
+          "x": 3769,
+          "y": 613,
+          "tinggi": 656
+        },
+        {
+          "aset": "jalan-besar/fasad-plaza.webp",
+          "kategori": "bangunan",
+          "x": 5465,
+          "y": 621,
+          "tinggi": 737
+        },
+        {
+          "aset": "gang/jalan.webp",
           "kategori": "jalan",
           "x": 0,
-          "y": 551,
-          "tinggi": 259,
-          "lebar": 1440
+          "y": 607,
+          "tinggi": 203,
+          "lebar": 2400
+        },
+        {
+          "aset": "gang/jalan.webp",
+          "kategori": "jalan",
+          "x": 2400,
+          "y": 607,
+          "tinggi": 203,
+          "lebar": 2400
+        },
+        {
+          "aset": "gang/jalan.webp",
+          "kategori": "jalan",
+          "x": 4800,
+          "y": 607,
+          "tinggi": 203,
+          "lebar": 2400
+        },
+        {
+          "aset": "jalan-besar/marka.webp",
+          "kategori": "jalan",
+          "x": 0,
+          "y": 758,
+          "tinggi": 38,
+          "lebar": 800
+        },
+        {
+          "aset": "jalan-besar/marka.webp",
+          "kategori": "jalan",
+          "x": 800,
+          "y": 758,
+          "tinggi": 38,
+          "lebar": 800
+        },
+        {
+          "aset": "jalan-besar/marka.webp",
+          "kategori": "jalan",
+          "x": 1600,
+          "y": 758,
+          "tinggi": 38,
+          "lebar": 800
+        },
+        {
+          "aset": "jalan-besar/marka.webp",
+          "kategori": "jalan",
+          "x": 2400,
+          "y": 758,
+          "tinggi": 38,
+          "lebar": 800
+        },
+        {
+          "aset": "jalan-besar/marka.webp",
+          "kategori": "jalan",
+          "x": 3200,
+          "y": 758,
+          "tinggi": 38,
+          "lebar": 800
+        },
+        {
+          "aset": "jalan-besar/marka.webp",
+          "kategori": "jalan",
+          "x": 4000,
+          "y": 758,
+          "tinggi": 38,
+          "lebar": 800
+        },
+        {
+          "aset": "jalan-besar/marka.webp",
+          "kategori": "jalan",
+          "x": 5600,
+          "y": 758,
+          "tinggi": 38,
+          "lebar": 800
+        },
+        {
+          "aset": "jalan-besar/marka.webp",
+          "kategori": "jalan",
+          "x": 6400,
+          "y": 758,
+          "tinggi": 38,
+          "lebar": 800
+        },
+        {
+          "aset": "jalan-besar/zebra-cross.webp",
+          "kategori": "jalan",
+          "x": 5214,
+          "y": 632,
+          "tinggi": 176,
+          "lebar": 315
+        },
+        {
+          "aset": "gang/jalan-ke-gapura.webp",
+          "kategori": "jalan",
+          "x": -11,
+          "y": 623,
+          "tinggi": 178
+        },
+        {
+          "aset": "gapura.png",
+          "kategori": "bangunan",
+          "x": -27,
+          "y": 620,
+          "tinggi": 401
         },
         {
           "aset": "troli-swalayan.png",
           "kategori": "properti",
-          "x": 1052,
-          "y": 586,
-          "tinggi": 106
+          "x": 1760,
+          "y": 641,
+          "tinggi": 118
         },
         {
           "aset": "lampu-jalan.png",
           "kategori": "properti",
-          "x": 1228,
-          "y": 564,
-          "tinggi": 294
+          "x": 2160,
+          "y": 635,
+          "tinggi": 453
+        },
+        {
+          "aset": "meja-kursi-kafe.png",
+          "kategori": "properti",
+          "x": 3210,
+          "y": 639,
+          "tinggi": 131
+        },
+        {
+          "aset": "meja-kursi-kafe.png",
+          "kategori": "properti",
+          "x": 3385,
+          "y": 634,
+          "tinggi": 103,
+          "balik": true
+        },
+        {
+          "aset": "gang/pot-daun.webp",
+          "kategori": "properti",
+          "x": 3580,
+          "y": 637,
+          "tinggi": 106
+        },
+        {
+          "aset": "gerobak.png",
+          "kategori": "properti",
+          "x": 3695,
+          "y": 638,
+          "tinggi": 204
+        },
+        {
+          "aset": "peti-sayur.png",
+          "kategori": "properti",
+          "x": 4795,
+          "y": 641,
+          "tinggi": 118
+        },
+        {
+          "aset": "peti-dagangan.png",
+          "kategori": "properti",
+          "x": 4925,
+          "y": 643,
+          "tinggi": 77
+        },
+        {
+          "aset": "lampu-jalan.png",
+          "kategori": "properti",
+          "x": 5080,
+          "y": 630,
+          "tinggi": 423
+        },
+        {
+          "aset": "mall/plaza-motor-parkir.webp",
+          "kategori": "properti",
+          "x": 5534,
+          "y": 649,
+          "tinggi": 102
+        },
+        {
+          "aset": "gang/pot-daun.webp",
+          "kategori": "properti",
+          "x": 6785,
+          "y": 642,
+          "tinggi": 96
+        },
+        {
+          "aset": "jalan-melati/papan-arah.webp",
+          "kategori": "properti",
+          "x": 6923,
+          "y": 637,
+          "tinggi": 139
         }
-      ],
-      "skalaKarakter": {
-        "acuan": "Pintu kaca swalayan",
-        "piksel": 219,
-        "meter": 2.18
-      }
+      ]
     },
     {
-      "id": "kafe-sore",
-      "nama": "Kafe Sore",
-      "suasana": "Jendela lengkung, lampu gantung, dan meja teras ketika matahari mulai turun.",
-      "rona": "#ac715521",
-      "lampu": [
-        796,
-        444,
-        226
+      "id": "jalan-melati",
+      "nama": "Jalan Melati",
+      "lebar": 5760,
+      "zoom": 1,
+      "garisPijak": 684,
+      "suasana": "Dari Plaza Kenanga, lewati apotek, laundry, toko roti, rumah warga, toko buku, dan balai warga.",
+      "skalaKarakter": {
+        "acuan": "Pintu apotek dan toko buku",
+        "piksel": 364,
+        "meter": 2
+      },
+      "arahJalan": {
+        "left": "Arah Plaza Kenanga",
+        "right": "Arah Balai Warga"
+      },
+      "pintu": [
+        {
+          "id": "jalan-besar",
+          "x": 160,
+          "radius": 108,
+          "direction": -1,
+          "label": "Kembali ke Jalan Besar"
+        },
+        {
+          "id": "roti-kenanga",
+          "x": 2807,
+          "radius": 110,
+          "direction": 1,
+          "label": "Masuk Roti Kenanga"
+        },
+        {
+          "action": "beri-hadiah",
+          "resident": "bu-tatik",
+          "x": 5069,
+          "radius": 133,
+          "label": "Beri hadiah ke Bu Tatik"
+        }
       ],
-      "suasanaGerak": "cahaya",
       "lapisan": [
         {
-          "aset": "langit-senja.png",
+          "aset": "langit-dan-pepohonan-jauh.png",
           "kategori": "latar",
           "x": 0,
           "y": 0,
-          "tinggi": 557,
+          "tinggi": 611,
           "lebar": 1440
         },
         {
           "aset": "pohon-mangga.png",
           "kategori": "pohon",
-          "x": -89,
-          "y": 551,
-          "tinggi": 517,
-          "filter": "brightness(.81)"
+          "x": -115,
+          "y": 608,
+          "tinggi": 560
         },
         {
-          "aset": "rumah-teras.png",
-          "kategori": "bangunan",
-          "x": 1047,
-          "y": 557,
-          "tinggi": 347,
-          "filter": "brightness(.79)"
-        },
-        {
-          "aset": "tembok-rendah.png",
-          "kategori": "pagar",
-          "x": 631,
-          "y": 552,
-          "tinggi": 109,
-          "filter": "brightness(.84)"
-        },
-        {
-          "aset": "kafe-sore.png",
-          "kategori": "bangunan",
-          "x": 309,
-          "y": 558,
-          "tinggi": 530
-        },
-        {
-          "aset": "jalan-paving.png",
-          "kategori": "jalan",
-          "x": 0,
-          "y": 551,
-          "tinggi": 259,
-          "lebar": 1440
-        },
-        {
-          "aset": "lampu-gantung-kafe.png",
-          "kategori": "properti",
-          "x": 687,
-          "y": 392,
-          "tinggi": 81
-        },
-        {
-          "aset": "meja-kursi-kafe.png",
-          "kategori": "properti",
-          "x": 730,
-          "y": 591,
-          "tinggi": 99
-        },
-        {
-          "aset": "meja-kursi-kafe.png",
-          "kategori": "properti",
-          "x": 995,
-          "y": 602,
-          "tinggi": 110
-        },
-        {
-          "aset": "pot-bunga.png",
+          "aset": "pohon-mangga.png",
           "kategori": "pohon",
-          "x": 1133,
-          "y": 586,
-          "tinggi": 114
-        },
-        {
-          "aset": "lampu-jalan.png",
-          "kategori": "properti",
-          "x": 1017,
-          "y": 557,
-          "tinggi": 250
-        },
-        {
-          "aset": "pot-bunga.png",
-          "kategori": "pohon",
-          "x": -79,
-          "y": 757,
-          "tinggi": 166,
-          "depannya": true
-        }
-      ],
-      "skalaKarakter": {
-        "acuan": "Pintu masuk di bawah jendela lengkung",
-        "piksel": 220,
-        "meter": 2.12
-      }
-    },
-    {
-      "id": "pasar-pagi",
-      "nama": "Pasar Pagi",
-      "suasana": "Los beratap terpal, peti sayur, dan gerobak. Plaza Kenanga ada di sebelah kanan pasar.",
-      "rona": "#eabc6b17",
-      "suasanaGerak": "awan",
-      "lapisan": [
-        {
-          "aset": "langit-dan-pepohonan-jauh.png",
-          "kategori": "latar",
-          "x": 0,
-          "y": 0,
-          "tinggi": 557,
-          "lebar": 1440
-        },
-        {
-          "aset": "rumah-balkon.png",
-          "kategori": "bangunan",
-          "x": -162,
-          "y": 560,
-          "tinggi": 536,
-          "filter": "brightness(.83)"
+          "x": 1120,
+          "y": 608,
+          "tinggi": 578
         },
         {
           "aset": "rumpun-pisang.png",
           "kategori": "pohon",
-          "x": 982,
-          "y": 555,
-          "tinggi": 449
+          "x": 2860,
+          "y": 612,
+          "tinggi": 437
+        },
+        {
+          "aset": "pohon-mangga.png",
+          "kategori": "pohon",
+          "x": 4000,
+          "y": 609,
+          "tinggi": 612,
+          "balik": true
+        },
+        {
+          "aset": "pohon-mangga.png",
+          "kategori": "pohon",
+          "x": 5270,
+          "y": 610,
+          "tinggi": 556,
+          "balik": true
         },
         {
           "aset": "tembok-pagar.png",
           "kategori": "pagar",
-          "x": 1067,
-          "y": 557,
-          "tinggi": 181
+          "x": -79,
+          "y": 610,
+          "tinggi": 190
         },
         {
-          "aset": "los-pasar.png",
+          "aset": "tembok-rendah.png",
+          "kategori": "pagar",
+          "x": 1087,
+          "y": 611,
+          "tinggi": 98
+        },
+        {
+          "aset": "tembok-rendah.png",
+          "kategori": "pagar",
+          "x": 2865,
+          "y": 610,
+          "tinggi": 108
+        },
+        {
+          "aset": "tembok-rendah.png",
+          "kategori": "pagar",
+          "x": 3984,
+          "y": 610,
+          "tinggi": 102
+        },
+        {
+          "aset": "tembok-rendah.png",
+          "kategori": "pagar",
+          "x": 1820,
+          "y": 609,
+          "tinggi": 87
+        },
+        {
+          "aset": "tembok-rendah.png",
+          "kategori": "pagar",
+          "x": 3300,
+          "y": 611,
+          "tinggi": 87
+        },
+        {
+          "aset": "tembok-rendah.png",
+          "kategori": "pagar",
+          "x": 5115,
+          "y": 611,
+          "tinggi": 89
+        },
+        {
+          "aset": "jalan-melati/fasad-apotek.webp",
           "kategori": "bangunan",
-          "x": 452,
-          "y": 563,
-          "tinggi": 400
+          "x": 270,
+          "y": 613,
+          "tinggi": 573
         },
         {
-          "aset": "jalan-beton.png",
+          "aset": "jalan-melati/fasad-laundry.webp",
+          "kategori": "bangunan",
+          "x": 1280,
+          "y": 613,
+          "tinggi": 659
+        },
+        {
+          "aset": "jalan-melati/fasad-toko-roti.webp",
+          "kategori": "bangunan",
+          "x": 2035,
+          "y": 612,
+          "tinggi": 612
+        },
+        {
+          "aset": "gang/fasad-rumah-tingkat.webp",
+          "kategori": "bangunan",
+          "x": 2978,
+          "y": 612,
+          "tinggi": 669
+        },
+        {
+          "aset": "jalan-melati/fasad-toko-buku.webp",
+          "kategori": "bangunan",
+          "x": 3534,
+          "y": 612,
+          "tinggi": 763
+        },
+        {
+          "aset": "jalan-melati/fasad-balai-warga.webp",
+          "kategori": "bangunan",
+          "x": 4272,
+          "y": 613,
+          "tinggi": 603
+        },
+        {
+          "aset": "rumah-balkon.png",
+          "kategori": "bangunan",
+          "x": 5300,
+          "y": 613,
+          "tinggi": 790
+        },
+        {
+          "aset": "jalan-melati/beton-gang.webp",
           "kategori": "jalan",
           "x": 0,
-          "y": 551,
-          "tinggi": 259,
+          "y": 606,
+          "tinggi": 204,
+          "lebar": 2880
+        },
+        {
+          "aset": "jalan-melati/beton-gang.webp",
+          "kategori": "jalan",
+          "x": 2880,
+          "y": 606,
+          "tinggi": 204,
+          "lebar": 2880
+        },
+        {
+          "aset": "lampu-jalan.png",
+          "kategori": "properti",
+          "x": 184,
+          "y": 629,
+          "tinggi": 419
+        },
+        {
+          "aset": "gang/pot-daun.webp",
+          "kategori": "properti",
+          "x": 1090,
+          "y": 631,
+          "tinggi": 101
+        },
+        {
+          "aset": "gang/sepeda-parkir.webp",
+          "kategori": "properti",
+          "x": 1220,
+          "y": 644,
+          "tinggi": 160
+        },
+        {
+          "aset": "jemuran.png",
+          "kategori": "properti",
+          "x": 1812,
+          "y": 630,
+          "tinggi": 176
+        },
+        {
+          "aset": "bangku-plastik.png",
+          "kategori": "properti",
+          "x": 2607,
+          "y": 634,
+          "tinggi": 75
+        },
+        {
+          "aset": "lampu-jalan.png",
+          "kategori": "properti",
+          "x": 2823,
+          "y": 629,
+          "tinggi": 389
+        },
+        {
+          "aset": "gang/pot-terakota.webp",
+          "kategori": "properti",
+          "x": 3266,
+          "y": 631,
+          "tinggi": 79
+        },
+        {
+          "aset": "bangku-pendek.png",
+          "kategori": "properti",
+          "x": 4135,
+          "y": 635,
+          "tinggi": 85
+        },
+        {
+          "aset": "bugenvil.png",
+          "kategori": "pohon",
+          "x": 4511,
+          "y": 630,
+          "tinggi": 171
+        },
+        {
+          "aset": "roti/bu-tatik-balai.webp",
+          "kategori": "warga",
+          "x": 5013,
+          "y": 581,
+          "tinggi": 157
+        },
+        {
+          "aset": "peti-dagangan.png",
+          "kategori": "properti",
+          "x": 4998,
+          "y": 624,
+          "tinggi": 77
+        },
+        {
+          "aset": "peti-sayur.png",
+          "kategori": "properti",
+          "x": 5083,
+          "y": 628,
+          "tinggi": 51
+        },
+        {
+          "aset": "lampu-jalan.png",
+          "kategori": "properti",
+          "x": 5260,
+          "y": 630,
+          "tinggi": 404
+        }
+      ]
+    },
+    {
+      "id": "roti-kenanga",
+      "nama": "Roti Kenanga",
+      "zoom": 1,
+      "garisPijak": 687,
+      "batasJalan": [
+        73,
+        880
+      ],
+      "suasana": "Etalase roti ada di tengah. Pintu keluar menuju Jalan Melati ada di kiri.",
+      "skalaKarakter": {
+        "acuan": "Pintu toko",
+        "piksel": 320,
+        "meter": 2.3
+      },
+      "arahJalan": {
+        "left": "Pintu keluar",
+        "right": "Etalase roti"
+      },
+      "pintu": [
+        {
+          "id": "jalan-melati",
+          "x": 189,
+          "radius": 96,
+          "direction": -1,
+          "label": "Keluar ke Jalan Melati"
+        },
+        {
+          "action": "beli-roti",
+          "x": 784,
+          "radius": 171,
+          "label": "Lihat etalase roti"
+        }
+      ],
+      "lapisan": [
+        {
+          "aset": "roti/interior.webp",
+          "kategori": "latar",
+          "x": 0,
+          "y": 0,
+          "tinggi": 810,
           "lebar": 1440
         },
         {
-          "aset": "gerobak.png",
-          "kategori": "properti",
-          "x": 132,
-          "y": 584,
-          "tinggi": 226
-        },
-        {
-          "aset": "peti-sayur.png",
-          "kategori": "properti",
-          "x": 420,
-          "y": 604,
-          "tinggi": 120
-        },
-        {
-          "aset": "peti-sayur.png",
-          "kategori": "properti",
-          "x": 1003,
-          "y": 601,
-          "tinggi": 153
-        },
-        {
-          "aset": "galon-air.png",
-          "kategori": "properti",
-          "x": 1249,
-          "y": 581,
-          "tinggi": 77
+          "aset": "roti/etalase.webp",
+          "kategori": "perabot",
+          "x": 0,
+          "y": 0,
+          "tinggi": 810,
+          "lebar": 1440,
+          "depannya": true
         }
-      ],
-      "skalaKarakter": {
-        "acuan": "Tiang los hingga bawah kanopi",
-        "piksel": 273,
-        "meter": 2.48
-      }
+      ]
     },
     {
       "id": "rumah-pemain",
@@ -1383,90 +2060,6 @@
       "garisPijak": 571
     },
     {
-      "id": "mall-plaza",
-      "nama": "Plaza Kenanga",
-      "garisPijak": 683,
-      "lapisan": [
-        {
-          "aset": "mall/plaza-latar.webp",
-          "x": 0,
-          "y": 0,
-          "lebar": 1440,
-          "tinggi": 810,
-          "kategori": "latar"
-        },
-        {
-          "aset": "mall/plaza-bangku-plaza.webp",
-          "x": 997,
-          "y": 539,
-          "lebar": 185,
-          "tinggi": 94,
-          "kategori": "properti"
-        },
-        {
-          "aset": "mall/plaza-papan-mall.webp",
-          "x": 387,
-          "y": 191,
-          "lebar": 667,
-          "tinggi": 107,
-          "kategori": "properti"
-        },
-        {
-          "aset": "mall/plaza-pintu-kaca.webp",
-          "x": 610,
-          "y": 362,
-          "lebar": 220,
-          "tinggi": 254,
-          "kategori": "properti"
-        },
-        {
-          "aset": "mall/plaza-pot-pintu.webp",
-          "x": 476,
-          "y": 495,
-          "lebar": 489,
-          "tinggi": 137,
-          "kategori": "properti"
-        },
-        {
-          "aset": "mall/plaza-motor-parkir.webp",
-          "x": 134,
-          "y": 525,
-          "lebar": 1190,
-          "tinggi": 126,
-          "kategori": "properti",
-          "depannya": true
-        }
-      ],
-      "skalaKarakter": {
-        "piksel": 236,
-        "meter": 2.5
-      },
-      "pintu": [
-        {
-          "x": 141,
-          "radius": 96,
-          "id": "pasar-pagi",
-          "direction": -1,
-          "entryX": 795,
-          "label": "Kembali ke Jalan Besar"
-        },
-        {
-          "x": 720,
-          "radius": 117,
-          "id": "mall-koridor",
-          "direction": 1,
-          "entryX": 109,
-          "label": "Masuk mall"
-        }
-      ],
-      "suasana": "Pintu kaca di tengah plaza menuju toko kado dan bioskop. Kembali ke Jalan Besar lewat kiri.",
-      "arahJalan": {
-        "left": "Pasar Pagi",
-        "right": "Ujung plaza"
-      },
-      "zoom": 1
-    },
-    {
       "id": "mall-koridor",
       "nama": "Koridor & Toko Kado",
       "garisPijak": 604,
@@ -1529,10 +2122,9 @@
         {
           "x": 141,
           "radius": 96,
-          "id": "mall-plaza",
+          "id": "jalan-besar",
           "direction": -1,
-          "entryX": 464,
-          "label": "Kembali ke plaza"
+          "label": "Keluar ke Plaza Kenanga"
         },
         {
           "x": 1181,

@@ -627,12 +627,19 @@ function populateMeter(selector, symbol, value) {
   target.replaceChildren(marks, count);
 }
 
+function naraAffinity() {
+  const served = counterRun.receipts.some(receipt => receipt.customer === "nara");
+  const fromStory = served ? (hasFinishedLanterns() ? 1.5 : .5) : 0;
+  return Math.min(5, fromStory + giftAffinity("nara"));
+}
+
 function openNaraProfile() {
   const served = counterRun.receipts.some(receipt => receipt.customer === "nara");
-  populateMeter("#nara-affinity", "hati", served ? (hasFinishedLanterns() ? 1.5 : .5) : 0);
+  const affinity = naraAffinity();
+  populateMeter("#nara-affinity", "hati", affinity);
   populateMeter("#nara-impression", "bintang", served ? 1 : 0);
   document.querySelector("#nara-mood").replaceChildren(
-    characterIcon(served ? "suasana-senang" : "suasana-netral"), served ? "Senang" : "Netral",
+    characterIcon(affinity ? "suasana-senang" : "suasana-netral"), affinity ? "Senang" : "Netral",
   );
   document.querySelector("#nara-trust").replaceChildren(
     characterIcon(served ? "kepercayaan-penuh" : "kepercayaan-kosong"), served ? "Mulai percaya" : "Belum terbentuk",
@@ -857,6 +864,7 @@ function saveShift() {
       character: player.character, day: gameDay, cash, float, stock, receipts,
       warrantyIndex, restockSpent, displays, drawer,
       lanterns: { state: lanternStory, hung: [...hungLanterns] },
+      gifts: giftProgress,
     }));
   } catch {
     // Browsers may disable local storage. The current session remains playable.

@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="mainkan.css">
   <link rel="stylesheet" href="konter.css">
+  <link rel="stylesheet" href="hadiah.css">
   <script src="sprites.js" defer></script>
   <script src="side-environment.js" defer></script>
   <script src="samping.js" defer></script>
@@ -16,6 +17,7 @@
   <script src="rak.js" defer></script>
   <script src="konter.js" defer></script>
   <script src="lampion.js" defer></script>
+  <script src="hadiah.js" defer></script>
 </head>
 <body class="play-page">
   <div hidden>
@@ -89,7 +91,8 @@
           <span id="game-day" class="scene-day" role="status">Hari 1</span>
           <span id="scene-intro" class="visually-hidden"></span>
         </div>
-        <div class="game-top-actions"><button id="open-map" class="hud-button icon-label" type="button"><img class="ui-icon" src="assets/ui/icons/24/peta.png" alt=""> Peta</button>
+        <div class="game-top-actions"><button id="open-gift-bag" class="hud-button icon-label" type="button" aria-keyshortcuts="B" aria-label="Tas"><img class="ui-icon" src="assets/ui/icons/24/belanja.png" alt=""> <span>Tas</span><span id="gift-bag-count" hidden></span></button>
+          <button id="open-map" class="hud-button icon-label" type="button"><img class="ui-icon" src="assets/ui/icons/24/peta.png" alt=""> Peta</button>
           <button id="pause" class="hud-button icon-label" type="button" aria-keyshortcuts="Escape"><img class="ui-icon" src="assets/ui/icons/24/jeda.png" alt=""> Jeda <kbd>Esc</kbd></button></div>
         <div class="game-actions">
           <button id="story-action" class="hud-button portal-button icon-label" type="button" aria-keyshortcuts="G" hidden><img class="ui-icon" src="assets/ui/icons/24/dialog.png" alt=""> <kbd>G</kbd> <span>Temui Nara</span></button>
@@ -438,10 +441,30 @@
     <h2 id="map-title" class="icon-label"><img class="ui-icon" src="assets/ui/icons/24/peta.png" alt=""> Peta komplek</h2>
     <p id="map-current"></p>
     <img class="map-art" src="assets/komplek.webp" alt="Denah lingkar komplek dengan konter, warung, kios bunga, lapangan, pos ronda, dan gang pintas">
-    <p class="icon-label"><img class="ui-icon" src="assets/ui/icons/24/konter.png" alt=""> <span><strong>Gang Konter</strong> · Kost → Konter → Warung kelontong → Rumah warga → Gang sempit</span></p>
+    <p class="icon-label"><img class="ui-icon" src="assets/ui/icons/24/konter.png" alt=""> <span><strong>Gang Konter</strong> · Kost → Konter → Warung kelontong → Gang sempit → Bengkel sepeda → Taman RT → Pos ronda → Gapura</span></p>
     <p class="icon-label"><img class="ui-icon" src="assets/ui/icons/24/belanja.png" alt=""> <span><strong>Jalan Besar</strong> · Swalayan Mandiri → Kafe Sore → Pasar Pagi → Plaza Kenanga</span></p>
+    <p class="icon-label"><img class="ui-icon" src="assets/ui/icons/24/peta.png" alt=""> <span><strong>Jalan Melati</strong> · Dari Plaza Kenanga, lewat apotek, laundry, Roti Kenanga, rumah warga, toko buku, dan Balai Warga</span></p>
     <button type="button" class="primary" id="map-close" autofocus>Tutup peta</button>
   </dialog>
+
+  <dialog class="gift-dialog" id="gift-dialog" aria-labelledby="gift-title">
+    <header>
+      <div><h2 id="gift-title"></h2><p id="gift-info"></p></div>
+      <form method="dialog"><button class="hud-button" type="submit" autofocus>Tutup</button></form>
+    </header>
+    <div class="gift-resident" id="gift-resident" hidden></div>
+    <div class="gift-selection" id="gift-selection"></div>
+    <p class="gift-feedback" id="gift-feedback" role="status"></p>
+  </dialog>
+
+  <template id="gift-art">
+    <img data-gift="mentega" src="assets/roti/mentega.webp" alt="">
+    <img data-gift="cokelat" src="assets/roti/cokelat.webp" alt="">
+    <img data-gift="kelapa" src="assets/roti/kelapa.webp" alt="">
+    <img data-gift="mawar" src="assets/bunga/mawar.webp" alt="">
+    <img data-gift="melati" src="assets/bunga/melati.webp" alt="">
+    <img data-gift="matahari" src="assets/bunga/matahari.webp" alt="">
+  </template>
 
   <dialog class="agent-phone" id="agent-phone" aria-label="HP agen">
     <div class="agent-screen">

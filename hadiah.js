@@ -1,0 +1,215 @@
+const giftShops = {
+  bakery: { title: "Etalase Roti Kenanga", label: "Roti" },
+  florist: { title: "Rangkaian Kios Bunga Nara", label: "Bunga" },
+};
+const giftCatalog = [
+  { id: "mentega", shop: "bakery", name: "Roti mentega", price: 6500 },
+  { id: "cokelat", shop: "bakery", name: "Roti cokelat", price: 8500 },
+  { id: "kelapa", shop: "bakery", name: "Roti kelapa", price: 7500 },
+  { id: "mawar", shop: "florist", name: "Mawar merah", price: 11500 },
+  { id: "melati", shop: "florist", name: "Melati putih", price: 8000 },
+  { id: "matahari", shop: "florist", name: "Bunga matahari", price: 9000 },
+];
+const giftResidents = {
+  nara: {
+    name: "Nara",
+    reactions: {
+      kelapa: [.5, "Wah, roti kelapa! Aku suka aroma kelapanya. Makasih, ya."],
+      mawar: [.5, "Merahnya cantik. Aku punya vas kecil yang pas buat ini."],
+      melati: [1, "Melati! Ini bunga favoritku. Wanginya mengingatkanku pada teras rumah Nenek."],
+      matahari: [0, "Warnanya cerah sekali. Aku lebih suka bunga kecil yang harum, tapi ini bisa kupajang di kios."],
+    },
+  },
+  "bu-tatik": {
+    name: "Bu Tatik",
+    reactions: {
+      mentega: [.5, "Roti mentega! Ini cocok sekali buat teman teh sore. Makasih, ya."],
+      mawar: [0, "Makasih, ya. Ibu jarang menyimpan mawar karena durinya. Nanti Ibu taruh di tempat yang aman."],
+      melati: [.5, "Harum sekali. Ibu taruh dekat jendela biar wanginya masuk ke ruang tamu."],
+      matahari: [1, "Wah, bunga matahari kesukaan Ibu! Warnanya bikin meja di balai jadi ceria."],
+    },
+  },
+};
+const giftDialog = document.querySelector("#gift-dialog");
+const giftTitle = document.querySelector("#gift-title");
+const giftInfo = document.querySelector("#gift-info");
+const giftSelection = document.querySelector("#gift-selection");
+const giftFeedback = document.querySelector("#gift-feedback");
+const giftResident = document.querySelector("#gift-resident");
+const giftBagButton = document.querySelector("#open-gift-bag");
+const giftBagCount = document.querySelector("#gift-bag-count");
+const giftClose = giftDialog.querySelector("form button");
+const giftImages = Object.fromEntries([...document.querySelector("#gift-art").content.querySelectorAll("img")]
+  .map(img => [img.dataset.gift, img]));
+
+let giftProgress;
+let giftView;
+
+function restoreGiftProgress(saved) {
+  giftProgress = {
+    bag: Object.fromEntries(giftCatalog.map(({ id }) => {
+      const count = saved?.bag?.[id];
+      return [id, Number.isSafeInteger(count) && count >= 0 ? count : 0];
+    })),
+    residents: Object.fromEntries(Object.keys(giftResidents).map(id => {
+      const record = saved?.residents?.[id];
+      const lastDay = Number.isSafeInteger(record?.lastDay) && record.lastDay > 0 ? record.lastDay : 0;
+      // Roti saves awarded one half-heart per gift, stored as a count.
+      const units = record?.affinityUnits ?? record?.gifts;
+      const affinityUnits = Number.isSafeInteger(units) && units >= 0 ? Math.min(units, 10) : 0;
+      return [id, { lastDay, affinityUnits }];
+    })),
+  };
+  updateGiftBag();
+}
+
+function giftAffinity(id) {
+  return giftProgress.residents[id].affinityUnits / 2;
+}
+
+function updateGiftBag() {
+  const count = Object.values(giftProgress.bag).reduce((total, amount) => total + amount, 0);
+  giftBagCount.hidden = !count;
+  giftBagCount.textContent = count;
+  giftBagButton.setAttribute("aria-label", count ? `Tas, ${count} barang` : "Tas");
+}
+
+function recipientAffinity(id) {
+  return id === "nara" ? naraAffinity() : giftAffinity(id);
+}
+
+function giftCard(product, mode, canGive) {
+  const count = giftProgress.bag[product.id];
+  const card = document.createElement("article");
+  card.className = "gift-product";
+  const name = document.createElement("h3");
+  const details = document.createElement("p");
+  name.textContent = product.name;
+  details.textContent = mode === "shop" ? `${rupiah(product.price)} · Di tas ${count}` : `Di tas ${count}`;
+  card.append(giftImages[product.id].cloneNode(), name, details);
+  if (mode === "bag") return card;
+
+  const action = document.createElement("button");
+  action.type = "button";
+  action.className = "primary";
+  action.dataset.giftProduct = product.id;
+  action.textContent = mode === "shop" ? "Beli" : "Berikan";
+  action.setAttribute("aria-label", `${action.textContent} ${product.name.toLowerCase()}`);
+  action.disabled = mode === "shop" ? counterRun.cash < product.price : !canGive;
+  card.append(action);
+  return card;
+}
+
+function renderGiftProducts(products, mode, canGive) {
+  giftSelection.replaceChildren();
+  if (!products.length) {
+    const empty = document.createElement("p");
+    empty.textContent = "Tas kosong. Beli roti di Roti Kenanga atau bunga di Kios Bunga Nara.";
+    giftSelection.append(empty);
+    return;
+  }
+  for (const [shop, data] of Object.entries(giftShops)) {
+    const group = products.filter(product => product.shop === shop);
+    if (!group.length) continue;
+    if (mode !== "shop") {
+      const label = document.createElement("h3");
+      label.className = "gift-category";
+      label.textContent = data.label;
+      giftSelection.append(label);
+    }
+    const row = document.createElement("div");
+    row.className = "gift-products";
+    row.append(...group.map(product => giftCard(product, mode, canGive)));
+    giftSelection.append(row);
+  }
+}
+
+function renderGiftDialog(message = "", focusProduct) {
+  const { mode, residentId, shop } = giftView;
+  const resident = giftResidents[residentId];
+  const alreadyGifted = resident && giftProgress.residents[residentId].lastDay === gameDay;
+  giftTitle.textContent = resident ? `Hadiah untuk ${resident.name}` : mode === "shop" ? giftShops[shop].title : "Tas";
+  giftInfo.textContent = mode === "shop" ? `Uang tersedia · ${rupiah(counterRun.cash)}`
+    : resident ? `Keakraban · ${recipientAffinity(residentId).toLocaleString("id-ID")} / 5`
+      : "Bawa hadiah ke Nara di kios bunga atau Bu Tatik di Balai Warga.";
+  giftResident.hidden = !resident;
+  giftResident.replaceChildren();
+  if (resident) {
+    const portrait = counterAssets.querySelector(`[data-customer="${residentId}"]`).cloneNode();
+    const frame = document.createElement("span");
+    frame.className = "gift-face";
+    frame.classList.toggle("gift-face-happy", Boolean(giftView.happy));
+    frame.append(portrait);
+    const line = document.createElement("p");
+    line.textContent = alreadyGifted ? "Sudah menerima hadiah hari ini." : "Pilih satu hadiah dari tas.";
+    giftResident.append(frame, line);
+  }
+  const products = giftCatalog.filter(({ id, shop: itemShop }) =>
+    mode === "shop" ? itemShop === shop : giftProgress.bag[id] > 0);
+  renderGiftProducts(products, mode, !alreadyGifted);
+  giftFeedback.textContent = message || (mode === "shop" && !products.some(product => counterRun.cash >= product.price)
+    ? "Uang belum cukup untuk membeli barang di sini." : "");
+  if (focusProduct) {
+    const action = giftSelection.querySelector(`[data-gift-product="${focusProduct}"]:enabled`);
+    (action ?? giftClose).focus();
+  }
+}
+
+function openGiftDialog(mode, { residentId, shop } = {}) {
+  if (!playing || gameScreen.hidden || document.querySelector("dialog[open]")) return;
+  giftView = { mode, residentId, shop };
+  renderGiftDialog();
+  openWalkMenu(giftDialog);
+}
+
+function buyGift(product) {
+  if (counterRun.cash < product.price) return "Uang belum cukup.";
+  counterRun.cash -= product.price;
+  giftProgress.bag[product.id]++;
+  updateBalances();
+  saveShift();
+  return `${product.name} masuk ke tas.`;
+}
+
+function giveGift(product, id) {
+  const record = giftProgress.residents[id];
+  if (record.lastDay === gameDay) return "Sudah menerima hadiah hari ini.";
+  if (giftProgress.bag[product.id] < 1) return "Hadiah ini sudah habis.";
+  const resident = giftResidents[id];
+  const [bonus, response] = resident.reactions[product.id] ??
+    [.5, "Terima kasih rotinya. Aku simpan buat nanti, ya."];
+  giftView.happy = bonus === 1;
+  const before = recipientAffinity(id);
+  giftProgress.bag[product.id]--;
+  record.affinityUnits = Math.min(10, record.affinityUnits + bonus * 2);
+  record.lastDay = gameDay;
+  saveShift();
+  const gain = recipientAffinity(id) - before;
+  return `${resident.name} · “${response}” ${gain ? `Keakraban +${gain.toLocaleString("id-ID")}.` : "Keakraban tetap."}`;
+}
+
+restoreGiftProgress();
+sideActions["beli-roti"] = () => openGiftDialog("shop", { shop: "bakery" });
+sideActions["beli-bunga"] = () => openGiftDialog("shop", { shop: "florist" });
+sideActions["beri-hadiah"] = ({ resident }) => openGiftDialog("gift", { residentId: resident });
+giftBagButton.addEventListener("click", () => openGiftDialog("bag"));
+window.addEventListener("keydown", event => {
+  if (event.key.toLowerCase() === "b" && !event.repeat && !event.ctrlKey && !event.metaKey && !event.altKey) {
+    openGiftDialog("bag");
+  }
+});
+function closeGiftDialog(event) {
+  event.preventDefault();
+  resumeWalk(giftDialog);
+}
+
+giftDialog.querySelector("form").addEventListener("submit", closeGiftDialog);
+giftDialog.addEventListener("cancel", closeGiftDialog);
+giftSelection.addEventListener("click", event => {
+  const button = event.target.closest("[data-gift-product]");
+  if (!button || !giftDialog.open || !playing) return;
+  const product = giftCatalog.find(item => item.id === button.dataset.giftProduct);
+  const message = giftView.mode === "shop" ? buyGift(product) : giveGift(product, giftView.residentId);
+  updateGiftBag();
+  renderGiftDialog(message, product.id);
+});
