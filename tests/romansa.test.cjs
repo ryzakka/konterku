@@ -18,7 +18,7 @@ function sim(character = "alya") {
       setAttribute() {}, addEventListener() {},
     }) }, sideActions: {}, window: { addEventListener() {} },
   });
-  for (const file of ["warga-data","giliran-konter","konter-mandiri","relasi-warga","kisah-cinta","romansa","bunga-rafi","hadiah"]) {
+  for (const file of ["warga-data","warga-kepribadian","obrolan-konter","giliran-konter","konter-mandiri","relasi-warga","kisah-cinta","romansa","bunga-rafi","hadiah"]) {
     if (file === "hadiah") vm.runInContext(`
       function naraAffinity() { return giftAffinity("nara") }
     `,c);
@@ -236,4 +236,37 @@ test("Saksi langsung bisa cemburu tanpa menunggu gosip, warga biasa tetap teman"
   assert.equal(c.loveRecord("arman").source,null);
   assert.equal(c.social().rumors.length,0);
   assert.equal(c.bookDate("rafi",2),false);
+});
+
+test("Semua kandidat bisa berbelanja dan mengobrol, sapaan mengikuti relasi", () => {
+  const c = sim();
+  for (const id of ids) {
+    c.restoreGiftProgress();
+    assert.ok(vm.runInContext(`needKeys.some(k => counterNeeds[k].who === "${id}")`,c),id);
+    assert.ok(c.counterSmallTalk(id).every(t => t.label && t.reply), id);
+    c.start(id);
+    c.bookDate(id,2);
+    assert.match(c.counterOpening(id),/janji kita besok/);
+    c.cancelDate();
+    c.commitToPartner(id,"Iya");
+    assert.match(c.counterOpening(id),/sayang/);
+    c.relationshipTrouble(id,"missed");
+    assert.match(c.counterOpening(id),/bicara/);
+  }
+});
+
+test("Obrolan tersimpan per warga dan rekomendasi tepat menambah keakraban", () => {
+  const c = sim();
+  vm.runInContext('Object.assign(giftProgress.residents.riris, {counterDay:1, counterMemory:"meal"})', c);
+  c.gameClock.day++;
+  c.reload();
+  assert.match(c.counterOpening("riris"),/makan/);
+  assert.doesNotMatch(c.counterOpening("nara"),/makan/);
+  const order = c.independentOrder(2, 995, "dengar");
+  assert.equal(c.counterThanks(order,{id:"earbuds-tws"}),order.alternativeThanks);
+  assert.equal(c.recipientAffinity("riris"),0);
+  assert.equal(c.counterThanks(order,{id:"earphone-kabel"}),order.thanks);
+  assert.equal(c.recipientAffinity("riris"),.5);
+  c.gameClock.day = 7;
+  assert.doesNotMatch(c.counterOpening("riris"),/makan/);
 });

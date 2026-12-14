@@ -249,18 +249,19 @@ for (const product of dataProducts) {
   row.insertCell().textContent = rupiah(product.price);
 }
 
-function rafiAnswers({ quota, days, budget }) {
+function dataAnswersFor({ needs: { quota, days, budget, use }, tender }) {
   return {
-    quota: `Buat peta dan chat pas narik. Paling sedikit ${quota} GB, ya.`,
+    quota: `${use ?? "Buat peta dan chat pas narik."} Paling sedikit ${quota} GB, ya.`,
     days: `Yang aktif setidaknya ${days} hari, ya.`,
-    budget: `Maksimal ${rupiah(budget)}. Aku bayar pakai uang lima puluh ribuan.`,
+    budget: `Maksimal ${rupiah(budget)}. Uang yang dibawa ${rupiah(tender)}.`,
   };
 }
 
 function renderDataAgent() {
   const { dataAnswers, dataComparing, agentProduct } = counterRun;
-  const { needs } = currentOrder();
-  const answers = rafiAnswers(needs);
+  const order = currentOrder();
+  const { needs, name } = order;
+  const answers = dataAnswersFor(order);
   for (const button of dataQuestions.querySelectorAll("[data-question]")) {
     const key = button.dataset.question;
     const expanded = dataAnswers.has(key);
@@ -272,9 +273,10 @@ function renderDataAgent() {
   dataCompareButton.disabled = dataAnswers.size !== Object.keys(answers).length;
   dataQuestions.hidden = dataComparing;
   dataComparison.hidden = !dataComparing;
-  dataTitle.textContent = dataComparing ? "Bandingkan paket data" : "Tanya kebutuhan Rafi";
+  dataTitle.textContent = dataComparing ? "Bandingkan paket data" : `Tanya kebutuhan ${name}`;
+  document.querySelector("#data-back").textContent = `Lihat jawaban ${name}`;
   document.querySelector("#data-needs").textContent =
-    `Rafi butuh minimal ${needs.quota} GB, aktif ${needs.days} hari, maks. ${rupiah(needs.budget)}.`;
+    `${name} butuh minimal ${needs.quota} GB, aktif ${needs.days} hari, maks. ${rupiah(needs.budget)}.`;
   for (const option of dataProductsBody.querySelectorAll("input")) option.checked = option.value === agentProduct?.id;
 }
 
@@ -282,7 +284,7 @@ dataQuestions.addEventListener("click", event => {
   const key = event.target.closest("[data-question]")?.dataset.question;
   if (!key) return;
   counterRun.dataAnswers.add(key);
-  const answer = rafiAnswers(currentOrder().needs)[key];
+  const answer = dataAnswersFor(currentOrder())[key];
   customerLine.textContent = `“${answer}”`;
   renderDataAgent();
 });
@@ -394,7 +396,7 @@ function renderAgentHistory() {
     const row = document.createElement("li");
     const detail = document.createElement("strong");
     const value = document.createElement("span");
-    detail.textContent = `${order.name} · ${walletNames[receipt.wallet] ?? agentAppNames[order.agentPhone] ?? products.find(product => product.id === order.product)?.name ?? "Penjualan"}`;
+    detail.textContent = `${order.name} · ${walletNames[receipt.wallet] ?? agentAppNames[order.agentPhone] ?? products.find(product => product.id === (receipt.item ?? order.product))?.name ?? "Penjualan"}`;
     value.textContent = rupiah(receipt.price);
     row.append(detail, value);
     return row;
@@ -649,7 +651,7 @@ function renderDrawer(takingPayment) {
     quick.count.textContent = `${remaining} ${unit}`;
   }
   undoChange.disabled = change.length === 0;
-  exchangeChange.hidden = !takingPayment || canMakeChange(currentOrder().tender - counterRun.draft.price);
+  exchangeChange.hidden = !takingPayment || canMakeChange(tenderFor(currentOrder(), counterRun.draft) - counterRun.draft.price);
 }
 
 function updateSelectedChange() {
@@ -681,7 +683,7 @@ undoChange.addEventListener("click", () => {
 
 exchangeChange.addEventListener("click", () => {
   if (cashierView.hidden || exchangeChange.hidden) return;
-  const due = currentOrder().tender - counterRun.draft.price;
+  const due = tenderFor(currentOrder(), counterRun.draft) - counterRun.draft.price;
   const total = denominations.reduce((sum, value) => sum + value * counterRun.drawer[value], 0);
   if (total < due) return;
   counterRun.drawer = Object.fromEntries(denominations.map(value => [value, 0]));
@@ -704,6 +706,7 @@ function renderCounterStage() {
     (stage === "inspection" && counterRun.inspection?.step === "bench") ||
     (stage === "warranty" && counterRun.warranty?.phase === "connect" && counterRun.toolOpen);
   const shopping = customerMoment === "standing" && !counterRun.toolOpen && (stage === "order" || stage === "warranty");
+  updateCounterConversation(shopping);
   counterScreen.dataset.stage = shopping || lookingForObject ? "desk" : stage;
   updateCounterObjects();
   const takingPayment = stage === "payment" && customerMoment === "standing";
@@ -729,7 +732,7 @@ function renderCounterStage() {
   counterStep.hidden = shopping;
   counterStep.querySelector("span").textContent = {
     order: preparation || (takingOrder
-      ? ({ pulsa: `Isi pulsa ${order.name}`, data: "Paket data Rafi", topup: "Top up dompet digital" }[order.agentPhone] ?? "Pilih barang di rak") : "Menunggu pelanggan"),
+      ? ({ pulsa: `Isi pulsa ${order.name}`, data: `Paket data ${order.name}`, topup: "Top up dompet digital" }[order.agentPhone] ?? "Pilih barang di rak") : "Menunggu pelanggan"),
     inspection: "Periksa kabel",
     warranty: customerMoment === "standing" ? "Power bank bergaransi" : "Menunggu pelanggan",
     checkout: "Terima pembayaran",
@@ -805,9 +808,9 @@ function setCustomerMoment(moment) {
   counterNaraAnswers.hidden = true;
   counterNaraAffinity.hidden = true;
   delete counterScreen.dataset.naraExpression;
-  if (moment === "standing" && portrait === "rafi") renderRafiAtCounter(order);
+  resetCounterConversation();
   const isNara = portrait === "nara";
-  if (moment === "standing" && isNara) renderNaraFlowerLine(order);
+  if (moment === "standing") greetAtCounter(order);
   const animated = residentSpriteIds.has(portrait);
   const moving = moment === "arriving" || moment === "leaving";
   naraProfile.hidden = !(counterRun.receipts.some(receipt => receipt.customer === "nara") || (isNara && speaking));
@@ -821,11 +824,12 @@ function setCustomerMoment(moment) {
 function renderNaraFlowerLine(order) {
   const encounter = `counter:${gameClock.day}:${order.id}`;
   const conversation = naraFlowerConversation(encounter);
+  if (!conversation) return false;
   counterNaraAnswers.hidden = true;
   counterNaraAffinity.hidden = true;
   counterScreen.dataset.naraExpression = conversation?.expression ?? "calm";
-  customerLine.textContent = conversation ? `“${conversation.line} ${order.request}”` : `“${order.request}”`;
-  if (conversation?.awaitingAnswer) {
+  customerLine.textContent = `“${conversation.line} ${order.request}”`;
+  if (conversation.awaitingAnswer) {
     conversation.renderAnswers(counterNaraAnswers, answer => {
       customerLine.textContent = `“${answer.line} ${order.request}”`;
       counterScreen.dataset.naraExpression = answer.expression ?? "calm";
@@ -834,19 +838,22 @@ function renderNaraFlowerLine(order) {
       customerLine.focus({ preventScroll: true });
     });
   }
+  return true;
 }
 
 function renderRafiAtCounter(order) {
   const encounter = `counter:${gameClock.day}:${order.id}`;
   const conversation = rafiClosingConversation(encounter);
+  if (!conversation) return false;
   counterRafiAnswers.hidden = true;
-  customerLine.textContent = conversation ? `“${conversation.line} ${order.request}”` : `“${order.request}”`;
-  if (conversation?.awaitingAnswer) {
+  customerLine.textContent = `“${conversation.line} ${order.request}”`;
+  if (conversation.awaitingAnswer) {
     renderRafiAnswers(counterRafiAnswers, encounter, answer => {
       customerLine.textContent = `“${answer.reaction} ${order.request}”`;
       customerLine.focus({ preventScroll: true });
     });
   }
+  return true;
 }
 
 function cancelCustomerMotion() {
@@ -874,8 +881,13 @@ async function walkCustomer(direction) {
   const version = ++motionVersion;
   const arriving = direction === "arriving";
   const end = arriving ? "standing" : "gone";
-  const distance = customerActor.offsetLeft + customerActor.offsetWidth + 16;
-  customerActor.style.transform = arriving ? `translateX(${-distance}px)` : "";
+  const fromRight = (gameClock.day + counterRun.index) % 2 === 0;
+  const facingLeft = arriving === fromRight;
+  customerActor.style.transform = "";
+  const bounds = customerActor.getBoundingClientRect();
+  const distance = (fromRight ? window.innerWidth - bounds.left : bounds.right) + 16;
+  const side = fromRight ? 1 : -1;
+  if (arriving) customerActor.style.transform = `translateX(${distance * side}px)`;
   customerWalkContext.clearRect(0, 0, customerWalk.width, customerWalk.height);
   setCustomerMoment(direction);
   const order = currentOrder();
@@ -904,14 +916,14 @@ async function walkCustomer(direction) {
     }
     const travel = distance * progress * progress * (3 - 2 * progress);
     const bob = isNara || sheet ? 0 : Math.sin(travel / strideDistance * Math.PI * 2) * 2;
-    customerActor.style.transform = `translate(${arriving ? travel - distance : -travel}px, ${bob}px)`;
+    customerActor.style.transform = `translate(${side * (arriving ? distance - travel : travel)}px, ${bob}px)`;
     const steps = sheet ? 6 : 4;
     const frame = Math.floor(travel * steps / strideDistance) % steps;
     if (frame !== previousFrame) {
-      if (isNara) drawCustomerStride(direction, frame);
+      if (isNara) drawCustomerStride(facingLeft ? "leaving" : "arriving", frame);
       if (sheet) {
         customerWalkContext.clearRect(0, 0, customerWalk.width, customerWalk.height);
-        drawResidentFrame(customerWalkContext, sheet, frame + 1, customerWalk.width / 2, 1810, 920, 1810, !arriving);
+        drawResidentFrame(customerWalkContext, sheet, frame + 1, customerWalk.width / 2, 1810, 920, 1810, facingLeft);
       }
     }
     previousFrame = frame;
@@ -1013,7 +1025,7 @@ function deliverShelfItem() {
   }
   const product = products.find(item => item.id === picked.id);
   const requested = products.find(item => item.id === order.product);
-  if (order.agentPhone || (requested?.cable ? !product.cable : product.id !== order.product)) {
+  if (order.agentPhone || (requested?.cable ? !product.cable : product.id !== order.product && product.id !== order.alternative)) {
     shelfStatus.textContent = `Barang itu berbeda dari pesanan ${order.name}.`;
     return false;
   }
@@ -1256,10 +1268,10 @@ function openCounter() {
     return;
   }
   const order = currentOrder();
-  if (customerMoment === "standing") {
-    const portrait = order.portrait ?? order.id;
-    if (portrait === "rafi") renderRafiAtCounter(order);
-    if (portrait === "nara") renderNaraFlowerLine(order);
+  if (customerMoment === "standing" && ["order", "warranty"].includes(counterRun.stage)) {
+    resetCounterConversation();
+    greetAtCounter(order);
+    renderCounterStage();
   }
   if (customerMoment === "pending" && counterRun.thirdDay?.startIndex !== counterRun.index) admitCustomer();
 }
@@ -1523,7 +1535,7 @@ inspectionAction.addEventListener("click", () => {
       inspection.step = "permission";
       break;
     case "permission":
-      customerLine.textContent = currentOrder().portrait === "rafi"
+      customerLine.textContent = (currentOrder().portrait ?? currentOrder().id) !== "bu-tatik"
         ? "“Boleh dibuka. Aku mau lihat lampu tesnya menyala dulu, ya.”"
         : "“Boleh dibuka. Tolong dites juga, ya. Ibu mau lihat lampunya.”";
       inspection.step = "sealed";
@@ -1672,7 +1684,7 @@ function openPayment(product, phone = "", wallet = "") {
   document.querySelector("#receipt-price-label").textContent = wallet ? "Total bayar" : "Harga jual";
   document.querySelector("#receipt-topup-fee").textContent = rupiah(topUpFee);
   document.querySelector("#receipt-price").textContent = rupiah(product.price);
-  document.querySelector("#receipt-tender").textContent = rupiah(order.tender);
+  document.querySelector("#receipt-tender").textContent = rupiah(tenderFor(order, product));
   counterRun.change = [];
   setCounterStage("checkout");
   objectStatus.textContent = "Lihat ke bawah untuk menerima pembayaran.";
@@ -1707,7 +1719,8 @@ paymentForm.addEventListener("submit", event => {
   if (counterRun.stage !== "payment" || customerMoment !== "standing") return;
   const order = currentOrder();
   const product = counterRun.draft;
-  const due = order.tender - product.price;
+  const tender = tenderFor(order, product);
+  const due = tender - product.price;
   if (selectedChange() !== due) {
     feedback.textContent = `Kembaliannya belum pas. ${order.name} perlu menerima ${rupiah(due)}.`;
     return;
@@ -1717,12 +1730,13 @@ paymentForm.addEventListener("submit", event => {
   const physical = product.stock !== undefined;
   const profit = product.price - product.cost;
   for (const value of counterRun.change) counterRun.drawer[value]--;
-  addToDrawer(counterRun.drawer, order.tender);
+  addToDrawer(counterRun.drawer, tender);
   counterRun.change = [];
   counterRun.cash += product.price;
   if (physical) consumeHeldStock(product.id);
   else counterRun.float -= product.cost;
   const receipt = { customer: order.id, price: product.price, profit };
+  if (order.alternative) receipt.item = product.id;
   if (product.category === "topup") receipt.wallet = counterRun.agentDraft.wallet;
   if (product.warrantyMonths) {
     receipt.serial = counterRun.warranty.receiptSerial;
@@ -1748,7 +1762,7 @@ paymentForm.addEventListener("submit", event => {
   document.querySelector("#receipt-cost-label").textContent = physical ? "Stok terpakai" : "Saldo agen terpakai";
   document.querySelector("#receipt-cost").textContent = physical ? "−1 unit" : "−" + rupiah(product.cost);
   document.querySelector("#receipt-profit").textContent = rupiah(profit);
-  customerLine.textContent = `“${order.thanks}”`;
+  customerLine.textContent = `“${counterThanks(order, product)}”`;
   setCounterStage("success");
   setCustomerMoment("thanking");
   closeCashierView(false);

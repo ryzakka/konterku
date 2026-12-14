@@ -76,6 +76,9 @@ function restoreGiftProgress(saved) {
       return [id, {
         lastDay: storedDay(record?.lastDay),
         chatDay: storedDay(record?.chatDay),
+        counterDay: storedDay(record?.counterDay),
+        counterMemory: ["break", "busy", "meal", "walk", "care", "flirt"].includes(record?.counterMemory)
+          ? record.counterMemory : null,
         affinityUnits: storedUnits(record?.affinityUnits ?? record?.gifts),
         ...(Object.hasOwn(romanceRoutes, id) || hasSavedRomance ? {
           romanceDay: storedDay(record?.romanceDay), romanceUnits: storedUnits(record?.romanceUnits),

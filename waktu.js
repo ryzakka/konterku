@@ -5,6 +5,7 @@ const gameClock = { day: 1, minutes: morning };
 const gameDayLabels = document.querySelectorAll("[data-game-day]");
 const gameTimeLabels = document.querySelectorAll("[data-game-time]");
 const residentWait = document.querySelector("#resident-wait");
+const litCounter = document.querySelector("#counter-screen");
 const fullGameClock = Boolean(document.querySelector("#game-screen"));
 let lastClockFrame;
 
@@ -24,6 +25,11 @@ function formatGameTime(minutes) {
 
 function renderGameTime() {
   const label = formatGameTime(gameClock.minutes);
+  if (litCounter) {
+    const hour = gameClock.minutes / 60;
+    const light = hour < 10 ? "morning" : hour < 16 ? "day" : hour < 18 ? "sunset" : "night";
+    if (litCounter.dataset.light !== light) litCounter.dataset.light = light;
+  }
   for (const element of gameTimeLabels) element.textContent = label;
   if (residentWait) residentWait.disabled = gameClock.minutes === latestHour;
 }

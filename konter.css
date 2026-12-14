@@ -885,3 +885,34 @@
   .counter-balances dt { font-size:.63rem; }
   .counter-balances dd { font-size:.7rem; }
 }
+
+/* Shift the conversation away from the phone and the handover mat. */
+@media (min-aspect-ratio: 4/3) and (min-height:541px) {
+  .counter-screen[data-stage="desk"][data-customer="standing"] .counter-customer {
+    grid-column:1 / -1; justify-self:end; width:min(47vw,580px);
+    max-height:62dvh; margin-bottom:clamp(24px,17dvh,165px);
+  }
+  .counter-screen[data-stage="desk"][data-customer="standing"] .customer-message {
+    background:linear-gradient(90deg,#13271ff5,#12261fc9 85%,#12261f90);
+  }
+}
+#counter-conversation .hud-button { line-height:1.35; text-wrap:pretty; }
+#counter-conversation .hud-button:only-child { color:#ffe3a8; }
+#counter-conversation-effect { color:#ffe2a0; font-weight:650; }
+.counter-screen[data-light="morning"] .counter-art { filter:brightness(1.06) saturate(.88); }
+.counter-screen[data-light="sunset"] .counter-art { filter:sepia(.22) saturate(1.2) brightness(.9); }
+.counter-screen[data-light="night"] .counter-art { filter:brightness(.55) saturate(.65); }
+.counter-screen[data-light="night"] .counter-scene::before,
+.counter-screen[data-light="sunset"] .counter-scene::before {
+  content:""; position:absolute; inset:0; z-index:1; pointer-events:none;
+  background:radial-gradient(ellipse at 47% 12%,#ffda8794,transparent 27%),
+    linear-gradient(#0917356e,#0b1a49aa 54%,#2c253d55);
+}
+.counter-screen[data-light="sunset"] .counter-scene::before {
+  background:linear-gradient(155deg,#be47153d,#ffac5540 44%,#46263769);
+}
+@media (prefers-reduced-motion:no-preference) {
+  .counter-screen .counter-art { transition:filter 1s; }
+  #counter-conversation button { animation:counter-answer-in .2s ease-out; }
+  @keyframes counter-answer-in { from { opacity:0; translate:5px 0; } }
+}

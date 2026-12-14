@@ -32,6 +32,7 @@
   <script src="konter-mandiri.js" defer></script>
   <script src="janji.js" defer></script>
   <script src="pesan.js" defer></script>
+  <script src="obrolan-konter.js" defer></script>
   <script src="konter.js" defer></script>
   <script src="lampion.js" defer></script>
   <script src="hadiah.js" defer></script>
@@ -204,6 +205,8 @@
           <div id="counter-rafi-answers" class="dialogue-answers" role="group" aria-label="Jawab Rafi" hidden></div>
           <div id="counter-nara-answers" class="dialogue-answers" role="group" aria-label="Jawab Nara" hidden></div>
           <p id="counter-nara-affinity" class="dialogue-effect" role="status" hidden></p>
+          <div id="counter-conversation" class="dialogue-answers" role="group" aria-label="Obrolan di etalase" hidden></div>
+          <p id="counter-conversation-effect" class="dialogue-effect" role="status" hidden></p>
           <p id="counter-object-status" role="status"></p>
         </div>
       </div>
@@ -644,7 +647,7 @@
             <button type="submit" class="agent-primary">Cek ulang pesanan</button>
           </form>
           <section id="agent-data" aria-labelledby="agent-data-title" hidden>
-            <h4 id="agent-data-title" tabindex="-1">Tanya kebutuhan Rafi</h4>
+            <h4 id="agent-data-title" tabindex="-1">Tanya kebutuhan pelanggan</h4>
             <div id="data-questions" class="data-questions">
               <div>
                 <button type="button" class="agent-secondary" data-question="quota" aria-controls="data-answer-quota" aria-expanded="false">Internetnya buat apa?</button>
@@ -668,7 +671,7 @@
               </table>
               <div class="agent-review-actions">
                 <button type="button" class="agent-primary" id="data-review">Cek paket pilihan</button>
-                <button type="button" class="agent-secondary" id="data-back">Lihat jawaban Rafi</button>
+                <button type="button" class="agent-secondary" id="data-back">Lihat jawaban pelanggan</button>
               </div>
             </div>
           </section>

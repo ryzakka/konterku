@@ -60,7 +60,7 @@ function schedulePromises() {
     promises.booking = { id: independentOrder(day, photoTime, "titipan").id, state: "offer" };
   } else if (story && day > story.day + 1) {
     // Later requests come from actual afternoon shoppers. The lampion story plays once.
-    const request = orders.find(o => !o.agentPhone && !o.warranty && o.from >= 720 && minutes < o.from);
+    const request = orders.find(o => !o.agentPhone && !o.warranty && !o.alternative && o.from >= 720 && minutes < o.from);
     if (request) promises.booking = { id: request.id, state: "offer" };
   }
 }

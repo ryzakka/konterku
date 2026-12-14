@@ -54,6 +54,7 @@ test("Setahun berjualan, jam kunjungan tidak bertabrakan dan barang punya masa p
         v.days.includes((day - 1) % 7 + 1) && !(who === "rafi" && v.where === "depan-konter") &&
         from < v.until && until > v.from);
       assert.equal(busy, false, id);
+      if (order.days) assert.ok(order.days.includes((day - 1) % 7 + 1));
       assert.ok(day - (last.get(visit.key) ?? -100) >= order.cooldown);
       end = until;
       last.set(visit.key, day);
@@ -65,6 +66,7 @@ test("Setahun berjualan, jam kunjungan tidak bertabrakan dan barang punya masa p
     const snapshot = { day, week: { ...week, plan: shift.orders.map(o => o.id) }, receipts };
     assert.deepEqual(sim.restoreIndependentShift(week, JSON.parse(JSON.stringify(snapshot))), shift);
   }
+  assert.deepEqual([...last.keys()].sort(), Object.keys(sim.catalog).filter(k => !sim.catalog[k].byRequest).sort());
   assert.equal(visitors.size, new Set(Object.values(sim.catalog).filter(n => !n.byRequest).map(n => n.who)).size);
 });
 
@@ -196,4 +198,27 @@ test("Permintaan terlambat ditolak, janji terlewat cukup sekali dan Rafi ingat",
   assert.equal(sim.counterRun.displays[0].quantity, 1);
   nextMorning(sim);
   assert.ok(sim.promisedOrder()?.state === "offer");
+});
+
+test("Dua pilihan audio, jumlah lembar yang diserahkan mengikuti harga jual", () => {
+  const sim = simulation();
+  for (const key of ["nirkabel", "dengar"]) {
+    const order = sim.independentOrder(12, 995, key);
+    assert.equal(sim.tenderFor(order, { price: 40000 }), 50000);
+    assert.equal(sim.tenderFor(order, { price: 99000 }), 100000);
+  }
+  assert.equal(sim.tenderFor(sim.catalog.pasar, { price: 95000 }), 100000);
+});
+
+test("Produk alternatif tetap memenuhi kebutuhan tanpa memicu pembelian ulang besok", () => {
+  const sim = simulation();
+  const { week } = sim.counterRun;
+  for (const key of ["pelindung", "nirkabel", "dengar"]) {
+    const order = sim.independentOrder(10, 995, key);
+    const receipts = [{customer:order.id, item:order.alternative}];
+    for (let day = 11; day < 10 + order.cooldown; day++) {
+      const shift = sim.independentShift(week, receipts, day);
+      assert.ok(!shift.orders.some(o => o.id.endsWith(":" + key)));
+    }
+  }
 });
