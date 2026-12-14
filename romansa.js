@@ -23,6 +23,9 @@ function restoreSocial(saved) {
       source: counterResidents.has(old?.source) ? old.source : null,
       detail: old?.detail === true, introduced: old?.introduced === true,
       favoriteKnown: old?.favoriteKnown === true,
+      evening: count(old?.evening?.day) && old.evening.day <= gameClock.day &&
+        [0, 1, null].includes(old.evening.choice)
+        ? { day: old.evening.day, choice: old.evening.choice } : null,
     };
   }
   const restoreSlot = slot => isCandidate(slot?.id) && count(slot.day) >= gameClock.day &&
@@ -247,7 +250,7 @@ function separateChoice(id) {
         s.partner = null;
         s.date = s.visit = null;
         s.rumors = [];
-        Object.assign(loveRecord(id), { ex: true, issue: null, pauseUntil: gameClock.day + 2, introduced: false });
+        Object.assign(loveRecord(id), { ex: true, issue: null, pauseUntil: gameClock.day + 2, introduced: false, evening: null });
         writeLoveMail(id, "ex", false);
         return loveReply(id, "Aku mengerti. Terima kasih untuk waktu kita. Aku perlu sendiri dulu.", "cemberut", changeRomance(id, -2));
       } },
@@ -365,6 +368,10 @@ function relationshipHint(id) {
   if (s.date?.id === id) return meetingLabel(meetingSlot(s.date));
   if (recipientAffinity(id) < 2) return "Ngobrol atau beri hadiah hingga keakraban 2.";
   if (!romanceLevel(id)) return "Sampaikan ketertarikan saat menyapa.";
+  if (s.partner && eveningStories[id]) {
+    if (romanceLevel(id) < 5) return "Capai romansa 5 untuk membuka waktu berdua di kost.";
+    if (p.evening?.day !== gameClock.day) return "Cek Pesan mulai pukul 19.30 saat kalian bebas untuk bertemu di kost.";
+  }
   if (s.partner) return "Kalian bisa membuat janji kencan lagi.";
   const remaining = loveStories[id].datesNeeded - p.dates;
   if (remaining > 0) return `Sebelum menyatakan cinta, jalani ${remaining} kencan lagi dan capai romansa 3.`;

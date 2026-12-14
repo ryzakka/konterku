@@ -11,9 +11,6 @@ const streetMoments = {
       ["bayu2", 0, ["Sudah berhenti. Terima kasih. Kaus sama kemeja saya sampai bisa diperas begini.",
         "Potnya sudah penuh! Nah, kerannya sudah saya tutup. Untung jemuran sebelah selamat."]],
       ["bayu2", 1, "Biasanya orang panggil saya kalau ada yang bocor. Kali ini tolong rahasiakan siapa pelakunya, ya."],
-      ["bayu3", 0, "Untung ada celana lari di tas. Sebentar, saya cek dulu… kunci kost masih di celana yang tadi."],
-      ["bayu3", 1, ["Beres. Besok kalau saya menyiram lagi, kamu pegang kerannya, ya? Saya lebih percaya kamu.",
-        "Tadi kamu cepat juga mikirnya. Cuma… kalau besok bunganya tumbuh setinggi genteng, kita berdua yang tanggung jawab."]],
     ],
     recall: ["Kerannya sudah saya cek dua kali. Tadi kamu sigap sekali menutupnya.",
       "Saya masih kepikiran pot yang kita siram. Untung ada lubang di bawahnya."],
@@ -33,46 +30,12 @@ const streetMoments = {
     recall: ["Tisu yang waktu itu kamu kasih masih kusimpan satu di saku. Buat jaga-jaga.",
       "Kopi Ujung Meja… makin dipikir, makin cocok buat nama menu, ya?"],
   },
-  yusuf: {
-    label: "Lagi cari apa di saku seragammu?",
-    askAt: 1,
-    answers: ["Coba cek bagian dalam seragammu.", "Tadi kamu peluk kardus label, kan?"],
-    beats: [
-      ["yusuf1", 0, "Ada satu label harga yang hilang. Kalau ketemu tulisan “Rp2.500”, bilang aku, ya."],
-      ["yusuf1", 1, "Sudah kucek rak, troli, meja kasir… Kok tiap aku jalan ada bunyi kertas?"],
-      ["yusuf2", 0, ["Kok kamu bisa kepikiran? Tuh, ada yang nempel di lipatan kaus.",
-        "Iya! Aku ingat sekarang. Kardusnya kebuka, kutahan begini. Nah, ketemu!"]],
-      ["yusuf2", 1, ["Pantas Vina tadi tanya aku lagi diskon apa. Besok aku cek seragam sebelum cek rak.",
-        "Satu swalayan kuhafal isinya, tapi kamu yang hafal gerak-gerikku. Makasih, ya."]],
-    ],
-    recall: ["Aku sudah cek lipatan kaus. Hari ini aku bebas label harga.",
-      "Tadi aku bawa kardus pakai troli. Jadi nggak ada lagi label yang ikut pulang."],
-  },
-  gilang: {
-    label: "Boleh ikut sesi latihan singkat?",
-    askAt: 2,
-    answers: ["Aku hitung. Kamu yang kasih contoh.", "Kita coba bareng, pelan-pelan."],
-    beats: [
-      ["gilang1-mulainakalmelepas", 0, "Boleh. Tunggu, kemejaku kusampirkan dulu di bangku. Kamu sudah pemanasan?"],
-      ["gilang1-mulainakalmelepas", 1, "Hari ini ada tantangan dua hitungan. Rekorku kemarin cuma satu."],
-      ["gilang2", 0, "Soalnya aku harus bisa push-up sambil menahan tawa. Kamu mau bantu gimana?"],
-      ["gilang2", 1, ["Oke, aku ikut hitunganmu. Jangan tiba-tiba bilang satu setengah, ya.",
-        "Sepakat. Kalau capek, kita berhenti. Nggak ada yang disuruh muter lapangan."]],
-      ["gilang3", 0, "Satu…"],
-      ["gilang3", 1, ["Dua! Aku lihat bibirmu tadi sudah mau bilang “setengah”.",
-        "Dua! Tadi tangan kita maju barengan. Kayak dua cicak balapan."]],
-      ["gilang1-selesailegamemakai", 1, "Hahaha! Untung ketawanya setelah hitungan kedua. Sebentar, kupakai lagi kemejaku."],
-      ["gilang1-selesailegamemakai", 0, ["Besok kamu jadi penghitung resmi, ya? Aku mau coba sampai tiga.",
-        "Baru kali ini latihan sesingkat itu bikin aku pengin cepat-cepat ketemu lagi."]],
-    ],
-    recall: ["Nah, penghitung resmiku datang. Dua hitungan tadi sah, kan?",
-      "Partner balapan cicakku! Aku masih ketawa kalau ingat gerakan kita."],
-  },
 };
 
 function streetMomentFor(id, visit) {
   const story = streetMoments[id];
   if (!story || !visit.moment || visit.social || visit.counterStop || loveRecord(id).issue) return {};
+  if (id === "bayu" && (!canCourt(id) || romanceLevel(id) < 3)) return {};
   const record = giftProgress.residents[id];
   if (record.momentDay === gameClock.day) return { recall: story.recall[record.momentChoice] };
   return { moment: story };
@@ -86,4 +49,90 @@ function finishStreetMoment(id, choice, line) {
   const result = answerSmallTalk(id, line);
   if (!result.effect) saveShift();
   return result;
+}
+
+// Undangan malam terpisah dari jadwal jalan dan ingatan obrolan di luar.
+const eveningStories = {
+  bayu: {
+    invitation: "Baru selesai lari. Boleh mampir ke kost? Saya bawa lagu yang dulu kita dengar di warung.",
+    greeting: "Tadi saya hampir bilang mau cek lampu. Padahal saya cuma kangen. Masih mau dengar lagunya?",
+    label: "Mau. Duduk dekat aku, ya.",
+    askAt: 0,
+    answers: ["Boleh aku bersandar di bahumu?", "Ceritakan kenapa kamu suka lagu ini."],
+    beats: [
+      ["bayu3", 0, "Nah, ini lagunya. Satu earphone buat kamu, satu buat saya. Eh, kok gitarnya cuma terdengar di sebelah sini?"],
+      ["bayu3", 1, ["Sini. Kalau kamu bersandar begini, saya rela kehilangan bagian gitar tiap malam.",
+        "Waktu di warung, kamu ikut nyanyi pelan sekali. Sekarang kalau lagunya diputar, yang saya tunggu malah suaramu."]],
+    ],
+    recall: ["Bahu saya masih kosong kalau nanti kamu ingin mendengarkan lagu lagi.",
+      "Pagi ini lagunya diputar di warung. Saya ikut nyanyi bagianmu."],
+  },
+  yusuf: {
+    invitation: "Boleh ke kost malam ini? Ada sesuatu yang dari tadi kusimpan di saku seragam.",
+    greeting: "Aku sudah latihan ngomong sepanjang jalan. Sekarang malah lupa kalimat pertama. Boleh aku duduk di sini?",
+    label: "Sini, aku mau dengar.",
+    askAt: 1,
+    answers: ["Bacakan pelan-pelan, ya.", "Boleh kusimpan dan kubaca besok pagi?"],
+    beats: [
+      ["yusuf1", 0, "Aku tulis di belakang struk belanja. Jangan ketawa kalau ada harga sabun di baliknya."],
+      ["yusuf1", 1, "Isinya daftar hal kecil yang bikin aku jatuh hati sama kamu. Mau tahu yang pertama?"],
+      ["yusuf2", 0, ["Sebentar, aku gugup sampai meremas ujung kaus. Yang pertama… kamu selalu menunggu aku selesai bicara.",
+        "Boleh. Aku selipkan di dekat bantalmu. Rasanya besok aku yang bakal bangun duluan, nunggu balasanmu."]],
+      ["yusuf2", 1, ["Tuh, kamu melakukannya lagi. Rasanya aku bisa cerita apa saja kalau kita berdua begini.",
+        "Satu bocoran saja. Yang terakhir kutulis tadi, waktu kamu bilang mau menemuiku."]],
+    ],
+    recall: ["Nomor dua di daftar itu caramu tersenyum waktu aku mulai salah tingkah.",
+      "Sudah baca surat kecilku? Aku baru sadar ada satu hal lagi yang ingin kutambahkan."],
+  },
+  gilang: {
+    invitation: "Hari ini aku sudah ketemu banyak orang. Sekarang aku cuma pengin ketemu kamu. Boleh mampir ke kost?",
+    greeting: "Di lapangan aku bisa ngomong di depan semua orang. Giliran berdua begini malah deg-degan. Mau temani aku sebentar?",
+    label: "Iya. Malam ini kita santai saja.",
+    askAt: 2,
+    answers: ["Sini, peluk aku sebentar.", "Pegang tanganku saja, ya."],
+    fadeAt: 6,
+    beats: [
+      ["gilang1-mulainakalmelepas", 0, "Kemejaku basah kena gerimis. Boleh kutaruh di sandaran kursi?"],
+      ["gilang1-mulainakalmelepas", 1, "Tahu nggak, biasanya aku sengaja lewat depan konter sehabis latihan. Padahal jalan pulangku lebih dekat lewat pos."],
+      ["gilang2", 0, "Aku selalu berharap kamu masih di sana. Sekarang aku di sini… boleh lebih dekat?"],
+      ["gilang2", 1, ["Sini. Kalau kamu dengar jantungku, pura-pura nggak dengar, ya.",
+        "Boleh. Aku senang kamu bilang apa yang bikin kamu nyaman."]],
+      ["gilang3", 0, "Eh, tunggu dulu. Ada sesuatu di bawah meja. Foto kita waktu di taman!"],
+      ["gilang3", 1, ["Lihat, di foto ini aku masih kaku banget. Sekarang malah nggak mau lepas dari pelukanmu.",
+        "Di sini tangan kita juga hampir bersentuhan. Waktu itu aku nggak berani bilang pengin menggenggamnya."]],
+      ["gilang1-selesailegamemakai", 1, "Kemejaku sudah kering. Kok bisa, ya, tahu-tahu sudah waktunya pulang?"],
+      ["gilang1-selesailegamemakai", 0, ["Besok kalau aku lewat konter, aku boleh mampir minta satu pelukan lagi?",
+        "Makasih sudah genggam tanganku. Besok jalan berdua ke taman lagi, yuk."]],
+    ],
+    recall: ["Tadi aku lewat pos. Rasanya pengin putar balik ke konter buat menagih pelukan.",
+      "Aku lewat taman tadi. Bangku tempat kita foto masih kosong. Jadi ingat tanganmu di tanganku."],
+  },
+};
+
+const eveningStart = 19 * 60 + 30;
+
+function eveningInvitation(id) {
+  const { partner, date, visit } = giftProgress.social;
+  if (!eveningStories[id] || partner !== id || !canCourt(id) || romanceLevel(id) !== 5) return null;
+  if (gameClock.minutes < eveningStart || gameClock.minutes >= latestHour ||
+      date?.day === gameClock.day || visit?.day === gameClock.day ||
+      loveRecord(id).evening?.day === gameClock.day) return null;
+  return eveningStories[id];
+}
+
+function eveningMemory(id) {
+  const last = loveRecord(id).evening;
+  if (!last || !eveningStories[id] || giftProgress.social.partner !== id || !canCourt(id)) return "";
+  if (last.choice === null) return last.day === gameClock.day ? "Oke, istirahat dulu, ya. Kita cari waktu lain." : "";
+  if (last.day === gameClock.day) return "Sudah sampai rumah. Makasih untuk waktu kita malam ini.";
+  if (last.day === gameClock.day - 1) return eveningStories[id].recall[last.choice];
+  return "";
+}
+
+function recordEvening(id, choice) {
+  if (!eveningInvitation(id)) return;
+  const p = loveRecord(id);
+  p.evening = { day: gameClock.day, choice };
+  if (choice !== null) p.contact = gameClock.day;
+  saveShift();
 }

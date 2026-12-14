@@ -10,6 +10,15 @@ Buka **Pesan → Pribadi** lewat ikon amplop atau tombol **M**. Pilih nama untuk
 4. Buat janji lewat **Tentang kita…** atau **Pesan → Pribadi**. Periksa hari, tempat, dan jam. Pada hari pertemuan, tombol tunggu memajukan jam seluruh gim, termasuk giliran pelanggan. Pilih jawaban dalam adegan supaya kencan tercatat.
 5. Untuk menyatakan cinta, capai romansa 3 dan selesaikan 1–3 kencan sesuai kandidat. Lihat syarat yang tersisa di kontaknya. Hanya satu pasangan resmi dan satu janji kencan aktif pada satu waktu.
 
+## Waktu berdua di kost
+
+Untuk versi uji, undangan malam tersedia untuk **Bayu, Gilang, dan Yusuf**. Pilih pasangan resmi dan capai romansa **5/5**. Saat hubungan sedang baik dan tidak ada janji kencan atau kunjungan aktif hari itu, buka **Pesan → Pribadi → nama pasangan** mulai **19.30** hingga sebelum **23.00**.
+
+- Pilih **Terima dan ke kost sekarang** untuk langsung berpindah ke kost. Kamu bisa melanjutkan percakapan atau memilih istirahat.
+- Memilih **Lain kali, ya** menunda undangan malam itu tanpa mengurangi hati. Tombol **×** menutup adegan yang sedang berlangsung. Kamu bisa mencoba lagi jika belum mencapai kalimat terakhir.
+- Setelah selesai, tidur dan buka kontak pasangan keesokan harinya untuk membaca pesan sesuai jawabanmu. Pilihan tersimpan di slot permainan.
+- Di luar kost, insiden selang Bayu tersedia saat romansa minimal 3/5 dan kamu masih bisa mendekatinya. Insiden kopi Rangga tetap tersedia sejak awal. Keduanya mengikuti jadwal kerja.
+
 ## Saat hubungan renggang
 
 - Batalkan lewat Pesan sebelum waktu habis. Jika kamu mangkir, sapa dia lagi untuk membicarakannya.

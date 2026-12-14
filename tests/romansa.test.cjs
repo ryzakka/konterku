@@ -274,19 +274,29 @@ test("Obrolan tersimpan per warga dan rekomendasi tepat menambah keakraban", () 
 test("Semua pose momen tersedia berpasangan dan mengikuti jadwal warga", () => {
   const c = sim();
   const sheets = new Map();
+  const moments = [];
+  c.changeRomance("bayu", 3);
   for (const [id, resident] of c.roster) {
     for (const visit of resident.visits) {
       const { moment } = c.streetMomentFor(id, visit);
       assert.equal(Boolean(moment), Boolean(visit.moment), id);
-      if (!moment) continue;
-      assert.ok(moment.askAt < moment.beats.length - 1);
-      assert.equal(moment.answers.length, 2);
-      for (const [name, frame, line] of moment.beats) {
-        assert.ok(name.startsWith(id));
-        if (Array.isArray(line)) assert.equal(line.length, moment.answers.length);
-        if (!sheets.has(name)) sheets.set(name, new Set());
-        sheets.get(name).add(frame);
-      }
+      if (moment) moments.push([id, moment]);
+    }
+  }
+  c.gameClock.minutes = 1170;
+  for (const id of ["bayu","yusuf","gilang"]) {
+    c.social().partner = id;
+    c.changeRomance(id, 5);
+    moments.push([id, c.eveningInvitation(id)]);
+  }
+  for (const [id, moment] of moments) {
+    assert.ok(moment.askAt < moment.beats.length - 1);
+    assert.equal(moment.answers.length, 2);
+    for (const [name, frame, line] of moment.beats) {
+      assert.ok(name.startsWith(id));
+      if (Array.isArray(line)) assert.equal(line.length, moment.answers.length);
+      if (!sheets.has(name)) sheets.set(name, new Set());
+      sheets.get(name).add(frame);
     }
   }
   const folder = path.join(__dirname, "..", "assets", "warga", "momen");
@@ -298,7 +308,8 @@ test("Semua pose momen tersedia berpasangan dan mengikuti jadwal warga", () => {
 test("Pilihan momen tersimpan, menghormati konflik dan berbagi batas obrolan harian", () => {
   for (const choice of [0, 1]) {
     const c = sim();
-    for (const id of ["bayu", "rangga", "yusuf", "gilang"]) {
+    c.changeRomance("bayu", 3);
+    for (const id of ["bayu", "rangga"]) {
       const visit = c.roster.get(id).visits.find(v => v.moment);
       const { moment } = c.streetMomentFor(id, visit);
       assert.ok(moment);
@@ -313,9 +324,88 @@ test("Pilihan momen tersimpan, menghormati konflik dan berbagi batas obrolan har
       assert.equal(c.streetMomentFor(id, visit).moment, undefined);
       c.answerSmallTalk(id, "Pagi!");
       assert.equal(c.recipientAffinity(id), .5);
-      assert.equal(c.romanceLevel(id), 0);
+      assert.equal(c.romanceLevel(id), id === "bayu" ? 3 : 0);
       c.gameClock.day++;
       assert.ok(c.streetMomentFor(id, visit).moment);
     }
+  }
+});
+
+test("Momen jalan tidak membuka pose privat, termasuk pada simpanan versi lama", () => {
+  const c = sim();
+  c.restoreGiftProgress({ residents: {
+    yusuf: { momentDay: 1, momentChoice: 1 }, gilang: { momentDay: 1, momentChoice: 0 },
+    bayu: { romanceUnits: 5 },
+  } });
+  const bayu = c.roster.get("bayu").visits[0];
+  assert.ok(!c.streetMomentFor("bayu", bayu).moment);
+  c.changeRomance("bayu", .5);
+  assert.deepEqual([...new Set(c.streetMomentFor("bayu", bayu).moment.beats.map(b => b[0]))], ["bayu1", "bayu2"]);
+  for (const id of ["yusuf", "gilang"]) {
+    assert.equal(c.eveningMemory(id), "");
+    for (const visit of c.roster.get(id).visits) {
+      const { moment, recall } = c.streetMomentFor(id, visit);
+      assert.equal(moment, undefined);
+      assert.equal(recall, undefined);
+    }
+  }
+});
+
+test("Undangan kost hanya untuk pasangan lima hati yang sedang bebas", () => {
+  for (const id of ["bayu", "gilang", "yusuf"]) {
+    const c = sim();
+    c.gameClock.minutes = 1170;
+    c.changeRomance(id, 5);
+    assert.equal(c.eveningInvitation(id), null);
+    c.social().partner = "nara";
+    assert.equal(c.eveningInvitation(id), null);
+    c.social().partner = id;
+    c.changeRomance(id, -.5);
+    assert.equal(c.eveningInvitation(id), null);
+    c.changeRomance(id, .5);
+    c.gameClock.minutes = 1169;
+    assert.equal(c.eveningInvitation(id), null);
+    c.gameClock.minutes = 1170;
+    for (const key of ["date", "visit"]) {
+      c.social()[key] = { id, day: 1 };
+      assert.equal(c.eveningInvitation(id), null);
+      c.social()[key] = null;
+    }
+    c.loveRecord(id).issue = "jealous";
+    assert.equal(c.eveningInvitation(id), null);
+    c.loveRecord(id).issue = null;
+    c.loveRecord(id).pauseUntil = 2;
+    assert.equal(c.eveningInvitation(id), null);
+    c.gameClock.day = 2;
+    assert.ok(c.eveningInvitation(id));
+    c.gameClock.minutes = 1380;
+    assert.equal(c.eveningInvitation(id), null);
+  }
+});
+
+test("Menunda bebas penalti, ingatan besok mengikuti pilihan dan bertahan setelah reload", () => {
+  for (const id of ["bayu", "gilang", "yusuf"]) for (const choice of [0,1]) {
+    const c = sim(choice ? "arga" : "alya");
+    c.gameClock.minutes = 1190;
+    c.social().partner = id;
+    c.changeRomance(id, 5);
+    c.recordEvening(id, null);
+    c.reload();
+    assert.equal(c.romanceLevel(id), 5);
+    assert.equal(c.eveningInvitation(id), null);
+    assert.equal(c.loveRecord(id).contact, 0);
+    c.gameClock.day++;
+    const story = c.eveningInvitation(id);
+    c.recordEvening(id, choice);
+    c.reload();
+    assert.equal(c.eveningInvitation(id), null);
+    assert.equal(c.loveRecord(id).contact, 2);
+    c.gameClock.day++;
+    c.gameClock.minutes = 420;
+    c.morningLetters();
+    c.reload();
+    assert.equal(c.eveningMemory(id), story.recall[choice]);
+    c.separateChoice(id).next().choices.end.action();
+    assert.equal(c.eveningMemory(id), "");
   }
 });

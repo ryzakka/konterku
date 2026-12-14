@@ -242,6 +242,7 @@ for (const tab of inbox.querySelectorAll("[data-channel]")) {
 
 function socialReminder() {
   const s = giftProgress.social;
+  if (eveningInvitation(s.partner)) return `Undangan malam dari ${personName(s.partner)}`;
   const plan = s.date ?? s.visit;
   if (plan) return `${personName(plan.id)} · ${meetingLabel(meetingSlot(plan, !s.date))}`;
   const sender = candidates.find(id => loveRecord(id).unread);
@@ -309,10 +310,31 @@ function meetFromInbox(id, plan) {
   openResidentDialog();
 }
 
+function acceptEvening(id) {
+  const story = eveningInvitation(id);
+  if (!story) return renderMessages();
+  inbox.close();
+  if (!counterScreen.hidden) leaveCounter();
+  const x = 480;
+  showScene("rumah-pemain", 0, performance.now(), worldX(x));
+  openResidentCinematic({
+    resident: counterResidents.get(id), visit: { social: "evening", name: "Kost pemain" }, x,
+  }, {
+    line: story.greeting, showRelationship: true,
+    choices: {
+      together: { label: story.label, moment: story },
+      later: { label: "Aku mau istirahat dulu.", action: () => {
+        recordEvening(id, null);
+        return { line: eveningMemory(id) };
+      } },
+    },
+  });
+}
+
 function renderContacts() {
   const s = giftProgress.social;
   if (!openContact) {
-    const rank = id => s.date?.id === id ? 6 : s.visit?.id === id ? 5 : loveRecord(id).unread ? 4 :
+    const rank = id => eveningInvitation(id) ? 7 : s.date?.id === id ? 6 : s.visit?.id === id ? 5 : loveRecord(id).unread ? 4 :
       s.partner === id ? 3 : loveRecord(id).issue ? 2 : romanceLevel(id) ? 1 : 0;
     const list = [...candidates].sort((a, b) => rank(b) - rank(a) || loveRecord(b).sent - loveRecord(a).sent ||
       recipientAffinity(b) - recipientAffinity(a) || personName(a).localeCompare(personName(b)));
@@ -333,11 +355,12 @@ function renderContacts() {
       status.textContent = loveStage(id);
       name.append(status);
       const text = document.createElement("p");
-      text.textContent = s.date?.id === id ? meetingLabel(meetingSlot(s.date)) :
-        personalText(id) || meetingLabel(nextContactVisit(id));
+      const invitation = eveningInvitation(id);
+      text.textContent = invitation?.invitation || (s.date?.id === id ? meetingLabel(meetingSlot(s.date)) :
+        eveningMemory(id) || personalText(id) || meetingLabel(nextContactVisit(id)));
       body.append(name, text);
       row.append(avatar, body);
-      row.classList.toggle("unread", loveRecord(id).unread);
+      row.classList.toggle("unread", Boolean(invitation || loveRecord(id).unread));
       row.addEventListener("click", () => {
         openContact = id;
         loveRecord(id).unread = false;
@@ -351,7 +374,22 @@ function renderContacts() {
   const id = openContact;
   const p = loveRecord(id);
   const plan = s.date?.id === id ? s.date : s.visit?.id === id ? s.visit : null;
-  addMessage(id, personalText(id) || counterResidents.get(id).line);
+  const backToContacts = () => { openContact = null; renderMessages(); };
+  const invitation = eveningInvitation(id);
+  const memory = eveningMemory(id);
+  if (memory) addMessage(id, memory);
+  if (invitation) {
+    addMessage(id, invitation.invitation);
+    contactNote(describeRelationship(id));
+    contactNote("Kost pemain · Malam ini hingga sebelum 23.00");
+    messageAction("Terima dan ke kost sekarang", () => acceptEvening(id), true);
+    messageAction("Lain kali, ya", () => { recordEvening(id, null); renderMessages(); });
+    messageAction("Kembali ke kontak", backToContacts);
+    return;
+  }
+  if (plan || p.mail === "invite" || !memory) {
+    addMessage(id, personalText(id) || counterResidents.get(id).line);
+  }
   contactNote(describeRelationship(id));
   if (!plan) contactNote(relationshipHint(id));
   if (p.favoriteKnown) {
@@ -395,5 +433,5 @@ function renderContacts() {
       if (p.mail === "invite") messageAction("Belum bisa, lain kali ya", () => saveReply(() => writeLoveMail(id, "decline", false)));
     }
   }
-  messageAction("Kembali ke kontak", () => { openContact = null; renderMessages(); });
+  messageAction("Kembali ke kontak", backToContacts);
 }

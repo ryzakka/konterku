@@ -89,7 +89,7 @@ function openResidentCinematic({ resident, visit, x }, conversation) {
   const meeting = document.querySelector("#cinematic-meeting");
   meeting.hidden = !visit?.social;
   if (visit?.social) {
-    const title = visit.social === "date" ? `Kencan ke-${loveRecord(resident.id).dates + 1}` : "Mampir ke konter";
+    const title = visit.social === "evening" ? "Waktu berdua" : visit.social === "date" ? `Kencan ke-${loveRecord(resident.id).dates + 1}` : "Mampir ke konter";
     meeting.textContent = `${title} · ${formatGameTime(gameClock.minutes)}
 ${visit.name}`;
   }
@@ -156,7 +156,7 @@ function showCinematicAnswers() {
     conversation.renderAnswers(cinematicAnswers, showCinematicReaction);
   } else {
     renderDialogueAnswers(cinematicAnswers, conversation.choices, (_id, answer) => {
-      if (answer.moment) startStreetMoment(answer.moment);
+      if (answer.moment) startResidentMoment(answer.moment);
       else if (answer.close) closeCinematic(answer.action);
       else if (answer.next) {
         cinematic.conversation = answer.next();
@@ -177,7 +177,7 @@ function closeCinematic(afterClose) {
 
 cinematicNext.addEventListener("click", () => {
   if (residentCinematic.dataset.beat === "opening") showCinematicAnswers();
-  else if (residentCinematic.dataset.beat === "moment") advanceStreetMoment();
+  else if (residentCinematic.dataset.beat === "moment") advanceResidentMoment();
   else closeCinematic();
 });
 
@@ -198,7 +198,12 @@ residentCinematic.addEventListener("close", () => {
 
 // Muat hanya lembar milik adegan yang dipilih. Potret lama tetap terlihat
 // sampai gambar berikutnya siap, termasuk pada koneksi lambat.
-function startStreetMoment(story) {
+function startResidentMoment(story) {
+  const privateVisit = story === eveningStories[cinematic.resident];
+  if (privateVisit && (cinematic.location.id !== "rumah-pemain" || eveningInvitation(cinematic.resident) !== story)) {
+    closeCinematic();
+    return;
+  }
   const sheets = new Map();
   for (const [name] of story.beats) {
     if (sheets.has(name)) continue;
@@ -206,12 +211,12 @@ function startStreetMoment(story) {
     image.src = `assets/warga/momen/${name}.webp`;
     sheets.set(name, image.decode().then(() => image, () => null));
   }
-  cinematic.moment = { story, sheets, step: 0 };
+  cinematic.moment = { story, sheets, step: 0, privateVisit };
   cinematicGift.hidden = true;
-  advanceStreetMoment();
+  advanceResidentMoment();
 }
 
-async function advanceStreetMoment() {
+async function advanceResidentMoment() {
   const active = cinematic;
   const state = active.moment;
   const { step, story, sheets } = state;
@@ -222,6 +227,12 @@ async function advanceStreetMoment() {
   const image = await sheets.get(name);
   if (cinematic !== active || !residentCinematic.open) return;
 
+  if (step === story.fadeAt && !motionPreference.matches) {
+    const stage = residentCinematic.querySelector(".cinematic-stage");
+    await stage.animate([{ opacity: 1 }, { opacity: 0 }], 350).finished;
+    if (cinematic !== active || !residentCinematic.open) return;
+    stage.animate([{ opacity: 0 }, { opacity: 1 }], 450);
+  }
   if (image) {
     image.className = "moment-sheet";
     image.alt = "";
@@ -243,11 +254,16 @@ async function advanceStreetMoment() {
     const choices = story.answers.map(label => ({ label }));
     renderDialogueAnswers(cinematicAnswers, choices, key => {
       state.choice = Number(key);
-      advanceStreetMoment();
+      advanceResidentMoment();
     });
     cinematicAnswers.querySelector("button").focus({ preventScroll: true });
   } else if (state.step === story.beats.length) {
-    showCinematicReaction(finishStreetMoment(active.resident, state.choice, line));
+    if (state.privateVisit) {
+      recordEvening(active.resident, state.choice);
+      showCinematicReaction({ line });
+    } else {
+      showCinematicReaction(finishStreetMoment(active.resident, state.choice, line));
+    }
   } else {
     residentCinematic.dataset.beat = "moment";
     cinematicNextLabel.textContent = "Lanjut";

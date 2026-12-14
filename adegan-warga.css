@@ -349,7 +349,7 @@
   #resident-cinematic[data-moment] .cinematic-portrait { left:22%; width:min(43vw,60dvh); }
   #resident-cinematic[data-moment="gilang3"] .cinematic-portrait { width:min(43vw,70dvh); }
 }
-/* Turunkan pandangan ke permukaan lapangan saat Gilang bertumpu. */
+/* Turunkan pandangan ke lantai saat Gilang bertumpu. */
 #resident-cinematic[data-moment="gilang3"] .cinematic-location {
   transform-origin:50% 100%;
   transform:scale(2.4);
