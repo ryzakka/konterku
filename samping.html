@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="style.css">
   <script src="sprites.js" defer></script>
   <script src="side-environment.js" defer></script>
+  <script src="waktu.js" defer></script>
   <script src="samping.js" defer></script>
 </head>
 <body>
@@ -34,7 +35,7 @@
       <section class="stage" aria-label="Area uji jalan tampak samping">
         <div class="scene side-scene">
           <canvas id="world" width="960" height="540" aria-label="Jalan tampak samping di depan konter pulsa"></canvas>
-          <div class="scene-label"><span aria-hidden="true"></span><b id="scene-name">Gang Konter</b><span id="game-day" class="scene-day" role="status">Hari 1</span></div>
+          <div class="scene-label"><span aria-hidden="true"></span><b id="scene-name">Gang Konter</b><span id="game-day" data-game-day class="scene-day" role="status">Hari 1</span></div>
           <button class="inspect" id="shortcut" type="button" hidden aria-keyshortcuts="E"><kbd>E</kbd> <span>Lewat gang pintas</span></button>
           <div class="status"><strong id="player-name">Alya</strong><span id="movement">Memuat adegan…</span></div>
         </div>

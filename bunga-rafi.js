@@ -35,7 +35,7 @@ function witnessRafiFlower(product, recipient) {
   const tatik = nearby.find(actor => actor.resident.id === "bu-tatik");
   if (!rafi || !tatik || Math.abs(tatik.x - rafi.x) > 170 || !positionNear(player.x, tatik.x, 145)) return false;
 
-  giftProgress.flowerRumor = { flower: product.id, seenOn: gameDay, heardOn: null, discussed: false };
+  giftProgress.flowerRumor = { flower: product.id, seenOn: gameClock.day, heardOn: null, discussed: false };
   return true;
 }
 
@@ -45,13 +45,13 @@ function passFlowerRumor(before, after) {
 
   const tatik = residents.find(resident => resident.id === "bu-tatik");
   const meeting = tatik.visits.find(visit => visit.where === "lapangan");
-  if (before >= meeting.from || after < meeting.from || currentResidentVisit(tatik, gameDay, meeting.from) !== meeting) return;
+  if (before >= meeting.from || after < meeting.from || currentResidentVisit(tatik, gameClock.day, meeting.from) !== meeting) return;
 
   const nara = residents.find(resident => resident.id === "nara");
-  if (currentResidentVisit(nara, gameDay, meeting.from)?.where !== meeting.where) return;
+  if (currentResidentVisit(nara, gameClock.day, meeting.from)?.where !== meeting.where) return;
 
-  rumor.heardOn = gameDay;
-  saveShift();
+  rumor.heardOn = gameClock.day;
+  return true;
 }
 
 function flowerRumorReady() {

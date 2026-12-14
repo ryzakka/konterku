@@ -14,6 +14,7 @@
   <link rel="stylesheet" href="adegan-warga.css">
   <script src="sprites.js" defer></script>
   <script src="side-environment.js" defer></script>
+  <script src="waktu.js" defer></script>
   <script src="samping.js" defer></script>
   <script src="warga-data.js" defer></script>
   <script src="rafi.js" defer></script>
@@ -99,7 +100,7 @@
             <img class="location-icon" src="assets/ui/icons/48/peta.png" alt="">
             <div class="location-copy">
               <span id="scene-name" aria-live="polite">Gang Konter</span>
-              <div class="scene-day"><span id="game-day" role="status">Hari 1</span><time id="resident-clock">07:00</time></div>
+              <div class="scene-day"><span id="game-day" data-game-day role="status">Hari 1</span><time id="resident-clock" data-game-time>07:00</time></div>
               <span id="scene-intro" class="visually-hidden"></span>
             </div>
           </div>
@@ -172,6 +173,7 @@
       <header class="counter-header">
         <div class="counter-heading">
           <h2 id="counter-title" tabindex="-1">Jaga Konter</h2>
+          <p class="counter-time"><span data-game-day>Hari 1</span> · <time data-game-time>07:00</time></p>
           <span id="counter-queue" class="counter-queue" role="status"></span>
         </div>
         <dl class="counter-balances">
@@ -553,7 +555,7 @@
   <dialog class="agent-phone" id="agent-phone" aria-label="HP agen">
     <div class="agent-screen">
       <div class="agent-system">
-        <span id="agent-clock" aria-label="Jam"></span>
+        <time id="agent-clock" data-game-time aria-label="Jam">07:00</time>
         <span class="agent-camera" aria-hidden="true"></span>
         <span class="agent-signal" aria-label="Sinyal 4G dan baterai">4G <i aria-hidden="true"></i></span>
       </div>
