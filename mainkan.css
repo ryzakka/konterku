@@ -119,10 +119,6 @@
 .pause-menu h2 { margin:0 0 4px; }
 .pause-motion { color:var(--sage); font-size:.85rem; display:flex; gap:8px; align-items:center; min-height:44px; }
 .pause-motion input { accent-color:var(--gold); }
-.story-progress {
-  grid-column:1/-1; justify-self:start; max-width:min(420px,100%); margin:0;
-  padding:6px 10px; color:var(--gold); background:var(--ui-plate); border-radius:8px; font-size:.78rem;
-}
 
 .ui-icon { display:inline-block; flex:none; width:22px; height:22px; object-fit:contain; vertical-align:middle; }
 .icon-label { display:inline-flex; align-items:center; gap:6px; }

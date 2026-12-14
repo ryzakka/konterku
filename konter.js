@@ -891,6 +891,7 @@ function readShiftSave(slot) {
 
 function saveShift() {
   if (!playing || activeSaveSlot === null) return;
+  updateMissionTracker();
   const { cash, float, stock, receipts, warrantyIndex, restockSpent, displays, drawer } = counterRun;
   try {
     localStorage.setItem(`${shiftSaveKey}.${activeSaveSlot}`, JSON.stringify({
@@ -898,6 +899,7 @@ function saveShift() {
       warrantyIndex, restockSpent, displays, drawer,
       lanterns: { state: lanternStory, hung: [...hungLanterns] },
       gifts: giftProgress,
+      missions: missionProgress,
     }));
   } catch {
     // Browsers may disable local storage. The current session remains playable.
@@ -961,6 +963,7 @@ function openCounter() {
   counterScreen.hidden = false;
   closeCashierView(false);
   showShelfFace(false, false, false);
+  recordCounterOpening();
   counterHeading.focus();
   if (customerMoment === "pending") admitCustomer();
 }
@@ -989,7 +992,7 @@ counterEntry.addEventListener("click", openCounter);
 agentShortcut.addEventListener("click", () => agentProp.click());
 leaveCounterButton.addEventListener("click", leaveCounter);
 window.addEventListener("keydown", event => {
-  if (agentPhone.open || naraDialog.open || supplier.open || event.repeat || event.altKey || event.ctrlKey || event.metaKey) return;
+  if (document.querySelector("dialog[open]") || event.repeat || event.altKey || event.ctrlKey || event.metaKey) return;
   if (!cashierView.hidden && (event.key === "Escape" ||
       (event.key === "ArrowUp" && !event.target.matches("input, select, textarea")))) {
     event.preventDefault();

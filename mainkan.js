@@ -103,6 +103,7 @@ startButton.addEventListener("click", () => {
   resetCounter();
   restoreLanternProgress();
   restoreGiftProgress();
+  restoreMissionProgress();
   saveShift();
 });
 
@@ -118,8 +119,9 @@ for (const button of saveSlots) {
     characterButtons.find(choice => choice.dataset.character === save.character).click();
     enterNeighborhood();
     restoreCounter(save);
-    restoreLanternProgress(save.lanterns);
+    restoreLanternProgress(save.lanterns, save.receipts.some(receipt => receipt.customer === "nara"));
     restoreGiftProgress(save.gifts ?? save.bread);
+    restoreMissionProgress(save.missions);
   });
 }
 

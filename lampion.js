@@ -1,6 +1,5 @@
 const storyAction = document.querySelector("#story-action");
 const storyActionLabel = storyAction.querySelector("span");
-const storyProgress = document.querySelector("#story-progress");
 const lanternDialog = document.querySelector("#lantern-dialog");
 const lanternLine = document.querySelector("#lantern-line");
 const lanternConfirm = document.querySelector("#lantern-confirm");
@@ -38,14 +37,6 @@ function updateLanternStory(location, x) {
   storyAction.hidden = action === null;
   const label = action === "meet" ? "Temui Nara" : action === "profile" ? "Profil Nara" : "Pasang lampion";
   if (storyActionLabel.textContent !== label) storyActionLabel.textContent = label;
-  const text = {
-    inactive: "",
-    invited: "Temui Nara di lapangan untuk membantu menyiapkan lampion.",
-    hanging: `Lampion terpasang · ${hungLanterns.size} / ${lanternPositions.length}`,
-    finished: "Lampion lapangan sudah menyala.",
-  }[lanternStory];
-  storyProgress.hidden = !text;
-  if (storyProgress.textContent !== text) storyProgress.textContent = text;
 }
 
 function openLanternDialog(done) {
@@ -110,7 +101,7 @@ document.addEventListener("nara-served", () => {
   if (lanternStory === "inactive") lanternStory = "invited";
   updateLanternStory(scene.id, player.x);
 });
-function restoreLanternProgress(saved) {
+function restoreLanternProgress(saved, servedNara = false) {
   const states = ["inactive", "invited", "hanging", "finished"];
   lanternStory = states.includes(saved?.state) ? saved.state : "inactive";
   hungLanterns.clear();
@@ -119,6 +110,7 @@ function restoreLanternProgress(saved) {
       if (Number.isInteger(index) && index >= 0 && index < lanternPositions.length) hungLanterns.add(index);
     }
   }
+  if (lanternStory === "inactive" && servedNara) lanternStory = "invited";
   updateLanternStory(scene.id, player.x);
 }
 
@@ -175,4 +167,4 @@ function drawLanternScene(ctx, location, time) {
   ctx.restore();
 }
 
-sideSceneProps = { update: updateLanternStory, draw: drawLanternScene };
+sideSceneProps.push({ update: updateLanternStory, draw: drawLanternScene });
