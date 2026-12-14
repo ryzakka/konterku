@@ -29,10 +29,16 @@ function setResidentTime(minutes = morning) {
   residentWait.disabled = residentMinutes === latestHour;
 }
 
+function advanceResidentTime(minutes) {
+  const before = residentMinutes;
+  setResidentTime(before + minutes);
+  if (Math.floor(before) !== Math.floor(residentMinutes)) recordRafiCounterVisit(before, residentMinutes);
+}
+
 function tickResidentTime(delta) {
   if (!playing || document.hidden || residentMinutes === latestHour) return;
   const before = Math.floor(residentMinutes / 15);
-  setResidentTime(residentMinutes + delta * 1.2);
+  advanceResidentTime(delta * 1.2);
   if (before !== Math.floor(residentMinutes / 15)) saveResidentTime();
 }
 
@@ -50,10 +56,11 @@ function saveResidentTime() {
 }
 
 residentWait.addEventListener("click", () => {
-  setResidentTime(residentMinutes + 60);
+  advanceResidentTime(60);
   saveShift();
   resumeWalk(pauseMenu);
 });
+document.addEventListener("home:before-sleep", () => advanceResidentTime(latestHour - residentMinutes));
 document.addEventListener("home:slept", () => setResidentTime());
 window.addEventListener("pagehide", saveResidentTime);
 
@@ -121,7 +128,8 @@ function openResidentDialog() {
   residentPortrait.src = residentPortraitPath(visit.portrait ?? resident.portrait);
   residentDialog.dataset.expression = "calm";
   residentTitle.textContent = resident.name;
-  residentLine.textContent = visit.line ?? resident.line;
+  residentLine.textContent = (resident.id === "rafi" && rafiFollowUp()) ||
+    (visit.counterStop && counterRun.rafiMissedOn === gameDay ? "Oh, konternya sudah tutup. Besok deh aku mampir lagi." : visit.line ?? resident.line);
   residentNext.hidden = false;
   pauseSideWalk(true);
   residentDialog.showModal();
