@@ -17,6 +17,7 @@
   <script src="waktu.js" defer></script>
   <script src="samping.js" defer></script>
   <script src="warga-data.js" defer></script>
+  <script src="relasi-warga.js" defer></script>
   <script src="rafi.js" defer></script>
   <script src="bunga-rafi.js" defer></script>
   <script src="warga.js" defer></script>
@@ -693,6 +694,7 @@
     </div>
     <dl class="nara-details">
       <div><dt>Keakraban</dt><dd id="nara-affinity"></dd></div>
+      <div><dt>Romansa</dt><dd id="nara-romance"></dd></div>
       <div><dt>Kesan</dt><dd id="nara-impression"></dd></div>
       <div><dt>Suasana hati</dt><dd id="nara-mood" class="icon-label"></dd></div>
       <div><dt>Kepercayaan</dt><dd id="nara-trust" class="icon-label"></dd></div>
@@ -743,7 +745,7 @@
         <h2 id="cinematic-name"></h2>
         <p id="cinematic-affinity" class="cinematic-affinity" role="status" hidden>
           <img src="assets/ui/adegan-nara/hati-kaca.webp" alt="">
-          <span class="visually-hidden">Keakraban Nara </span><span id="cinematic-affinity-value"></span>
+          <span id="cinematic-affinity-label"></span><span id="cinematic-affinity-value"></span>
         </p>
       </header>
       <div class="cinematic-glass">
@@ -755,6 +757,7 @@
             <span>Lanjut</span><img src="assets/ui/adegan-nara/lanjut.webp" alt="">
           </button>
         </div>
+        <p id="cinematic-relationship" hidden></p>
       </div>
     </section>
   </dialog>
