@@ -71,3 +71,23 @@
   #messages h2 { display:inline; font-size:1.25rem; margin-left:10px; }
   .message-body { padding-block:10px; }
 }
+
+.message-tabs { display:flex; gap:22px; margin:0 20px; }
+.message-tabs button {
+  font:inherit; font-size:.91rem; color:var(--sage); min-height:42px;
+  border:0; border-bottom:2px solid transparent; padding:0 4px; background:none;
+}
+.message-tabs button[aria-pressed="true"] { color:var(--gold); border-bottom-color:currentColor; }
+.message-tabs .pending::after, .contact.unread strong::after {
+  content:""; display:inline-block; margin:0 0 .12em 7px;
+  width:7px; height:7px; background:#ff9869; border-radius:50%;
+}
+.message-row.contact {
+  padding:0 0 13px; border:0; border-bottom:1px solid var(--ui-line);
+  width:100%; min-width:0; background:none; text-align:left; font:inherit; color:var(--cream);
+  grid-template-columns:50px minmax(0,1fr);
+}
+.contact small { float:right; color:#dfcab0; font-weight:400; }
+.contact p { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; color:#dbdfd9; }
+.contact:hover strong, .contact:focus-visible strong { color:white; }
+.message-choices button { white-space:normal; padding-block:9px; }

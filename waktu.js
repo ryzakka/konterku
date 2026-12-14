@@ -45,8 +45,9 @@ function advanceGameTime(minutes) {
   const visitsChanged = processIndependentVisits(before, after);
   const promiseChanged = settlePromiseTime(before, after);
   const rumorPassed = passFlowerRumor(before, after);
+  const socialChanged = advanceSocialTime(before, after);
   refreshWaitingBusinessCustomer();
-  return rafiVisited || visitsChanged || promiseChanged || rumorPassed || Math.floor(before / 15) !== Math.floor(after / 15);
+  return socialChanged || rafiVisited || visitsChanged || promiseChanged || rumorPassed || Math.floor(before / 15) !== Math.floor(after / 15);
 }
 
 function tickGameClock(frame) {
@@ -66,6 +67,7 @@ function sleepUntilMorning() {
   setGameTime(yesterday + 1);
   if (fullGameClock) {
     startCounterMorning(yesterday);
+    morningLetters();
     saveShift();
   }
 }

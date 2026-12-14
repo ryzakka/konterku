@@ -278,3 +278,30 @@
   .cinematic-sheet, .cinematic-reaction { transition:none; }
   .cinematic-affinity { animation:cinematic-affinity-fade 2.9s ease both; }
 }
+
+#cinematic-meeting {
+  position:absolute; margin:0; inset:var(--ui-top) auto auto var(--ui-left,18px);
+  white-space:pre-line; font-size:.85rem; line-height:1.5; color:var(--scene-ivory);
+  padding:3px 0 3px 13px; border-left:2px solid var(--scene-gold); text-shadow:0 1px 5px #10141c;
+}
+#cinematic-meeting::first-line { color:#ffdea1; font-weight:650; letter-spacing:.06em; }
+#resident-cinematic[data-meeting] .cinematic-stage::before {
+  background:linear-gradient(180deg,#111934df,#33294470 26%,#63313450 51%,#191e28eb 79%,#10201e),
+    radial-gradient(ellipse at 20% 48%,#ffb35c75,transparent 37%);
+}
+#resident-cinematic[data-meeting] .cinematic-location { filter:saturate(.78) brightness(.77); }
+#resident-cinematic[data-reaction] .cinematic-portrait {
+  width:min(70vw,75dvh,820px); top:7dvh;
+}
+#resident-cinematic[data-reaction] .cinematic-reaction { mask-image:linear-gradient(#000 60%,transparent 98%); }
+@media (max-aspect-ratio:4/5) {
+  #resident-cinematic[data-reaction] .cinematic-portrait { width:min(126vw,65dvh); top:10dvh; }
+  #resident-cinematic[data-reaction] .cinematic-stage::after {
+    content:""; position:absolute; z-index:1; inset:38% 0 0;
+    background:linear-gradient(transparent,#182722f5 45%,#12231f);
+  }
+}
+@media (max-height:500px) and (min-aspect-ratio:4/5) {
+  #resident-cinematic[data-reaction] .cinematic-portrait { width:min(49vw,86dvh); left:26%; top:11dvh; }
+  #cinematic-meeting { font-size:.72rem; }
+}

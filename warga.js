@@ -41,6 +41,8 @@ function effectiveResidentVisit(resident, day = gameClock.day, time = gameClock.
     if (resident.id === "rafi" && currentResidentVisit(resident, day, time)?.counterStop &&
         counterRun.rafiMissedOn !== day) return resident.visits.find(v => v.where === gang && v.patrol);
   }
+  const meeting = socialVisit(resident.id, day, time);
+  if (meeting) return meeting;
   if (resident.id === "nara" && naraAtLanternField(time)) {
     const fieldVisit = resident.visits.find(visit => visit.where === "lapangan");
     return { ...fieldVisit, x: nrStandingX, patrol: 40, walkFrom: morning };
@@ -159,6 +161,11 @@ function openResidentDialog() {
     openPhotoScene();
     return;
   }
+  const event = personalEncounter(resident.id, visit);
+  if (event) {
+    openResidentCinematic(target, event);
+    return;
+  }
   const encounter = streetEncounter(visit);
   const isNara = resident.id === "nara";
   const isRafi = resident.id === "rafi";
@@ -178,7 +185,8 @@ function openResidentDialog() {
   const [label, line] = (missedVisit || topic ? null : visit.reply ?? resident.reply)
     ?? ["Makasih sudah cerita.", "Sama-sama. Sampai ketemu lagi, ya!"];
   const romance = missedVisit || topic ? null : romanceChoice(resident.id);
-  const discussion = missedVisit || topic ? null : romanceDiscussion(resident.id);
+  const discussion = !missedVisit && !topic && isCandidate(resident.id) &&
+    (romanceLevel(resident.id) || loveRecord(resident.id).ex || giftProgress.social.partner === resident.id);
   const personality = missedVisit || topic ? null : residentPersonalities[resident.id];
   const personalReply = personality && {
     label: personality.question,
@@ -198,7 +206,7 @@ function openResidentDialog() {
       reply,
       ...(personalReply ? { personal: personalReply } : {}),
       ...(romance ? { romance } : {}),
-      ...discussion,
+      ...(discussion ? { together: { label: "Tentang kita…", next: () => relationshipMenu(resident.id) } } : {}),
       leave: {
         label: player.character === "arga" ? "Aku jalan dulu, ya." : "Aku pamit dulu, ya.",
         line: personality?.farewell ?? "Hati-hati di jalan!",

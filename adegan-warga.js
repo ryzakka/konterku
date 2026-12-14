@@ -86,6 +86,14 @@ function openResidentCinematic({ resident, visit, x }, conversation) {
   residentCinematic.dataset.resident = resident.id;
   residentCinematic.dataset.backdrop = naraField ? "nara-field" : "location";
   delete residentCinematic.dataset.reaction;
+  const meeting = document.querySelector("#cinematic-meeting");
+  meeting.hidden = !visit?.social;
+  if (visit?.social) {
+    const title = visit.social === "date" ? `Kencan ke-${loveRecord(resident.id).dates + 1}` : "Mampir ke konter";
+    meeting.textContent = `${title} · ${formatGameTime(gameClock.minutes)}
+${visit.name}`;
+  }
+  residentCinematic.toggleAttribute("data-meeting", !meeting.hidden);
   cinematicTitle.textContent = resident.name;
   const visitScene = cinematic;
   // Keep the same outfit when swapping from the greeting to a reaction portrait.
@@ -102,7 +110,8 @@ function openResidentCinematic({ resident, visit, x }, conversation) {
   cinematicAffinity.hidden = true;
   cinematicRelationship.hidden = !conversation.showRelationship;
   if (conversation.showRelationship) cinematicRelationship.textContent = describeRelationship(resident.id);
-  cinematicGift.hidden = resident.id !== "rafi";
+  cinematicGift.hidden = !isGiftRecipient(resident.id) || Boolean(visit?.social || conversation.awaitingAnswer ||
+    (isCandidate(resident.id) && loveRecord(resident.id).issue));
   cinematicNext.hidden = !hasOpening;
 
   pauseSideWalk(true);
@@ -123,6 +132,8 @@ function showCinematicReaction(answer) {
   setCinematicExpression(answer.expression);
   cinematicLine.textContent = answer.line ?? answer.reaction;
   cinematicAnswers.hidden = true;
+  cinematicLine.parentElement.scrollTop = 0;
+  if (!cinematicRelationship.hidden) cinematicRelationship.textContent = describeRelationship(cinematic.resident);
   if (answer.effect) {
     const { metric, amount, delta } = answer.effect;
     cinematicAffinity.dataset.direction = delta > 0 ? "up" : delta < 0 ? "down" : "steady";
@@ -130,7 +141,6 @@ function showCinematicReaction(answer) {
     cinematicAffinityLabel.textContent = metric;
     cinematicAffinityValue.textContent = amount;
     cinematicAffinity.hidden = false;
-    if (!cinematicRelationship.hidden) cinematicRelationship.textContent = describeRelationship(cinematic.resident);
   }
   cinematicNextLabel.textContent = "Selesai";
   cinematicNext.hidden = false;
@@ -147,9 +157,15 @@ function showCinematicAnswers() {
   } else {
     renderDialogueAnswers(cinematicAnswers, conversation.choices, (_id, answer) => {
       if (answer.close) closeCinematic(answer.action);
+      else if (answer.next) {
+        cinematic.conversation = answer.next();
+        cinematicLine.textContent = cinematic.conversation.line;
+        showCinematicAnswers();
+      }
       else showCinematicReaction(answer.action ? answer.action() : answer);
     });
   }
+  cinematicLine.parentElement.scrollTop = 0;
   cinematicAnswers.querySelector("button").focus({ preventScroll: true });
 }
 
@@ -163,7 +179,10 @@ cinematicNext.addEventListener("click", () => {
   else closeCinematic();
 });
 
-cinematicGift.addEventListener("click", () => closeCinematic(() => openGiftDialog("gift", { residentId: "rafi" })));
+cinematicGift.addEventListener("click", () => {
+  const residentId = cinematic.resident;
+  closeCinematic(() => openGiftDialog("gift", { residentId }));
+});
 document.querySelector("#cinematic-exit").addEventListener("click", () => closeCinematic());
 residentCinematic.addEventListener("close", () => {
   const afterClose = cinematic.afterClose;

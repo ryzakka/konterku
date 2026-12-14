@@ -5,10 +5,9 @@ const messageButtons = document.querySelectorAll("[data-messages]");
 const keepsake = document.querySelector("#lantern-photo");
 
 function renderMessageButtons() {
-  const visible = Boolean(counterRun.freeShift);
-  const reminder = visible && promiseReminder();
+  const reminder = (counterRun.freeShift && promiseReminder()) || socialReminder();
   for (const button of messageButtons) {
-    button.hidden = !visible;
+    button.hidden = false;
     button.classList.toggle("has-message", Boolean(reminder));
     button.title = reminder || "Pesan";
   }
@@ -179,24 +178,34 @@ function renderPhotoMail(story) {
 }
 
 function renderMessages() {
-  const { booking, story } = counterRun.promises;
+  const { booking, story } = counterRun.freeShift ? counterRun.promises : {};
   inbox.querySelector("time").textContent = `Hari ${gameClock.day} · ${formatGameTime(gameClock.minutes)}`;
   messageList.replaceChildren();
   messageChoices.replaceChildren();
   keepsake.hidden = true;
+  for (const tab of inbox.querySelectorAll("[data-channel]")) {
+    tab.setAttribute("aria-pressed", String(channel === tab.dataset.channel));
+    tab.classList.toggle("pending", tab.dataset.channel === "business" ? Boolean(counterRun.freeShift && promiseReminder()) : Boolean(socialReminder()));
+  }
+  inbox.querySelector(".message-body").scrollTop = 0;
+  if (channel === "personal") {
+    renderContacts();
+    return;
+  }
   if (booking) renderBooking(promisedOrder());
   if (story?.outcome === "done" && story.day === gameClock.day - 1 && !story.postponed) {
     addMessage("rafi", "Aku sudah cerita ke Dimas soal kabel kemarin. Dia bilang mau isi pulsa di kontermu pukul 08.30.");
   }
   if (story) renderPhotoMail(story);
   if (!messageList.childElementCount) {
-    messageList.textContent = "Belum ada pesan baru. Cek kembali setelah tidur di kost.";
+    messageList.textContent = counterRun.freeShift ? "Belum ada pesan baru. Cek kembali setelah tidur di kost."
+      : "Pesanan lewat pesan mulai masuk setelah pekan panduan konter.";
   }
   inbox.querySelector(".message-body").scrollTop = 0;
 }
 
 function openMessages() {
-  if (!playing || !counterRun.freeShift || document.querySelector("dialog[open]") ||
+  if (!playing || document.querySelector("dialog[open]") ||
       (gameScreen.hidden && counterFront.hidden)) return;
   const serving = !counterScreen.hidden && ["standing", "arriving", "thanking", "leaving"].includes(customerMoment);
   if (serving) {
@@ -204,6 +213,8 @@ function openMessages() {
     return;
   }
   if (!gameScreen.hidden) pauseSideWalk(true);
+  channel = !counterRun.freeShift || socialReminder() ? "personal" : "business";
+  openContact = null;
   renderMessages();
   inbox.showModal();
 }
@@ -218,3 +229,171 @@ inbox.addEventListener("close", () => {
 window.addEventListener("keydown", event => {
   if (event.key.toLowerCase() === "m" && !event.repeat && !event.ctrlKey && !event.altKey && !event.metaKey) openMessages();
 });
+
+let channel;
+let openContact;
+for (const tab of inbox.querySelectorAll("[data-channel]")) {
+  tab.addEventListener("click", () => {
+    channel = tab.dataset.channel;
+    openContact = null;
+    renderMessages();
+  });
+}
+
+function socialReminder() {
+  const s = giftProgress.social;
+  const plan = s.date ?? s.visit;
+  if (plan) return `${personName(plan.id)} · ${meetingLabel(meetingSlot(plan, !s.date))}`;
+  const sender = candidates.find(id => loveRecord(id).unread);
+  return sender ? `Pesan dari ${personName(sender)}` : "";
+}
+
+function personalText(id) {
+  const p = loveRecord(id);
+  const story = loveStories[id];
+  const s = giftProgress.social;
+  if (s.date?.id === id) return "Sampai ketemu, ya! Kalau rencanamu berubah, tolong kabari aku.";
+  if (s.visit?.id === id && p.mail === "confess") return "Aku mau bilang sesuatu langsung. Boleh aku tunggu di depan konter?";
+  if (s.visit?.id === id) return "Nanti aku mampir ke depan kontermu. Kalau sempat, keluar sebentar, ya.";
+  if (p.issue) return troubleLine(id);
+  switch (p.mail) {
+    case "invite": return story.invitation;
+    case "miss": return "Sudah beberapa kali aku ingin menyapamu. Aku kangen. Kapan kita bisa ketemu lagi?";
+    case "cancel": return "Terima kasih sudah mengabari. Nanti kita cari waktu lain, ya.";
+    case "after": return p.detail ? story.memory : "Terima kasih sudah meluangkan waktu buatku. Senang bisa ngobrol berdua.";
+    case "repaired": return "Aku lega kita sudah baikan. Terima kasih mau mendengarkan.";
+    case "partner": return story.confession;
+    case "ex": return "Aku perlu waktu sendiri. Kita ngobrol lagi nanti, ya.";
+    case "decline": return "Oke, semoga harimu lancar. Sampai ketemu lagi.";
+    default: return "";
+  }
+}
+
+function contactNote(text) {
+  const note = document.createElement("p");
+  note.textContent = text;
+  messageList.append(note);
+}
+
+// The same walking schedule drives both the guide and the on-street encounter.
+function nextContactVisit(id) {
+  const resident = counterResidents.get(id);
+  for (let offset = 0; offset <= 7; offset++) {
+    const day = gameClock.day + offset;
+    const visit = resident.visits.filter(v => v.days.includes((day - 1) % 7 + 1) &&
+      (offset || v.until > gameClock.minutes)).sort((a, b) => a.from - b.from)[0];
+    if (visit) return { ...visit, day, name: environment.scenes.get(visit.where).nama };
+  }
+}
+
+function meetFromInbox(id, plan) {
+  const slot = plan && meetingSlot(plan, plan === giftProgress.social.visit);
+  if (slot && slot.from > gameClock.minutes) {
+    if (!counterScreen.hidden) leaveCounter();
+    advanceGameTime(slot.from - gameClock.minutes);
+    saveShift();
+  }
+  const resident = counterResidents.get(id);
+  const visit = effectiveResidentVisit(resident);
+  if (!visit || (slot && visit.social !== slot.social)) {
+    renderMessages();
+    return;
+  }
+  const { x } = residentPose(resident, visit);
+  inbox.close();
+  if (!counterScreen.hidden) leaveCounter();
+  pauseSideWalk(false);
+  showScene(visit.where, 0, performance.now(), worldX(x - 60));
+  residentButton.dataset.resident = id;
+  residentButtonLabel.textContent = `Sapa ${resident.name}`;
+  openResidentDialog();
+}
+
+function renderContacts() {
+  const s = giftProgress.social;
+  if (!openContact) {
+    const rank = id => s.date?.id === id ? 6 : s.visit?.id === id ? 5 : loveRecord(id).unread ? 4 :
+      s.partner === id ? 3 : loveRecord(id).issue ? 2 : romanceLevel(id) ? 1 : 0;
+    const list = [...candidates].sort((a, b) => rank(b) - rank(a) || loveRecord(b).sent - loveRecord(a).sent ||
+      recipientAffinity(b) - recipientAffinity(a) || personName(a).localeCompare(personName(b)));
+    contactNote("Pilih nama untuk melihat jadwal dan perkembangan hubungan.");
+    for (const id of list) {
+      const row = document.createElement("button");
+      row.className = "message-row contact";
+      row.type = "button";
+      const avatar = document.createElement("span");
+      const image = new Image();
+      image.src = residentPortraitPath(counterResidents.get(id).portrait);
+      image.alt = "";
+      avatar.append(image);
+      const body = document.createElement("div");
+      const name = document.createElement("strong");
+      name.textContent = personName(id);
+      const status = document.createElement("small");
+      status.textContent = loveStage(id);
+      name.append(status);
+      const text = document.createElement("p");
+      text.textContent = s.date?.id === id ? meetingLabel(meetingSlot(s.date)) :
+        personalText(id) || meetingLabel(nextContactVisit(id));
+      body.append(name, text);
+      row.append(avatar, body);
+      row.classList.toggle("unread", loveRecord(id).unread);
+      row.addEventListener("click", () => {
+        openContact = id;
+        loveRecord(id).unread = false;
+        saveShift();
+        renderMessages();
+      });
+      messageList.append(row);
+    }
+    return;
+  }
+  const id = openContact;
+  const p = loveRecord(id);
+  const plan = s.date?.id === id ? s.date : s.visit?.id === id ? s.visit : null;
+  addMessage(id, personalText(id) || counterResidents.get(id).line);
+  contactNote(describeRelationship(id));
+  if (!plan) contactNote(relationshipHint(id));
+  if (p.favoriteKnown) {
+    const favorite = giftCatalog.find(g => g.id === loveStories[id].favorite);
+    contactNote(`Hadiah favorit · ${favorite.name}`);
+  }
+  const saveReply = act => {
+    act();
+    saveShift();
+    renderMessages();
+  };
+  if (plan) {
+    const slot = meetingSlot(plan, plan === s.visit);
+    contactNote(meetingLabel(slot));
+    if (plan.day === gameClock.day) {
+      const wait = gameClock.minutes < slot.from;
+      if (wait) {
+        const order = promisedOrder();
+        const clash = order?.day === gameClock.day && order.state === "held" && order.until <= slot.from;
+        if (clash) contactNote(`Titipan ${order.name} pukul ${formatGameTime(order.from)} akan terlewat. Buka tab Konter untuk mengurusnya dulu.`);
+        else contactNote("Menunggu akan memajukan jam. Pelanggan dan acara lain bisa terlewat.");
+      }
+      messageAction(wait ? `Tunggu sampai ${formatGameTime(slot.from)} dan temui ${personName(id)}` :
+        `Temui ${personName(id)} sekarang`, () => meetFromInbox(id, plan), true);
+    }
+    if (plan === s.date) messageAction("Kabari dan batalkan kencan", () => saveReply(cancelDate));
+  } else {
+    const current = effectiveResidentVisit(counterResidents.get(id));
+    if (current) {
+      contactNote(`Sekarang di ${environment.scenes.get(current.where).nama}`);
+      messageAction(`Temui ${personName(id)} sekarang`, () => meetFromInbox(id), true);
+    } else {
+      contactNote(meetingLabel(nextContactVisit(id)));
+    }
+    if (canCourt(id) && recipientAffinity(id) >= 2 && !s.date && (romanceLevel(id) || p.mail === "invite")) {
+      const today = meetingSlot({ id, day: gameClock.day });
+      const day = p.mail === "invite" && gameClock.minutes < today.from ? gameClock.day : gameClock.day + 1;
+      const slot = meetingSlot({ id, day });
+      messageAction(`${p.mail === "invite" ? "Terima kencan" : "Ajak kencan"} · ${meetingLabel(slot)}`,
+        () => saveReply(() => bookDate(id, day)), true);
+      if (p.mail === "invite") messageAction("Belum bisa, lain kali ya", () => saveReply(() => writeLoveMail(id, "decline", false)));
+    }
+  }
+  messageAction("Kembali ke kontak", () => { openContact = null; renderMessages(); });
+}

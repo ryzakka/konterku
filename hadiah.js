@@ -38,6 +38,13 @@ const giftResidents = {
     },
   },
 };
+for (const id of candidates) {
+  if (giftResidents[id]) continue;
+  const favorite = loveStories[id].favorite;
+  giftResidents[id] = { name: counterResidents.get(id).name, reactions: {
+    [favorite]: [1, favoriteReplies[id]],
+  } };
+}
 const giftDialog = document.querySelector("#gift-dialog");
 const giftTitle = document.querySelector("#gift-title");
 const giftInfo = document.querySelector("#gift-info");
@@ -57,6 +64,7 @@ function restoreGiftProgress(saved) {
   const storedDay = value => Number.isSafeInteger(value) && value > 0 ? value : 0;
   const storedUnits = value => Number.isSafeInteger(value) && value >= 0 ? Math.min(value, 10) : 0;
   giftProgress = {
+    social: restoreSocial(saved?.social),
     bag: Object.fromEntries(giftCatalog.map(({ id }) => {
       const count = saved?.bag?.[id];
       return [id, Number.isSafeInteger(count) && count >= 0 ? count : 0];
@@ -148,11 +156,13 @@ function renderGiftDialog(message = "", focusProduct) {
   giftTitle.textContent = resident ? `Hadiah untuk ${resident.name}` : mode === "shop" ? giftShops[shop].title : "Tas";
   giftInfo.textContent = mode === "shop" ? `Uang tersedia · ${rupiah(counterRun.cash)}`
     : resident ? describeRelationship(residentId)
-      : "Bawa hadiah ke Nara di kios bunga, Bu Tatik di Balai Warga, atau sapa Rafi untuk memberinya hadiah.";
+      : "Sapa warga lalu pilih Beri hadiah. Setiap orang bisa menerima satu hadiah per hari.";
   giftResident.hidden = !resident;
   giftResident.replaceChildren();
   if (resident) {
-    const portrait = counterAssets.querySelector(`[data-customer="${residentId}"]`).cloneNode();
+    const portrait = new Image();
+    portrait.src = residentPortraitPath(counterResidents.get(residentId).portrait);
+    portrait.alt = "";
     const frame = document.createElement("span");
     frame.className = "gift-face";
     frame.classList.toggle("gift-face-happy", Boolean(giftView.happy));
@@ -194,14 +204,16 @@ function giveGift(product, id) {
   if (giftProgress.bag[product.id] < 1) return "Hadiah ini sudah habis.";
   const resident = giftResidents[id];
   const [bonus, response] = resident.reactions[product.id] ??
-    [.5, "Terima kasih rotinya. Aku simpan buat nanti, ya."];
+    [.5, product.shop === "florist" ? "Terima kasih bunganya. Cantik sekali!" : "Terima kasih rotinya. Aku simpan buat nanti, ya."];
   giftView.happy = bonus === 1;
+  if (isCandidate(id) && product.id === loveStories[id].favorite) loveRecord(id).favoriteKnown = true;
   giftProgress.bag[product.id]--;
   const effect = changeFriendship(id, bonus);
   record.lastDay = gameClock.day;
   const witnessed = witnessRafiFlower(product, id);
+  const noticed = seeGift(product, id);
   saveShift();
-  return `${resident.name} · “${response}” ${effect.metric} ${effect.amount}.${witnessed ? " Bu Tatik melirik ke arah kalian." : ""}`;
+  return `${resident.name} · “${response}” ${effect.metric} ${effect.amount}.${witnessed ? " Bu Tatik melirik ke arah kalian." : noticed}`;
 }
 
 restoreGiftProgress();

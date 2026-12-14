@@ -1,0 +1,239 @@
+const { test } = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const vm = require("node:vm");
+
+const ids = ("mas-fikri arman dimas bayu rangga yusuf pak-tono wira farel reza dava gilang ilham bima jovan fadli " +
+  "tania riris selina maryam rania vina mira hana salsa nara").split(" ");
+
+function sim(character = "alya") {
+  const c = vm.createContext({
+    morning:420, latestHour:1380, gameClock: { day: 1, minutes: 420 }, player: { character, x: 0 },
+    gameScreen: { hidden: false }, scene: { id: "lapangan" },
+    saveShift() {}, naraStoryAffinity: () => 0, formatGameTime: String,
+    positionNear: (x,y,d) => Math.abs(x-y) < d,
+    document: { querySelector: () => ({
+      querySelector() { return this; }, content: { querySelectorAll: () => [] },
+      setAttribute() {}, addEventListener() {},
+    }) }, sideActions: {}, window: { addEventListener() {} },
+  });
+  for (const file of ["warga-data","giliran-konter","konter-mandiri","relasi-warga","kisah-cinta","romansa","bunga-rafi","hadiah"]) {
+    if (file === "hadiah") vm.runInContext(`
+      function naraAffinity() { return giftAffinity("nara") }
+    `,c);
+    vm.runInContext(fs.readFileSync(path.join(__dirname,"..",file+".js"),"utf8"),c,{ filename:file });
+  }
+  vm.runInContext(`
+    this.stories = loveStories;
+    this.loveRecord = loveRecord;
+    this.routes = romanceRoutes;
+    this.social = () => giftProgress.social;
+    this.reload = () => restoreGiftProgress(JSON.parse(JSON.stringify(giftProgress)));
+    this.start = id => { changeFriendship(id, 2); romanceChoice(id).action() };
+    this.present = id => {
+      const product = giftCatalog.find(g => g.id === loveStories[id].favorite);
+      giftView = {};
+      giftProgress.bag[product.id] = 1;
+      return giveGift(product,id);
+    };
+    this.roster = counterResidents;
+  `, c);
+  c.residentsAt = () => [];
+  return c;
+}
+
+test("26 jalur dengan dialog, hadiah, dan waktu luang pada setiap hari", () => {
+  const c = sim();
+  assert.deepEqual(Object.keys(c.stories).sort(),ids.slice().sort());
+  assert.deepEqual(Object.keys(c.routes).sort(),ids.slice().sort());
+  assert.equal(new Set(Object.values(c.stories).map(s=>s.scene)).size,26);
+  for (const id of ids) {
+    c.present(id);
+    assert.equal(c.recipientAffinity(id), 1, id);
+    assert.equal(c.loveRecord(id).favoriteKnown,true);
+    assert.match(c.present(id), /Sudah menerima/);
+    assert.equal(c.romanceChoice(id),null);
+    for (let day = 1; day <= 7; day++) {
+      const slot = c.meetingSlot({id,day});
+      assert.ok(!c.roster.get(id).visits.some(v => v.days.includes(day) && v.from < slot.until && v.until > slot.from), id);
+    }
+  }
+  c.changeFriendship("rafi", 5);
+  assert.equal(c.romanceChoice("rafi"), null);
+  assert.equal(c.social().people.rafi,undefined);
+});
+
+for (const hero of ["alya","arga"]) test(hero + " · tiap kandidat bisa berkencan, pacaran, putus, dan balikan", () => {
+  const c = sim(hero);
+  for (const id of ids) {
+    c.restoreGiftProgress();
+    c.start(id);
+    assert.equal(c.romanceChoice(id),null);
+    assert.equal(c.loveStage(id),"Tertarik");
+    assert.equal(c.relationshipMenu(id).choices.confess, undefined);
+    for (let n = 0; n < c.stories[id].datesNeeded; n++) {
+      c.relationshipMenu(id).choices.date.action();
+      c.reload();
+      c.gameClock.day++;
+      c.morningLetters();
+      const slot = c.meetingSlot(c.social().date);
+      assert.equal(c.socialVisit(id,slot.day,slot.from-1),undefined);
+      const visit = c.socialVisit(id,slot.day,slot.from);
+      const convo = c.personalEncounter(id,visit);
+      assert.equal(convo.line,n === 0 ? c.stories[id].scene : n === 1 ? c.stories[id].memory : c.stories[id].confession);
+      convo.choices.detail.action();
+      assert.equal(c.social().date,null);
+      c.advanceSocialTime(420,1380);
+      assert.equal(c.loveRecord(id).issue,null);
+      c.romanceChoice(id)?.action();
+    }
+    c.gameClock.day++;
+    c.romanceChoice(id)?.action();
+    c.relationshipMenu(id).choices.confess.action();
+    c.reload();
+    assert.equal(c.social().partner,id);
+    assert.equal(c.loveStage(id),"Pacaran");
+    assert.equal(c.canCourt(ids.find(other => other !== id)),false);
+    c.relationshipMenu(id).choices.separate.next().choices.end.action();
+    c.reload();
+    assert.equal(c.loveStage(id),"Mantan");
+    assert.equal(c.relationshipMenu(id).choices.reunite,undefined);
+    c.gameClock.day+=2;
+    c.relationshipMenu(id).choices.reunite.action();
+    assert.equal(c.social().partner,id);
+  }
+});
+
+test("Pesan masuk, mampir, pembatalan, mangkir sekali, dan berbaikan setelah reload", () => {
+  const c = sim();
+  c.start("nara");
+  c.gameClock.day++;
+  c.morningLetters();
+  c.reload();
+  assert.equal(c.social().visit.id,"nara");
+  c.advanceSocialTime(420,1380);
+  assert.equal(c.loveRecord("nara").mail,"miss");
+  assert.equal(c.bookDate("nara",3),true);
+  c.cancelDate();
+  c.gameClock.day++;
+  c.advanceSocialTime(420,1380);
+  assert.equal(c.romanceLevel("nara"),1);
+  c.bookDate("nara",4);
+  c.gameClock.day++;
+  c.reload();
+  c.advanceSocialTime(420,1380);
+  c.reload();
+  c.advanceSocialTime(420,1380);
+  assert.equal(c.loveRecord("nara").issue,"missed");
+  assert.equal(c.romanceLevel("nara"),.5);
+  c.personalEncounter("nara",{}).choices.repair.action();
+  assert.equal(c.romanceLevel("nara"),1);
+  assert.equal(c.loveRecord("nara").issue,null);
+});
+
+test("Bunga memerlukan saksi dekat, lalu pertemuan nyata sebelum gosip sampai", () => {
+  const c = sim();
+  c.start("mira");
+  c.changeRomance("mira",1);
+  const actors = [{resident:c.roster.get("arman"),x:20},{resident:c.roster.get("bu-tatik"),x:400}];
+  c.residentsAt = () => actors;
+  const flower = {shop:"florist"};
+  c.seeGift(flower,"arman");
+  assert.equal(c.social().rumors.length,0);
+  actors[1].x = 100;
+  c.seeGift(flower,"arman");
+  c.reload();
+  assert.equal(c.social().rumors.length,1);
+  c.effectiveResidentVisit = r => ({where:r.id === "mira" ? "lapangan" : "depan-konter"});
+  c.residentPose = () => ({x:90});
+  c.passGiftTalk(420,480);
+  assert.equal(c.loveRecord("mira").issue,null);
+  c.effectiveResidentVisit = () => ({where:"lapangan"});
+  c.passGiftTalk(480,510);
+  assert.equal(c.social().rumors.length,0);
+  c.reload();
+  assert.match(c.troubleLine("mira"),/Bu Tatik.*Arman/);
+  assert.equal(c.loveRecord("mira").issue,"jealous");
+  c.conflictConversation("mira").choices.dismiss.action();
+  assert.equal(c.canCourt("mira"),false);
+  c.gameClock.day++;
+  c.conflictConversation("mira").choices.repair.action();
+  assert.equal(c.canCourt("mira"),true);
+});
+
+test("Simpanan lama mempertahankan hati tanpa otomatis berpacaran",()=>{
+  const c = sim();
+  c.restoreGiftProgress({residents:{nara:{affinityUnits:8,romanceUnits:10}}});
+  assert.equal(c.romanceLevel("nara"),5);
+  assert.equal(c.recipientAffinity("nara"),4);
+  assert.equal(c.social().partner,null);
+  assert.ok(c.relationshipMenu("nara").choices.date);
+});
+
+test("Ajakan dan pernyataan cinta dari warga tetap menunggu persetujuan", () => {
+  const c = sim();
+  c.changeFriendship("selina", 3);
+  c.gameClock.day++;
+  c.morningLetters();
+  assert.equal(c.loveRecord("selina").mail,"invite");
+  assert.equal(c.romanceLevel("selina"),0);
+  assert.ok(c.bookDate("selina",2));
+  for (let day = 2; day <= 4; day++) {
+    c.gameClock.day = day;
+    if (day > 2) c.bookDate("selina",day);
+    c.dateConversation("selina").choices.detail.action();
+  }
+  c.gameClock.day = 6;
+  c.morningLetters();
+  c.reload();
+  assert.equal(c.social().partner,null);
+  const visit = c.meetingSlot(c.social().visit,true);
+  c.personalEncounter("selina",visit).choices.wait.action();
+  assert.equal(c.social().partner,null);
+  assert.equal(c.canCourt("selina"),false);
+  c.gameClock.day = 8;
+  c.morningLetters();
+  c.personalEncounter("selina",c.meetingSlot(c.social().visit,true)).choices.yes.action();
+  assert.equal(c.social().partner,"selina");
+});
+
+test("Jadwal kencan dan kunjungan konter mandiri tidak menempatkan warga di dua tempat", () => {
+  const c = sim();
+  const week = {startedOn:4,startIndex:0};
+  const receipts = [];
+  for (let day = 8; day <= 100; day++) {
+    for (const order of c.independentShift(week,receipts,day).orders) {
+      receipts.push({customer:order.id});
+      if (!ids.includes(order.who)) continue;
+      const slot = c.meetingSlot({id:order.who,day});
+      assert.ok(order.until <= slot.from || order.from >= slot.until, order.id);
+    }
+  }
+});
+
+test("Janji pemain didahulukan, kunjungan spontan tidak menggusur kencan", () => {
+  const c = sim();
+  c.start("arman");
+  c.start("nara");
+  c.bookDate("nara",2);
+  assert.equal(c.bookDate("arman",2),false);
+  c.gameClock.day++;
+  c.morningLetters();
+  assert.equal(c.social().visit,null);
+  assert.equal(c.social().date.id,"nara");
+});
+
+test("Saksi langsung bisa cemburu tanpa menunggu gosip, warga biasa tetap teman", () => {
+  const c = sim();
+  c.start("arman");
+  c.changeRomance("arman",1);
+  c.residentsAt = () => [
+    {resident:c.roster.get("arman"),x:70},{resident:c.roster.get("nara"),x:35},
+  ];
+  c.seeGift({shop:"florist"},"nara");
+  assert.equal(c.loveRecord("arman").issue,"jealous");
+  assert.equal(c.loveRecord("arman").source,null);
+  assert.equal(c.social().rumors.length,0);
+  assert.equal(c.bookDate("rafi",2),false);
+});

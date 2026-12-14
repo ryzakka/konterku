@@ -220,7 +220,7 @@ function relationshipScore(value) {
 function describeRelationship(id) {
   const friendship = `Keakraban ${relationshipScore(recipientAffinity(id))}`;
   return Object.hasOwn(romanceRoutes, id)
-    ? `${friendship} · Romansa ${relationshipScore(romanceLevel(id))}` : friendship;
+    ? `${loveStage(id)} · ${friendship} · Romansa ${relationshipScore(romanceLevel(id))}` : friendship;
 }
 
 function relationshipEffect(metric, delta) {
@@ -257,11 +257,12 @@ function romanceChoice(id) {
   const route = romanceRoutes[id];
   const progress = giftProgress.residents[id];
   const level = romanceLevel(id);
-  if (!route || recipientAffinity(id) < 2 || level >= 5 || progress.romanceDay === gameClock.day) return null;
+  if (!route || !canCourt(id) || recipientAffinity(id) < 2 || level >= 5 || progress.romanceDay === gameClock.day) return null;
   return {
     label: level ? route.followUp : route.start,
     action: () => {
       progress.romanceDay = gameClock.day;
+      loveRecord(id).contact = gameClock.day;
       const effect = changeRomance(id, level ? .5 : 1);
       saveShift();
       return { line: level ? route.answer : route.welcome, expression: "merona", effect };

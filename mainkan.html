@@ -20,6 +20,8 @@
   <script src="warga-data.js" defer></script>
   <script src="warga-kepribadian.js" defer></script>
   <script src="relasi-warga.js" defer></script>
+  <script src="kisah-cinta.js" defer></script>
+  <script src="romansa.js" defer></script>
   <script src="rafi.js" defer></script>
   <script src="bunga-rafi.js" defer></script>
   <script src="warga.js" defer></script>
@@ -731,6 +733,10 @@
       <div><time></time><h2 id="messages-title">Pesan</h2></div>
       <button class="message-close" type="button" aria-label="Tutup pesan" autofocus>×</button>
     </header>
+    <nav class="message-tabs" aria-label="Kotak pesan">
+      <button type="button" data-channel="business">Konter</button>
+      <button type="button" data-channel="personal">Pribadi</button>
+    </nav>
     <div class="message-body">
       <div class="message-list"></div>
       <figure id="lantern-photo" hidden>
@@ -766,6 +772,7 @@
         <img class="cinematic-reaction" id="cinematic-reaction" width="512" height="512" alt="">
       </div>
     </div>
+    <p id="cinematic-meeting" hidden></p>
     <button class="cinematic-exit" id="cinematic-exit" type="button" aria-label="Tutup dialog">×</button>
     <section class="cinematic-dialogue">
       <header class="cinematic-caption">
