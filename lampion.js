@@ -25,7 +25,7 @@ function availableStoryAction(location, x) {
     return positionNear(x, nrStandingX, 125) ? "meet" : null;
   }
   if (lanternStory === "finished") {
-    return positionNear(x, nrStandingX, 125) ? "profile" : null;
+    return naraAtLanternField() && positionNear(x, nrStandingX, 125) ? "profile" : null;
   }
   const slot = lanternPositions.findIndex((point, index) =>
     !hungLanterns.has(index) && positionNear(x, point, 53));
@@ -157,7 +157,7 @@ function drawLanternScene(ctx, location, time) {
     });
   }
 
-  if (outdoorNara.naturalWidth) {
+  if (naraAtLanternField() && outdoorNara.naturalWidth) {
     const height = 176;
     const width = height * outdoorNara.naturalWidth / outdoorNara.naturalHeight;
     const floor = environment.garisPijak - 70;

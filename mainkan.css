@@ -59,9 +59,23 @@
   color:var(--cream); font-size:clamp(.86rem,2vw,1.06rem); font-weight:800;
 }
 .game-location .scene-day {
-  display:block; margin:2px 0 0; padding:0; border:0;
+  display:flex; gap:.55em; margin:2px 0 0; padding:0; border:0; white-space:nowrap;
   color:var(--gold); font-size:.75rem; font-weight:700;
 }
+#resident-clock { border-inline-start:1px solid var(--ui-line); padding-inline-start:.55em; font-variant-numeric:tabular-nums; }
+#resident-dialog {
+  width:min(560px, calc(100% - 24px)); padding:0; overflow:hidden; border:1px solid var(--ui-line);
+  border-radius:14px; background:var(--surface); color:var(--cream); box-shadow:var(--ui-shadow);
+}
+#resident-dialog[open] { display:grid; grid-template-columns:minmax(112px, 36%) 1fr; }
+#resident-dialog::backdrop { background:#182820b8; }
+.resident-portrait { position:relative; align-self:stretch; min-height:215px; overflow:hidden; background:linear-gradient(145deg,#233b31,#546852); }
+.resident-portrait img { position:absolute; width:200%; max-width:none; top:4px; left:0; height:auto; }
+#resident-dialog[data-expression="bright"] img { left:-100%; }
+.resident-speaking { display:flex; flex-direction:column; padding:clamp(12px,3vw,24px); min-width:0; }
+.resident-speaking h2 { margin:0; color:var(--gold); font-size:clamp(1rem,4vw,1.42rem); }
+.resident-speaking p { margin:9px 0 16px; line-height:1.55; }
+.resident-speaking form { display:flex; flex-wrap:wrap; gap:6px; margin-top:auto; justify-content:flex-start; }
 .hud-button {
   min-height:var(--ui-touch); border:1px solid var(--ui-line); border-radius:9px;
   padding:7px 12px; background:var(--surface); color:var(--cream); font-weight:700;

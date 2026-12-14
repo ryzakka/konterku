@@ -14,6 +14,8 @@
   <script src="sprites.js" defer></script>
   <script src="side-environment.js" defer></script>
   <script src="samping.js" defer></script>
+  <script src="warga-data.js" defer></script>
+  <script src="warga.js" defer></script>
   <script src="mainkan.js" defer></script>
   <script src="rak.js" defer></script>
   <script src="konter.js" defer></script>
@@ -71,10 +73,10 @@
         <h2 id="character-title" tabindex="-1">Pilih karakter</h2>
         <div class="character-picker" role="group" aria-label="Pilih karakter">
           <button type="button" data-character="alya" aria-pressed="true">
-            <span class="selection-portrait"><img src="assets/alya.png" alt=""></span><strong>Alya</strong>
+            <span class="selection-portrait"><img src="assets/warga/potret/78.webp" alt=""></span><strong>Alya</strong>
           </button>
           <button type="button" data-character="arga" aria-pressed="false">
-            <span class="selection-portrait"><img src="assets/arga.png" alt=""></span><strong>Arga</strong>
+            <span class="selection-portrait"><img src="assets/warga/potret/77.webp" alt=""></span><strong>Arga</strong>
           </button>
         </div>
         <button type="button" class="primary" id="start" disabled>Mulai permainan</button>
@@ -93,7 +95,7 @@
             <img class="location-icon" src="assets/ui/icons/48/peta.png" alt="">
             <div class="location-copy">
               <span id="scene-name" aria-live="polite">Gang Konter</span>
-              <span id="game-day" class="scene-day" role="status">Hari 1</span>
+              <div class="scene-day"><span id="game-day" role="status">Hari 1</span><time id="resident-clock">07:00</time></div>
               <span id="scene-intro" class="visually-hidden"></span>
             </div>
           </div>
@@ -111,6 +113,7 @@
         <div class="game-actions">
           <button id="story-action" class="hud-button portal-button icon-label" type="button" aria-keyshortcuts="G" hidden><img class="ui-icon" src="assets/ui/icons/24/dialog.png" alt=""> <kbd>G</kbd> <span>Temui Nara</span></button>
           <button id="bread-mission-action" class="hud-button portal-button icon-label" type="button" aria-keyshortcuts="T" hidden><img class="ui-icon" src="assets/ui/icons/24/dialog.png" alt=""> <kbd>T</kbd> <span>Titipan roti</span></button>
+          <button id="resident-action" class="hud-button portal-button icon-label" type="button" aria-keyshortcuts="Q" aria-haspopup="dialog" hidden><img class="ui-icon" src="assets/ui/icons/24/dialog.png" alt=""> <kbd>Q</kbd> <span>Sapa warga</span></button>
           <button id="counter-entry" class="hud-button portal-button" type="button" aria-keyshortcuts="F" hidden><img class="ui-icon" src="assets/ui/icons/24/konter.png" alt=""> <kbd>F</kbd> Jaga konter</button>
           <button id="shortcut" class="hud-button portal-button" type="button" aria-keyshortcuts="E" hidden>
             <img class="ui-icon" src="assets/ui/icons/24/keluar.png" alt=""> <kbd>E</kbd> <span>Lewat gang pintas</span>
@@ -120,7 +123,7 @@
       <div class="game-controls">
         <div class="game-player">
           <span class="hud-face" aria-hidden="true">
-            <img id="hud-portrait" src="assets/alya.png" data-alternate="assets/arga.png" alt="">
+            <img id="hud-portrait" src="assets/warga/potret/78.webp" data-alternate="assets/warga/potret/77.webp" alt="">
           </span>
           <div><strong id="player-name">Alya</strong><small>A / D atau ← / → untuk jalan</small></div>
           <span id="movement" class="visually-hidden">Memuat adegan…</span>
@@ -142,7 +145,7 @@
       <div class="counter-scene">
         <img class="counter-art" src="assets/konter/interior.webp" alt="">
         <div class="customer-portrait" aria-hidden="true" hidden>
-          <img class="customer-idle" src="assets/konter/nara.webp" alt="">
+          <img class="customer-idle" src="assets/warga/potret/24.webp" alt="">
           <canvas id="customer-walk" width="656" height="1199" hidden></canvas>
           <img id="customer-walk-sheet" src="assets/konter/nara-jalan.webp" alt="" hidden>
         </div>
@@ -450,9 +453,9 @@
   </template>
 
   <template id="counter-assets">
-    <img data-customer="nara" src="assets/konter/nara.webp" alt="">
-    <img data-customer="rafi" src="assets/konter/rafi.webp" alt="">
-    <img data-customer="bu-tatik" src="assets/konter/bu-tatik.webp" alt="">
+    <img data-customer="nara" src="assets/warga/potret/24.webp" alt="">
+    <img data-customer="rafi" src="assets/warga/potret/17.webp" alt="">
+    <img data-customer="bu-tatik" src="assets/warga/potret/75.webp" alt="">
     <img data-inspection-art="usb-c-depan" src="assets/konter/inspeksi-kabel/usb-c-depan.png" alt="">
     <img data-inspection-art="usb-c-belakang" src="assets/konter/inspeksi-kabel/usb-c-belakang.png" alt="">
     <img data-inspection-art="micro-usb-depan" src="assets/konter/inspeksi-kabel/micro-usb-depan.png" alt="">
@@ -465,6 +468,7 @@
     <h2 id="pause-title">Jeda</h2>
     <button type="button" class="primary" id="resume" autofocus>Lanjut jalan</button>
     <button type="button" class="hud-button" id="reset">Kembali ke konter</button>
+    <button type="button" class="hud-button" id="resident-wait">Tunggu 1 jam</button>
     <button type="button" class="hud-button" id="return-title">Kembali ke judul</button>
     <label class="pause-motion"><img class="ui-icon" src="assets/ui/icons/24/pengaturan.png" alt=""><input id="ambient" type="checkbox" checked> Animasi lingkungan</label>
   </dialog>
@@ -676,7 +680,7 @@
 
   <dialog class="nara-profile" id="nara-dialog" aria-labelledby="nara-title">
     <div class="nara-profile-header">
-      <div class="nara-face" aria-hidden="true"><img src="assets/konter/nara.webp" alt=""></div>
+      <div class="nara-face" aria-hidden="true"><img src="assets/warga/potret/24.webp" alt=""></div>
       <div><h2 id="nara-title">Nara</h2><p>Penjaga kios bunga</p></div>
     </div>
     <dl class="nara-details">
@@ -690,7 +694,7 @@
   </dialog>
   <dialog class="nara-profile" id="lantern-dialog" aria-labelledby="lantern-title">
     <div class="nara-profile-header">
-      <div class="nara-face" aria-hidden="true"><img src="assets/konter/nara.webp" alt=""></div>
+      <div class="nara-face" aria-hidden="true"><img src="assets/warga/potret/24.webp" alt=""></div>
       <div><h2 id="lantern-title">Nara</h2><p>Lapangan</p></div>
     </div>
     <p id="lantern-line"></p>
@@ -719,6 +723,17 @@
     <h2 id="home-interaction-title" aria-live="polite"></h2>
     <p></p>
     <form method="dialog"><button class="primary" autofocus>Tutup</button></form>
+  </dialog>
+  <dialog id="resident-dialog" aria-labelledby="resident-name">
+    <div class="resident-portrait"><img id="resident-portrait" alt=""></div>
+    <div class="resident-speaking">
+      <h2 id="resident-name"></h2>
+      <p id="resident-line"></p>
+      <form method="dialog">
+        <button class="hud-button" type="button" id="resident-next">Balas sapaan</button>
+        <button class="primary" value="close" autofocus>Tutup</button>
+      </form>
+    </div>
   </dialog>
 </body>
 </html>
