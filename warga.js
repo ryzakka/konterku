@@ -2,13 +2,6 @@ const residentClock = document.querySelector("#resident-clock");
 const residentWait = document.querySelector("#resident-wait");
 const residentButton = document.querySelector("#resident-action");
 const residentButtonLabel = residentButton.querySelector("span");
-const residentDialog = document.querySelector("#resident-dialog");
-const residentPortrait = document.querySelector("#resident-portrait");
-const residentTitle = document.querySelector("#resident-name");
-const residentLine = document.querySelector("#resident-line");
-const residentNext = document.querySelector("#resident-next");
-const residentNaraAnswers = document.querySelector("#resident-nara-answers");
-const residentNaraAffinity = document.querySelector("#resident-nara-affinity");
 const morning = 7 * 60;
 const latestHour = 23 * 60;
 const walkFrameWidth = 164;
@@ -98,7 +91,7 @@ function residentsAt(location, elapsed = 0) {
       // Keep the lantern scene's sprite and open a separate conversation beside its story action.
       if (location !== "lapangan") return [];
       const visit = resident.visits.find(slot => slot.where === location);
-      return naraFlowerTopicAvailable(streetEncounter(visit)) ? [{ resident, visit, x: nrStandingX, drawnByStory: true }] : [];
+      return [{ resident, visit, x: nrStandingX, drawnByStory: true }];
     }
     const visit = currentResidentVisit(resident);
     if (visit?.where !== location) return [];
@@ -153,46 +146,31 @@ function openResidentDialog() {
   const encounter = streetEncounter(visit);
   const isNara = resident.id === "nara";
   const isRafi = resident.id === "rafi";
-  const isTatik = resident.id === "bu-tatik";
-  const conversation = isNara ? naraFlowerConversation(encounter)
-    : isRafi ? rafiClosingConversation(encounter) : isTatik ? tatikFlowerConversation() : null;
-  const greeting = visit.counterStop && counterRun.rafiMissedOn === gameDay
-    ? "Oh, konternya sudah tutup. Besok deh aku mampir lagi." : visit.line ?? resident.line;
-  if (isRafi || isTatik || (isNara && scene.id === "lapangan" && conversation?.awaitingAnswer)) {
-    openResidentCinematic(target, encounter, conversation, greeting);
+  const topic = isNara ? naraFlowerConversation(encounter)
+    : isRafi ? rafiClosingConversation(encounter) : resident.id === "bu-tatik" ? tatikFlowerConversation() : null;
+  if (topic?.awaitingAnswer) {
+    const renderAnswers = isNara ? renderNaraFlowerAnswers : renderRafiAnswers;
+    openResidentCinematic(target, {
+      ...topic,
+      renderAnswers: (group, onAnswer) => renderAnswers(group, encounter, onAnswer),
+    });
     return;
   }
-  residentPortrait.src = residentPortraitPath(visit.portrait ?? resident.portrait);
-  residentDialog.dataset.expression = conversation?.expression ?? "calm";
-  residentDialog.returnValue = "";
-  residentTitle.textContent = resident.name;
-  residentLine.textContent = conversation?.line ?? greeting;
-  residentNaraAnswers.hidden = true;
-  residentNaraAffinity.hidden = true;
-  residentNext.hidden = Boolean(conversation);
-  if (conversation?.awaitingAnswer) {
-    renderNaraFlowerAnswers(residentNaraAnswers, encounter, (answer, delta) => {
-      residentLine.textContent = answer.line;
-      residentDialog.dataset.expression = answer.expression ?? "calm";
-      showNaraAffinityEffect(residentNaraAffinity, delta);
-      residentDialog.querySelector("[value=close]").focus();
-    });
-  }
-  pauseSideWalk(true);
-  residentDialog.showModal();
+  const missedVisit = visit.counterStop && counterRun.rafiMissedOn === gameDay;
+  const greeting = missedVisit ? "Oh, konternya sudah tutup. Besok deh aku mampir lagi." : visit.line ?? resident.line;
+  const [label, line] = (missedVisit || topic ? null : visit.reply ?? resident.reply)
+    ?? ["Makasih sudah cerita.", "Sama-sama. Sampai ketemu lagi, ya!"];
+  openResidentCinematic(target, {
+    ...topic,
+    line: topic?.line ?? greeting,
+    choices: topic?.choices ?? {
+      reply: { label, line, expression: "bright" },
+      leave: { label: "Aku pamit dulu, ya.", line: "Hati-hati di jalan!" },
+    },
+  });
 }
 
 residentButton.addEventListener("click", openResidentDialog);
-residentNext.addEventListener("click", () => {
-  residentDialog.dataset.expression = "bright";
-  residentLine.textContent = "Sampai ketemu lagi, ya!";
-  residentNext.hidden = true;
-  residentDialog.querySelector("[value=close]").focus();
-});
-residentDialog.addEventListener("close", () => {
-  pauseSideWalk(false);
-  world.focus({ preventScroll: true });
-});
 window.addEventListener("keydown", event => {
   if (event.key.toLowerCase() !== "q" || event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
   if (!residentButton.hidden) openResidentDialog();

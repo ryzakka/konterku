@@ -8,11 +8,8 @@ const trackedName = document.querySelector("#tracked-mission-name");
 const trackedStep = document.querySelector("#tracked-mission-step");
 const breadRequestButton = document.querySelector("#bread-mission-action");
 const breadRequestLabel = breadRequestButton.querySelector("span");
-const breadRequest = document.querySelector("#bread-request");
-const breadRequestLine = document.querySelector("#bread-request-line");
-const breadRequestConfirm = document.querySelector("#bread-request-confirm");
-const breadRequestClose = breadRequest.querySelector('button[type="submit"]');
 const requestedBread = giftCatalog.find(product => product.id === "mentega");
+const breadRequestResident = residents.find(resident => resident.id === "bu-tatik");
 
 let missionProgress;
 let journalOpener;
@@ -237,54 +234,40 @@ function updateBreadRequestAction(location) {
   if (breadRequestLabel.textContent !== label) breadRequestLabel.textContent = label;
 }
 
-function renderBreadRequest() {
-  const state = missionProgress.breadRequest;
-  const owned = hasRequestBread();
-  breadRequestConfirm.hidden = state === "finished" || (state === "accepted" && !owned);
-  breadRequestConfirm.textContent = state === "available" ? "Terima titipan" : "Serahkan roti";
-  if (state === "available") {
-    breadRequestLine.textContent = `“Bisa belikan Ibu roti mentega di Roti Kenanga? Nanti uang rotinya Ibu ganti ${rupiah(requestedBread.price)}.”`;
-  } else if (state === "finished") {
-    breadRequestLine.textContent = `“Terima kasih! Rotinya pas buat teman teh.” Bu Tatik mengganti ${rupiah(requestedBread.price)}.`;
-  } else {
-    breadRequestLine.textContent = owned ? "Bu Tatik menunggu roti mentega yang kamu bawa."
-      : "Bu Tatik menitip roti mentega. Belilah di Roti Kenanga, lalu kembali ke Balai Warga.";
-  }
-}
-
 function openBreadRequest() {
-  if (breadRequestButton.hidden || walkingPaused || !playing || gameScreen.hidden) return;
-  renderBreadRequest();
-  openWalkMenu(breadRequest);
+  if (breadRequestButton.hidden || walkingPaused || !playing || gameScreen.hidden || document.querySelector("dialog[open]")) return;
+  const stop = nearbyExit();
+  if (stop?.resident !== "bu-tatik") return;
+  const available = missionProgress.breadRequest === "available";
+  const owned = hasRequestBread();
+  const leave = { label: "Nanti dulu, Bu.", close: true };
+  const line = available ? `Bisa belikan Ibu roti mentega di Roti Kenanga? Nanti uang rotinya Ibu ganti ${rupiah(requestedBread.price)}.`
+    : owned ? "Wah, kamu sudah bawa roti menteganya?" : "Ibu masih menunggu roti menteganya. Cari di Roti Kenanga, ya.";
+  const choices = available ? { accept: { label: "Terima titipan", action: acceptBreadRequest }, leave }
+    : owned ? { deliver: { label: "Serahkan roti", action: deliverBreadRequest }, leave }
+      : { leave: { label: "Baik, Bu.", close: true } };
+  openResidentCinematic({ resident: breadRequestResident, visit: { portrait: 74 }, x: stop.x }, { line, choices });
 }
 
-function closeBreadRequest(event) {
-  event.preventDefault();
-  resumeWalk(breadRequest);
-  if (!breadRequestButton.hidden) breadRequestButton.focus({ preventScroll: true });
+function acceptBreadRequest() {
+  missionProgress.breadRequest = "accepted";
+  saveShift();
+  updateBreadRequestAction(scene.id);
+  return { line: "Makasih. Kalau sudah dapat, temui Ibu lagi di Balai Warga, ya.", expression: "bright" };
+}
+
+function deliverBreadRequest() {
+  giftProgress.bag[requestedBread.id]--;
+  counterRun.cash += requestedBread.price;
+  missionProgress.breadRequest = "finished";
+  updateGiftBag();
+  updateBalances();
+  saveShift();
+  updateBreadRequestAction(scene.id);
+  return { line: `Terima kasih! Rotinya pas buat teman teh. Ini ${rupiah(requestedBread.price)} buat ganti uang rotinya.`, expression: "bright" };
 }
 
 breadRequestButton.addEventListener("click", openBreadRequest);
-breadRequest.querySelector("form").addEventListener("submit", closeBreadRequest);
-breadRequest.addEventListener("cancel", closeBreadRequest);
-breadRequestConfirm.addEventListener("click", () => {
-  if (!breadRequest.open || !playing) return;
-  if (missionProgress.breadRequest === "available") {
-    missionProgress.breadRequest = "accepted";
-  } else if (missionProgress.breadRequest === "accepted" && hasRequestBread()) {
-    giftProgress.bag[requestedBread.id]--;
-    counterRun.cash += requestedBread.price;
-    missionProgress.breadRequest = "finished";
-    updateGiftBag();
-    updateBalances();
-  } else {
-    return;
-  }
-  saveShift();
-  renderBreadRequest();
-  updateBreadRequestAction(scene.id);
-  (breadRequestConfirm.hidden ? breadRequestClose : breadRequestConfirm).focus({ preventScroll: true });
-});
 
 window.addEventListener("keydown", event => {
   if (event.repeat || event.ctrlKey || event.metaKey || event.altKey || document.querySelector("dialog[open]")) return;

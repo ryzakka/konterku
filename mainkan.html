@@ -529,19 +529,6 @@
     <div class="journal-content" id="journal-content"></div>
   </dialog>
 
-  <dialog class="bread-request-menu" id="bread-request" aria-labelledby="bread-request-title">
-    <header class="menu-heading">
-      <div><h2 id="bread-request-title">Titipan Roti Bu Tatik</h2><p>Balai Warga</p></div>
-    </header>
-    <div class="bread-request-body">
-      <p id="bread-request-line" aria-live="polite"></p>
-      <form method="dialog">
-        <button class="hud-button" type="submit" autofocus>Tutup</button>
-        <button class="primary" id="bread-request-confirm" type="button"></button>
-      </form>
-    </div>
-  </dialog>
-
   <dialog class="gift-dialog" id="gift-dialog" aria-labelledby="gift-title">
     <header class="menu-heading">
       <div><h2 id="gift-title"></h2><p id="gift-info"></p></div>
@@ -706,17 +693,6 @@
     </dl>
     <form method="dialog"><button class="primary" autofocus>Tutup profil</button></form>
   </dialog>
-  <dialog class="nara-profile" id="lantern-dialog" aria-labelledby="lantern-title">
-    <div class="nara-profile-header">
-      <div class="nara-face" aria-hidden="true"><img src="assets/warga/potret/24.webp" alt=""></div>
-      <div><h2 id="lantern-title">Nara</h2><p>Lapangan</p></div>
-    </div>
-    <p id="lantern-line"></p>
-    <form method="dialog">
-      <button class="hud-button" id="lantern-later" type="submit">Nanti dulu</button>
-      <button class="primary" id="lantern-confirm" type="submit" value="help" autofocus>Bantu pasang</button>
-    </form>
-  </dialog>
   <template id="profile-icons">
     <img class="ui-icon" src="assets/ui/indikator-karakter/24/hati-kosong.png" data-variant="hati-kosong" alt="">
     <img class="ui-icon" src="assets/ui/indikator-karakter/24/hati-setengah.png" data-variant="hati-setengah" alt="">
@@ -774,19 +750,6 @@
         </div>
       </div>
     </section>
-  </dialog>
-  <dialog id="resident-dialog" aria-labelledby="resident-name">
-    <div class="resident-portrait"><img id="resident-portrait" alt=""></div>
-    <div class="resident-speaking">
-      <h2 id="resident-name"></h2>
-      <p id="resident-line" aria-live="polite"></p>
-      <div id="resident-nara-answers" class="dialogue-answers" role="group" aria-label="Jawab Nara" hidden></div>
-      <p id="resident-nara-affinity" class="dialogue-effect" role="status" hidden></p>
-      <form method="dialog">
-        <button class="hud-button" type="button" id="resident-next">Balas sapaan</button>
-        <button class="primary" value="close" autofocus>Tutup</button>
-      </form>
-    </div>
   </dialog>
 </body>
 </html>

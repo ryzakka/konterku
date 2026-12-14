@@ -25,7 +25,7 @@
   z-index:-1;
   overflow:hidden;
 }
-#resident-cinematic[data-resident="nara"] .cinematic-stage {
+#resident-cinematic[data-backdrop="nara-field"] .cinematic-stage {
   background:
     linear-gradient(180deg,#2733234d,transparent 40%,#1a201a66 74%,#101914),
     url("assets/ui/adegan-nara/lapangan.webp") 54% 55% / cover;
@@ -46,7 +46,7 @@
     linear-gradient(90deg,#12231e68,transparent 38%,transparent 67%,#12231e36);
   pointer-events:none;
 }
-#resident-cinematic:not([data-resident="nara"]) .cinematic-stage::before {
+#resident-cinematic[data-backdrop="location"] .cinematic-stage::before {
   background:linear-gradient(180deg,#18292221,transparent 30%,#10201730 66%,#102017ea),
     radial-gradient(ellipse at 58% 30%,transparent 33%,#12241d65);
 }
@@ -258,7 +258,7 @@
 }
 
 @media (max-aspect-ratio:4/5) {
-  #resident-cinematic[data-resident="nara"] .cinematic-stage { background-position:50% 50%,58% 55%; }
+  #resident-cinematic[data-backdrop="nara-field"] .cinematic-stage { background-position:50% 50%,58% 55%; }
   .cinematic-portrait { top:9dvh; width:min(87vw,51dvh); }
   .cinematic-dialogue {
     inset-inline:max(13px,env(safe-area-inset-left)) max(13px,env(safe-area-inset-right));
