@@ -42,6 +42,7 @@ function advanceGameTime(minutes) {
   renderGameTime();
   const rafiVisited = recordRafiCounterVisit(before, after);
   const rumorPassed = passFlowerRumor(before, after);
+  refreshWaitingBusinessCustomer();
   return rafiVisited || rumorPassed || Math.floor(before / 15) !== Math.floor(after / 15);
 }
 

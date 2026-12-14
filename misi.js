@@ -74,6 +74,22 @@ const missions = [
     },
   },
   {
+    id: "pekan-konter",
+    title: "Pekan Pertama Konter",
+    kind: "Utama",
+    locked: () => counterRun.week ? ""
+      : thirdShiftComplete(counterRun.receipts, counterRun.thirdDay) ? "Tidur di kost untuk memulai giliran keempat."
+        : "Selesaikan Hari Ketiga Jaga Konter.",
+    goals: () => businessWeek.map((shift, index) => {
+      const { week, closedOn, receipts } = counterRun;
+      const sales = shift.orders.filter(order => receipts.some(receipt => receipt.customer === order.id)).length;
+      const resolved = shift.orders.every(order => hasServed(order.id) || week?.skipped.includes(order.id));
+      const day = (week?.startedOn ?? 0) + index;
+      return [`${shift.title} · ${sales} / ${shift.orders.length} transaksi`,
+        Boolean(week && (gameClock.day > day || closedOn === day || resolved))];
+    }),
+  },
+  {
     id: "lampion-nara",
     title: "Lampion Nara",
     kind: "Selingan",
@@ -106,6 +122,7 @@ function restoreMissionProgress(saved) {
   };
   if (counterRun.secondDay) trackSecondDay();
   if (counterRun.thirdDay) trackThirdDay();
+  if (counterRun.week) trackBusinessWeek();
   updateMissionTracker();
 }
 
@@ -115,6 +132,10 @@ function trackSecondDay() {
 
 function trackThirdDay() {
   if (missionProgress.tracked === "hari-kedua") missionProgress.tracked = "hari-ketiga";
+}
+
+function trackBusinessWeek() {
+  if (missionProgress.tracked === "hari-ketiga") missionProgress.tracked = "pekan-konter";
 }
 
 function recordCounterOpening() {

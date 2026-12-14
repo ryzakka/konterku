@@ -68,10 +68,10 @@ function renderSaveSlots() {
     slotPortrait.querySelector("img").src = portraits[save.character];
     const day = validGameDay(save.day);
     const time = formatGameTime(validGameMinutes(save.residentMinutes));
-    const queue = savedCustomerQueue(save);
-    const sales = save.receipts.length === queue.length
-      ? "Giliran selesai"
-      : `${save.receipts.length} / ${queue.length} transaksi`;
+    const { queue, week } = savedShiftPlan(save);
+    const shift = week ? businessWeek[day - week.startedOn] : undefined;
+    const sales = week ? shift?.title ?? "Pekan selesai" : save.receipts.length === queue.length
+      ? "Giliran selesai" : `${save.receipts.length} / ${queue.length} transaksi`;
     progress.textContent = `Hari ${day} · ${time} · ${sales}`;
   }
 }

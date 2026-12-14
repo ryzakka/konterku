@@ -23,6 +23,7 @@
   <script src="adegan-warga.js" defer></script>
   <script src="mainkan.js" defer></script>
   <script src="rak.js" defer></script>
+  <script src="giliran-konter.js" defer></script>
   <script src="konter.js" defer></script>
   <script src="lampion.js" defer></script>
   <script src="hadiah.js" defer></script>
@@ -292,7 +293,9 @@
             <dl class="pulse-receipt" id="counter-warranty-record"></dl>
           </details>
         </section>
+        <p id="business-arrival" role="status" hidden></p>
         <button id="start-counter-service" class="primary" type="button" hidden>Buka layanan</button>
+        <button id="business-skip" class="hud-button" type="button" hidden>Lewati pesanan ini</button>
         <button id="counter-next" class="primary" type="button" hidden>Pelanggan berikutnya</button>
         <div id="front-counter-feedback">
           <p id="counter-feedback" class="icon-label" role="status"><img class="ui-icon" src="assets/ui/icons/24/peringatan.png" alt=""><span></span></p>
@@ -593,6 +596,8 @@
           <section id="agent-wallet" hidden>
             <span>Saldo tersedia</span>
             <strong id="agent-wallet-value"></strong>
+            <button id="agent-reload-float" class="agent-secondary" type="button">Pindah Rp10.000 dari kas</button>
+            <p id="agent-reload-feedback" role="status"></p>
           </section>
           <section id="agent-history" hidden>
             <p id="agent-history-empty">Belum ada transaksi.</p>

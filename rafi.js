@@ -1,8 +1,11 @@
 function recordRafiCounterVisit(before, after) {
   if (counterRun.closedOn !== gameClock.day || counterRun.rafiMissedOn === gameClock.day) return;
+  const scheduled = counterRun.week ? activeBusinessShift()?.orders.find(order => order.portrait === "rafi") : null;
   const rafi = residents.find(resident => resident.id === "rafi");
   const stop = rafi.visits.find(visit => visit.counterStop);
-  if (before < stop.from && after >= stop.from && currentResidentVisit(rafi, gameClock.day, stop.from) === stop) {
+  const start = counterRun.week ? scheduled?.from
+    : currentResidentVisit(rafi, gameClock.day, stop.from) === stop ? stop.from : undefined;
+  if (before < start && after >= start) {
     counterRun.rafiMissedOn = gameClock.day;
     return true;
   }
