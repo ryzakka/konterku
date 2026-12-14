@@ -167,6 +167,7 @@ document.querySelector("#reset").addEventListener("click", () => {
 });
 document.querySelector("#map-close").addEventListener("click", () => resumeWalk(mapMenu));
 document.querySelector("#return-title").addEventListener("click", () => {
+  saveShift();
   playing = false;
   pauseMenu.close();
   gameScreen.hidden = true;

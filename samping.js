@@ -332,6 +332,7 @@ function animate(time) {
   const delta = Math.min((time - (previousTime ?? time)) / 1000, .04);
   previousTime = time;
   if (ambient.checked && !expandedView?.closest("[hidden]")) sceneElapsed += delta * 1000;
+  for (const props of sideSceneProps) props.tick?.(delta);
   const held = [...input.values()].at(-1);
   const requested = queuedFacing ?? held;
   const turning = updateTurn(time, requested);

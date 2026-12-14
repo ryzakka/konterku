@@ -765,13 +765,16 @@ function setCustomerMoment(moment) {
   customerMoment = moment;
   counterScreen.dataset.customer = moment;
   const speaking = moment === "standing" || moment === "thanking";
-  const isNara = currentOrder().id === "nara";
+  const order = currentOrder();
+  const portrait = order.portrait ?? order.id;
+  const isNara = portrait === "nara";
+  const animated = isNara || residentWalkSheets.has(portrait);
   const moving = moment === "arriving" || moment === "leaving";
   naraProfile.hidden = !(counterRun.receipts.some(receipt => receipt.customer === "nara") || (isNara && speaking));
   customerMessage.hidden = !speaking;
   customerActor.hidden = moment === "pending" || moment === "gone";
-  customerIdle.hidden = !(speaking || (moving && !isNara));
-  customerWalk.hidden = !moving || !isNara;
+  customerIdle.hidden = !(speaking || (moving && !animated));
+  customerWalk.hidden = !moving || !animated;
   renderCounterStage();
 }
 
@@ -802,9 +805,13 @@ async function walkCustomer(direction) {
   const end = arriving ? "standing" : "gone";
   const distance = customerActor.offsetLeft + customerActor.offsetWidth + 16;
   customerActor.style.transform = arriving ? `translateX(${-distance}px)` : "";
+  customerWalkContext.clearRect(0, 0, customerWalk.width, customerWalk.height);
   setCustomerMoment(direction);
-  const isNara = currentOrder().id === "nara";
-  const ready = !isNara || await naraWalkReady;
+  const order = currentOrder();
+  const portrait = order.portrait ?? order.id;
+  const isNara = portrait === "nara";
+  const sheet = residentWalkSheets.get(portrait);
+  const ready = isNara ? await naraWalkReady : !sheet || await sheet.decode().then(() => true, () => false);
   if (version !== motionVersion) return;
   if (!ready || motionPreference.matches) {
     customerActor.style.transform = "";
@@ -825,10 +832,17 @@ async function walkCustomer(direction) {
       return;
     }
     const travel = distance * progress * progress * (3 - 2 * progress);
-    const bob = isNara ? 0 : Math.sin(travel / strideDistance * Math.PI * 2) * 2;
+    const bob = isNara || sheet ? 0 : Math.sin(travel / strideDistance * Math.PI * 2) * 2;
     customerActor.style.transform = `translate(${arriving ? travel - distance : -travel}px, ${bob}px)`;
-    const frame = Math.floor(travel * 4 / strideDistance) % 4;
-    if (isNara && frame !== previousFrame) drawCustomerStride(direction, frame);
+    const steps = sheet ? 6 : 4;
+    const frame = Math.floor(travel * steps / strideDistance) % steps;
+    if (frame !== previousFrame) {
+      if (isNara) drawCustomerStride(direction, frame);
+      if (sheet) {
+        customerWalkContext.clearRect(0, 0, customerWalk.width, customerWalk.height);
+        drawResidentFrame(customerWalkContext, sheet, frame + 1, customerWalk.width / 2, 1810, 920, 1810, !arriving);
+      }
+    }
     previousFrame = frame;
     motionFrame = requestAnimationFrame(advance);
   }
@@ -866,6 +880,7 @@ const startingStock = Object.fromEntries(shelfStock.map(product => [product.id, 
 
 function resetCounter() {
   setGameDay(1);
+  setResidentTime();
   counterRun = {
     cash: 50000, float: 100000, stage: "order", draft: null,
     drawer: { ...startingDrawer },
@@ -1006,7 +1021,7 @@ function saveShift() {
   const { cash, float, stock, receipts, warrantyIndex, restockSpent, displays, drawer, secondDay, thirdDay } = counterRun;
   try {
     localStorage.setItem(`${shiftSaveKey}.${activeSaveSlot}`, JSON.stringify({
-      character: player.character, day: gameDay, cash, float, stock, receipts,
+      character: player.character, day: gameDay, residentMinutes, cash, float, stock, receipts,
       warrantyIndex, restockSpent, displays, drawer, secondDay, thirdDay,
       lanterns: { state: lanternStory, hung: [...hungLanterns] },
       gifts: giftProgress,
@@ -1037,6 +1052,7 @@ document.addEventListener("home:slept", () => {
 function restoreCounter(save) {
   cancelCustomerMotion();
   setGameDay(save.day);
+  setResidentTime(save.residentMinutes);
   const { cash, float, receipts, warrantyIndex, restockSpent = 0 } = save;
   const stock = { ...startingStock, ...save.stock };
   const secondDay = restoreSecondDay(save.secondDay, receipts, gameDay);
@@ -1447,6 +1463,7 @@ paymentForm.addEventListener("submit", event => {
     document.querySelector("#receipt-warranty-period").textContent = `${receipt.warrantyMonths} bulan`;
   }
   counterRun.receipts.push(receipt);
+  setResidentTime(residentMinutes + 10);
   counterRun.picked = null;
   document.querySelector("#receipt-warranty").hidden = !receipt.serial;
   counterRun.draft = null;

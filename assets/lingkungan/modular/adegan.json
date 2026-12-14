@@ -743,13 +743,6 @@
           "filter": null,
           "gerak": null,
           "depannya": true
-        },
-        {
-          "aset": "../../cerita/nara-lapangan.webp",
-          "kategori": "warga",
-          "x": 925,
-          "y": 601,
-          "tinggi": 194
         }
       ],
       "rona": "#e79eb61d",
@@ -826,13 +819,6 @@
           "y": 0,
           "tinggi": 810,
           "lebar": 1440
-        },
-        {
-          "aset": "../../cerita/nara-lapangan.webp",
-          "kategori": "warga",
-          "x": 1125,
-          "y": 657,
-          "tinggi": 216
         },
         {
           "aset": "kios/meja-bunga.webp",
@@ -1850,13 +1836,6 @@
           "x": 4511,
           "y": 630,
           "tinggi": 171
-        },
-        {
-          "aset": "roti/bu-tatik-balai.webp",
-          "kategori": "warga",
-          "x": 5013,
-          "y": 581,
-          "tinggi": 157
         },
         {
           "aset": "peti-dagangan.png",
