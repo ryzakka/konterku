@@ -4,6 +4,7 @@ const walkFrameWidth = 164;
 const walkFrameHeight = 240;
 const walkFootY = 234;
 const walkFigureHeight = 222;
+const residentTalkReach = 122;
 const residentMeters = { nara: 1.61, rafi: 1.72, "bu-tatik": 1.56, "pak-hendra": 1.72,
   "pak-harun": 1.63, "bu-ratmi": 1.55, "nenek-sari": 1.54 };
 
@@ -103,12 +104,15 @@ function residentsAt(location) {
 
 function nearestResident(location, x) {
   let closest = null;
-  let reach = 122;
+  let bestScore = Infinity;
   for (const actor of residentsAt(location)) {
     const distance = Math.abs(worldX(actor.x) - x);
-    if (distance >= reach) continue;
+    if (distance >= residentTalkReach) continue;
+    // Keep the current prompt steady when two walkers pass at nearly the same distance.
+    const score = distance - (actor.resident.id === residentButton.dataset.resident ? 20 : 0);
+    if (score >= bestScore) continue;
     closest = actor;
-    reach = distance;
+    bestScore = score;
   }
   return closest;
 }
@@ -116,6 +120,7 @@ function nearestResident(location, x) {
 function updateResidentAction(location, x) {
   const target = nearestResident(location, x);
   residentButton.hidden = !target;
+  if (!target) delete residentButton.dataset.resident;
   if (target && residentButton.dataset.resident !== target.resident.id) {
     residentButton.dataset.resident = target.resident.id;
     residentButtonLabel.textContent = `Sapa ${target.resident.name}`;
@@ -136,8 +141,12 @@ function renderDialogueAnswers(group, choices, onSelect) {
 
 function openResidentDialog() {
   if (!playing || walkingPaused || gameScreen.hidden || document.querySelector("dialog[open]")) return;
-  const target = nearestResident(scene.id, player.x);
-  if (!target) return;
+  const target = residentsAt(scene.id).find(actor => actor.resident.id === residentButton.dataset.resident &&
+    Math.abs(worldX(actor.x) - player.x) < residentTalkReach);
+  if (!target) {
+    updateResidentAction(scene.id, player.x);
+    return;
+  }
   const { resident, visit } = target;
   const encounter = streetEncounter(visit);
   const isNara = resident.id === "nara";
