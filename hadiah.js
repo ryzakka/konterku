@@ -63,12 +63,13 @@ function restoreGiftProgress(saved) {
     })),
     residents: Object.fromEntries(residents.map(({ id }) => {
       const record = saved?.residents?.[id];
+      const hasSavedRomance = record?.romanceDay !== undefined || record?.romanceUnits !== undefined;
       // Roti saves awarded one half-heart per gift, stored as a count.
       return [id, {
         lastDay: storedDay(record?.lastDay),
         chatDay: storedDay(record?.chatDay),
         affinityUnits: storedUnits(record?.affinityUnits ?? record?.gifts),
-        ...(Object.hasOwn(romanceRoutes, id) ? {
+        ...(Object.hasOwn(romanceRoutes, id) || hasSavedRomance ? {
           romanceDay: storedDay(record?.romanceDay), romanceUnits: storedUnits(record?.romanceUnits),
         } : {}),
       }];
