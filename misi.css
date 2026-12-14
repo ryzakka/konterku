@@ -1,0 +1,85 @@
+.mission-tracker {
+  grid-column:1/-1;
+  justify-self:start;
+  max-width:min(390px,100%);
+  padding:6px 10px;
+  border-left:2px solid var(--gold);
+  border-radius:6px;
+  background:var(--ui-plate);
+  box-shadow:var(--ui-shadow);
+  font-size:.78rem;
+  line-height:1.3;
+}
+.mission-tracker strong { display:block; color:var(--gold); }
+.mission-tracker span { display:block; margin-top:2px; color:var(--cream); }
+#counter-journal {
+  min-height:36px; padding:4px 7px;
+  font-size:.77rem; white-space:nowrap;
+}
+#counter-journal .ui-icon { width:17px; height:17px; }
+
+.journal-menu, .bread-request-menu {
+  width:min(680px,calc(100% - 20px));
+  padding:0;
+}
+.journal-menu { overflow:hidden; }
+.journal-menu[open] { display:grid; grid-template-rows:auto minmax(0,1fr); }
+.journal-menu form, .bread-request-menu form { margin:0; }
+.journal-content {
+  min-height:0; overflow:auto; overscroll-behavior:contain;
+  padding:8px clamp(10px,3vw,21px) 15px;
+}
+.journal-group-title {
+  color:var(--gold);
+  font-size:.85rem;
+  margin:8px 0 6px;
+}
+.journal-mission {
+  padding:10px 12px;
+  margin:0 0 8px;
+  border:1px solid var(--ui-line);
+  border-radius:9px;
+  background:#1a3028;
+}
+.journal-mission header {
+  display:flex; align-items:baseline; justify-content:space-between;
+  gap:4px 9px; flex-wrap:wrap;
+}
+.journal-mission h3 { margin:0; font-size:.96rem; }
+.journal-mission p { margin:6px 0 0; font-size:.85rem; line-height:1.4; color:var(--sage); }
+.mission-status {
+  color:var(--gold);
+  font-size:.73rem; font-weight:750;
+}
+.journal-mission[data-status="locked"] .mission-status { color:var(--sage); }
+.journal-mission[data-status="complete"] .mission-status { color:var(--success); }
+.mission-goals { display:grid; gap:4px; margin:8px 0; padding:0; list-style:none; }
+.mission-goals li {
+  position:relative; padding-left:21px;
+  color:var(--cream); font-size:.84rem; line-height:1.4;
+}
+.mission-goals li::before {
+  content:""; position:absolute; left:0; top:.31em; width:.65em; height:.65em;
+  border:1px solid var(--ui-line); border-radius:3px;
+}
+.mission-goals li[data-done="true"] { color:var(--sage); }
+.mission-goals li[data-done="true"]::before {
+  content:"✓"; width:auto; height:auto; top:0;
+  color:var(--success); border:0; font-weight:bold;
+}
+.mission-track-button { font-size:.83rem; }
+.mission-track-button[aria-pressed="true"] { border-color:var(--gold); color:var(--gold); }
+.bread-request-menu { width:min(440px,calc(100% - 20px)); }
+.bread-request-body { padding:12px 16px 16px; }
+.bread-request-body p { margin:0 0 14px; line-height:1.5; }
+.bread-request-body form { display:flex; justify-content:flex-end; gap:7px; flex-wrap:wrap; }
+
+@media (max-width:460px) {
+  .game-hud { column-gap:6px; }
+  .game-top-actions { gap:3px; }
+  .game-location { gap:4px; }
+  .location-icon { width:23px; height:23px; }
+  .mission-tracker { font-size:.72rem; }
+  #counter-journal { min-height:44px; padding-inline:5px; }
+  #counter-journal span { display:none; }
+}

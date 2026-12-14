@@ -1,0 +1,253 @@
+const journal = document.querySelector("#mission-journal");
+const journalContent = document.querySelector("#journal-content");
+const journalDay = document.querySelector("#journal-day");
+const journalButton = document.querySelector("#open-journal");
+const counterJournalButton = document.querySelector("#counter-journal");
+const tracker = document.querySelector("#mission-tracker");
+const trackedName = document.querySelector("#tracked-mission-name");
+const trackedStep = document.querySelector("#tracked-mission-step");
+const breadRequestButton = document.querySelector("#bread-mission-action");
+const breadRequestLabel = breadRequestButton.querySelector("span");
+const breadRequest = document.querySelector("#bread-request");
+const breadRequestLine = document.querySelector("#bread-request-line");
+const breadRequestConfirm = document.querySelector("#bread-request-confirm");
+const breadRequestClose = breadRequest.querySelector('button[type="submit"]');
+const requestedBread = giftCatalog.find(product => product.id === "mentega");
+
+let missionProgress;
+let journalOpener;
+
+function hasServed(customer) {
+  return counterRun.receipts.some(receipt => receipt.customer === customer);
+}
+
+function hasRequestBread() {
+  return giftProgress.bag[requestedBread.id] > 0;
+}
+
+const missions = [
+  {
+    id: "hari-pertama",
+    title: "Hari Pertama Jaga Konter",
+    kind: "Utama",
+    goals: () => [
+      ["Buka konter di Gang Konter", missionProgress.counterOpened || counterRun.receipts.length > 0],
+      ["Selesaikan transaksi pulsa Nara", hasServed("nara")],
+      ["Selesaikan transaksi paket data Rafi", hasServed("rafi")],
+      ["Selesaikan penjualan kabel USB-C Bu Tatik", hasServed("bu-tatik")],
+    ],
+  },
+  {
+    id: "lampion-nara",
+    title: "Lampion Nara",
+    kind: "Selingan",
+    locked: () => lanternStory === "inactive" ? "Selesaikan transaksi pulsa Nara." : "",
+    goals: () => [
+      ["Temui Nara di lapangan dan tawarkan bantuan", ["hanging", "finished"].includes(lanternStory)],
+      [`Pasang lampion di lapangan · ${hasFinishedLanterns() ? lanternPositions.length : hungLanterns.size} / ${lanternPositions.length}`, hasFinishedLanterns()],
+    ],
+  },
+  {
+    id: "titipan-roti",
+    title: "Titipan Roti Bu Tatik",
+    kind: "Selingan",
+    locked: () => !hasServed("bu-tatik") ? "Layani pesanan kabel Bu Tatik di konter." : "",
+    goals: () => [
+      ["Terima titipan Bu Tatik di Balai Warga", missionProgress.breadRequest !== "available"],
+      ["Siapkan roti mentega dari Roti Kenanga", missionProgress.breadRequest === "finished" ||
+        (missionProgress.breadRequest === "accepted" && hasRequestBread())],
+      ["Serahkan roti mentega kepada Bu Tatik di Balai Warga", missionProgress.breadRequest === "finished"],
+    ],
+  },
+];
+
+function restoreMissionProgress(saved) {
+  missionProgress = {
+    counterOpened: saved?.counterOpened === true || counterRun.receipts.length > 0,
+    breadRequest: ["accepted", "finished"].includes(saved?.breadRequest) ? saved.breadRequest : "available",
+    tracked: saved?.tracked === null || missions.some(mission => mission.id === saved?.tracked)
+      ? saved.tracked : missions[0].id,
+  };
+  updateMissionTracker();
+}
+
+function recordCounterOpening() {
+  if (missionProgress.counterOpened) return;
+  missionProgress.counterOpened = true;
+  saveShift();
+}
+
+function updateMissionTracker() {
+  const mission = missions.find(item => item.id === missionProgress.tracked);
+  tracker.hidden = !mission;
+  if (!mission) return;
+  trackedName.textContent = mission.title;
+  trackedStep.textContent = mission.locked?.() ||
+    mission.goals().find(([, done]) => !done)?.[0] || "Misi selesai";
+}
+
+function missionCard(mission) {
+  const card = document.createElement("article");
+  card.className = "journal-mission";
+  const header = document.createElement("header");
+  const name = document.createElement("h3");
+  name.textContent = mission.title;
+  const status = document.createElement("span");
+  status.className = "mission-status";
+  const locked = mission.locked?.();
+  const goals = mission.goals();
+  const completed = !locked && goals.every(([, done]) => done);
+  card.dataset.status = locked ? "locked" : completed ? "complete" : "active";
+  status.textContent = locked ? "Terkunci" : completed ? "Selesai" : mission.id === "titipan-roti" &&
+    missionProgress.breadRequest === "available" ? "Tersedia" : "Berlangsung";
+  header.append(name, status);
+  card.append(header);
+
+  if (locked) {
+    const hint = document.createElement("p");
+    hint.textContent = locked;
+    card.append(hint);
+  } else {
+    const list = document.createElement("ol");
+    list.className = "mission-goals";
+    for (const [text, done] of goals) {
+      const step = document.createElement("li");
+      step.dataset.done = String(done);
+      const mark = document.createElement("span");
+      mark.className = "visually-hidden";
+      mark.textContent = done ? "Selesai: " : "Belum selesai: ";
+      step.append(mark, text);
+      list.append(step);
+    }
+    card.append(list);
+  }
+
+  const tracked = missionProgress.tracked === mission.id;
+  if (tracked || (!locked && !completed)) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "hud-button mission-track-button";
+    button.dataset.trackMission = mission.id;
+    button.setAttribute("aria-pressed", String(tracked));
+    button.setAttribute("aria-label", `${tracked ? "Berhenti lacak" : "Lacak"} ${mission.title}`);
+    button.textContent = tracked ? "Berhenti lacak" : "Lacak misi";
+    card.append(button);
+  }
+  return card;
+}
+
+function renderJournal() {
+  journalDay.textContent = `Hari ${gameDay}`;
+  journalContent.replaceChildren();
+  for (const kind of ["Utama", "Selingan"]) {
+    const section = document.createElement("section");
+    const title = document.createElement("h3");
+    title.className = "journal-group-title";
+    title.textContent = `Misi ${kind.toLowerCase()}`;
+    section.append(title, ...missions.filter(mission => mission.kind === kind).map(missionCard));
+    journalContent.append(section);
+  }
+}
+
+function openJournal(opener) {
+  if (!playing || document.querySelector("dialog[open]") || (gameScreen.hidden && counterFront.hidden)) return;
+  journalOpener = opener;
+  renderJournal();
+  if (!gameScreen.hidden) pauseSideWalk(true);
+  journal.showModal();
+}
+
+function closeJournal(event) {
+  event.preventDefault();
+  journal.close();
+  if (!gameScreen.hidden) pauseSideWalk(false);
+  journalOpener.focus({ preventScroll: true });
+}
+
+journalButton.addEventListener("click", () => openJournal(journalButton));
+counterJournalButton.addEventListener("click", () => openJournal(counterJournalButton));
+journal.querySelector("form").addEventListener("submit", closeJournal);
+journal.addEventListener("cancel", closeJournal);
+journalContent.addEventListener("click", event => {
+  const action = event.target.closest("[data-track-mission]");
+  if (!action) return;
+  const { trackMission } = action.dataset;
+  missionProgress.tracked = missionProgress.tracked === trackMission ? null : trackMission;
+  saveShift();
+  renderJournal();
+  (journalContent.querySelector(`[data-track-mission="${trackMission}"]`) ?? journal.querySelector("form button")).focus();
+});
+
+function updateBreadRequestAction(location) {
+  const visible = location === "jalan-melati" && hasServed("bu-tatik") &&
+    missionProgress.breadRequest !== "finished" && nearbyExit()?.resident === "bu-tatik";
+  breadRequestButton.hidden = !visible;
+  if (!visible) return;
+  const label = missionProgress.breadRequest === "available" ? "Terima titipan Bu Tatik"
+    : hasRequestBread() ? "Serahkan roti" : "Titipan roti";
+  if (breadRequestLabel.textContent !== label) breadRequestLabel.textContent = label;
+}
+
+function renderBreadRequest() {
+  const state = missionProgress.breadRequest;
+  const owned = hasRequestBread();
+  breadRequestConfirm.hidden = state === "finished" || (state === "accepted" && !owned);
+  breadRequestConfirm.textContent = state === "available" ? "Terima titipan" : "Serahkan roti";
+  if (state === "available") {
+    breadRequestLine.textContent = `“Bisa belikan Ibu roti mentega di Roti Kenanga? Nanti uang rotinya Ibu ganti ${rupiah(requestedBread.price)}.”`;
+  } else if (state === "finished") {
+    breadRequestLine.textContent = `“Terima kasih! Rotinya pas buat teman teh.” Bu Tatik mengganti ${rupiah(requestedBread.price)}.`;
+  } else {
+    breadRequestLine.textContent = owned ? "Bu Tatik menunggu roti mentega yang kamu bawa."
+      : "Bu Tatik menitip roti mentega. Belilah di Roti Kenanga, lalu kembali ke Balai Warga.";
+  }
+}
+
+function openBreadRequest() {
+  if (breadRequestButton.hidden || walkingPaused || !playing || gameScreen.hidden) return;
+  renderBreadRequest();
+  openWalkMenu(breadRequest);
+}
+
+function closeBreadRequest(event) {
+  event.preventDefault();
+  resumeWalk(breadRequest);
+  if (!breadRequestButton.hidden) breadRequestButton.focus({ preventScroll: true });
+}
+
+breadRequestButton.addEventListener("click", openBreadRequest);
+breadRequest.querySelector("form").addEventListener("submit", closeBreadRequest);
+breadRequest.addEventListener("cancel", closeBreadRequest);
+breadRequestConfirm.addEventListener("click", () => {
+  if (!breadRequest.open || !playing) return;
+  if (missionProgress.breadRequest === "available") {
+    missionProgress.breadRequest = "accepted";
+  } else if (missionProgress.breadRequest === "accepted" && hasRequestBread()) {
+    giftProgress.bag[requestedBread.id]--;
+    counterRun.cash += requestedBread.price;
+    missionProgress.breadRequest = "finished";
+    updateGiftBag();
+    updateBalances();
+  } else {
+    return;
+  }
+  saveShift();
+  renderBreadRequest();
+  updateBreadRequestAction(scene.id);
+  (breadRequestConfirm.hidden ? breadRequestClose : breadRequestConfirm).focus({ preventScroll: true });
+});
+
+window.addEventListener("keydown", event => {
+  if (event.repeat || event.ctrlKey || event.metaKey || event.altKey || document.querySelector("dialog[open]")) return;
+  const key = event.key.toLowerCase();
+  if (key === "j" && playing && (!gameScreen.hidden || !counterFront.hidden)) {
+    event.preventDefault();
+    openJournal(gameScreen.hidden ? counterJournalButton : journalButton);
+  } else if (key === "t" && !breadRequestButton.hidden && !gameScreen.hidden) {
+    event.preventDefault();
+    openBreadRequest();
+  }
+});
+
+restoreMissionProgress();
+sideSceneProps.push({ update: updateBreadRequestAction });

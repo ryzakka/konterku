@@ -55,7 +55,7 @@ let scene;
 let fadeStarted = 0;
 let sceneElapsed = 0;
 let walkingPaused = false;
-let sideSceneProps = null;
+const sideSceneProps = [];
 const sideActions = {};
 
 function worldX(stageX) {
@@ -84,7 +84,7 @@ function showScene(id, from = 0, time = 0, entryX) {
     destinationLabel.textContent = scene.arahJalan?.[button.dataset.move] ?? (next ? environment.scenes.get(next).nama : "Ujung jalan");
   }
   updateExitButton();
-  sideSceneProps?.update(scene.id, player.x);
+  for (const props of sideSceneProps) props.update?.(scene.id, player.x);
 }
 
 function nearbyExit() {
@@ -366,7 +366,7 @@ function animate(time) {
   if (movement.textContent !== status) movement.textContent = status;
 
   updateExitButton();
-  sideSceneProps?.update(scene.id, player.x);
+  for (const props of sideSceneProps) props.update?.(scene.id, player.x);
   const scale = worldWidth / environment.lebar;
   const zoom = scene.zoom ?? 1.12;
   const viewWidth = Math.min(scene.lebar, viewAspect * environment.tinggi) / zoom;
@@ -379,7 +379,7 @@ function animate(time) {
   context.translate(-cameraX, -cameraY);
   drawSideBackground(context, environment, scene, cameraX, viewWidth, ambientTime);
   drawSideAnimals(context, environment, scene, cameraX, viewWidth, ambient.checked ? sceneElapsed : 0);
-  sideSceneProps?.draw(context, scene.id, ambientTime);
+  for (const props of sideSceneProps) props.draw?.(context, scene.id, ambientTime);
   const x = player.x / scale;
   const characterHeight = heightInScene(scene, player.character);
   const groundY = scene.garisPijak ?? environment.garisPijak;
