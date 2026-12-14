@@ -102,10 +102,10 @@
             </div>
           </div>
           <nav class="game-top-actions" aria-label="Menu jelajah">
-            <button id="open-journal" class="hud-button icon-label" type="button" aria-haspopup="dialog" aria-keyshortcuts="J" aria-label="Jurnal Misi"><img class="ui-icon" src="assets/ui/icons/48/struk.png" alt=""><span class="hud-label">Jurnal</span></button>
-            <button id="open-gift-bag" class="hud-button icon-label" type="button" aria-haspopup="dialog" aria-keyshortcuts="B" aria-label="Tas"><img class="ui-icon" src="assets/ui/icons/48/tas.png" alt=""><span class="hud-label">Tas</span><span id="gift-bag-count" hidden></span></button>
-            <button id="open-map" class="hud-button icon-label" type="button" aria-haspopup="dialog" aria-label="Peta"><img class="ui-icon" src="assets/ui/icons/48/peta.png" alt=""><span class="hud-label">Peta</span></button>
-            <button id="pause" class="hud-button icon-label" type="button" aria-haspopup="dialog" aria-label="Jeda" aria-keyshortcuts="Escape"><img class="ui-icon" src="assets/ui/icons/48/jeda.png" alt=""><span class="hud-label">Jeda</span></button>
+            <button id="open-journal" class="hud-button" type="button" aria-haspopup="dialog" aria-keyshortcuts="J" aria-label="Jurnal Misi" title="Jurnal Misi"><img class="ui-icon" src="assets/ui/icons/48/struk.png" alt=""></button>
+            <button id="open-gift-bag" class="hud-button" type="button" aria-haspopup="dialog" aria-keyshortcuts="B" aria-label="Tas" title="Tas"><img class="ui-icon" src="assets/ui/icons/48/tas.png" alt=""><span id="gift-bag-count" hidden></span></button>
+            <button id="open-map" class="hud-button" type="button" aria-haspopup="dialog" aria-label="Peta" title="Peta"><img class="ui-icon" src="assets/ui/icons/48/peta.png" alt=""></button>
+            <button id="pause" class="hud-button" type="button" aria-haspopup="dialog" aria-label="Jeda" aria-keyshortcuts="Escape" title="Jeda"><img class="ui-icon" src="assets/ui/icons/48/jeda.png" alt=""></button>
           </nav>
           <div class="mission-tracker" id="mission-tracker" role="status" hidden>
             <strong id="tracked-mission-name"></strong>
@@ -127,7 +127,7 @@
           <span class="hud-face" aria-hidden="true">
             <img id="hud-portrait" src="assets/warga/potret/78.webp" data-alternate="assets/warga/potret/77.webp" alt="">
           </span>
-          <div><strong id="player-name">Alya</strong><small>A / D atau ← / → untuk jalan</small></div>
+          <strong id="player-name" class="visually-hidden">Alya</strong>
           <span id="movement" class="visually-hidden">Memuat adegan…</span>
         </div>
         <div class="walk-buttons" role="group" aria-label="Kontrol jalan">
@@ -171,18 +171,15 @@
         <div class="counter-heading">
           <h2 id="counter-title" tabindex="-1">Jaga Konter</h2>
           <span id="counter-queue" class="counter-queue" role="status"></span>
-          <button id="counter-journal" class="hud-button icon-label" type="button" aria-haspopup="dialog" aria-keyshortcuts="J" aria-label="Jurnal Misi"><img class="ui-icon" src="assets/ui/icons/48/struk.png" alt=""><span>Jurnal</span></button>
-          <button class="customer-name icon-label" id="nara-profile" type="button" aria-haspopup="dialog" hidden><img class="ui-icon" src="assets/ui/icons/24/dialog.png" alt=""> Profil Nara</button>
         </div>
-        <nav class="counter-camera-actions" aria-label="Peralatan konter">
-          <button id="counter-agent-shortcut" class="hud-button icon-label" type="button" aria-haspopup="dialog" aria-controls="agent-phone"><img class="ui-icon" src="assets/ui/icons/48/pulsa.png" alt=""> HP agen</button>
-          <button id="look-down" class="hud-button icon-label" type="button" aria-keyshortcuts="ArrowDown"><img class="ui-icon" src="assets/ui/icons/48/laci.png" alt=""> Lihat laci</button>
-          <button id="open-counter-shelf" class="hud-button icon-label" type="button" aria-keyshortcuts="ArrowRight"><img class="ui-icon" src="assets/ui/icons/48/panah-kanan.png" alt=""> Rak kanan</button>
-        </nav>
         <dl class="counter-balances">
           <div><dt class="icon-label"><img class="ui-icon" src="assets/ui/icons/24/kas.png" alt=""> Kas</dt><dd id="counter-cash"></dd></div>
           <div><dt class="icon-label"><img class="ui-icon" src="assets/ui/icons/24/saldo-agen.png" alt=""> Saldo agen</dt><dd id="counter-float"></dd></div>
         </dl>
+        <nav class="counter-quick" aria-label="Info konter">
+          <button id="counter-journal" class="hud-button" type="button" aria-haspopup="dialog" aria-keyshortcuts="J" aria-label="Jurnal Misi" title="Jurnal Misi"><img class="ui-icon" src="assets/ui/icons/48/struk.png" alt=""></button>
+          <button class="hud-button" id="nara-profile" type="button" aria-haspopup="dialog" aria-label="Profil Nara" title="Profil Nara" hidden><img class="ui-icon" src="assets/ui/icons/48/dialog.png" alt=""></button>
+        </nav>
       </header>
       <div class="counter-customer">
         <div class="customer-message" hidden>
@@ -296,11 +293,18 @@
         <div id="front-counter-feedback">
           <p id="counter-feedback" class="icon-label" role="status"><img class="ui-icon" src="assets/ui/icons/24/peringatan.png" alt=""><span></span></p>
         </div>
-        <div class="counter-exits">
-          <button id="counter-leave" class="hud-button icon-label" type="button"><img class="ui-icon" src="assets/ui/icons/24/keluar.png" alt=""> Kembali ke gang</button>
-          <button id="counter-close-day" class="hud-button" type="button" aria-haspopup="dialog">Tutup konter hari ini</button>
-        </div>
       </section>
+      <footer class="counter-dock">
+        <nav class="counter-exits" aria-label="Keluar dari konter">
+          <button id="counter-leave" class="hud-button" type="button" aria-label="Kembali ke gang"><img class="ui-icon" src="assets/ui/icons/48/keluar.png" alt=""><span>Ke gang</span></button>
+          <button id="counter-close-day" class="hud-button" type="button" aria-haspopup="dialog" aria-label="Tutup konter hari ini"><img class="ui-icon" src="assets/ui/icons/48/waktu.png" alt=""><span>Tutup konter</span></button>
+        </nav>
+        <nav class="counter-camera-actions" aria-label="Peralatan konter">
+          <button id="counter-agent-shortcut" class="hud-button" type="button" aria-haspopup="dialog" aria-controls="agent-phone"><img class="ui-icon" src="assets/ui/icons/48/pulsa.png" alt=""><span>HP agen</span></button>
+          <button id="look-down" class="hud-button" type="button" aria-label="Lihat laci" aria-keyshortcuts="ArrowDown"><img class="ui-icon" src="assets/ui/icons/48/laci.png" alt=""><span>Laci</span></button>
+          <button id="open-counter-shelf" class="hud-button" type="button" aria-keyshortcuts="ArrowRight"><img class="ui-icon" src="assets/ui/icons/48/panah-kanan.png" alt=""><span>Rak kanan</span></button>
+        </nav>
+      </footer>
     </div>
     <section id="cashier-view" class="cashier-view" aria-labelledby="cashier-title" hidden>
       <div class="cashier-scene" aria-hidden="true"></div>
