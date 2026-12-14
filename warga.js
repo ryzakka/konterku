@@ -16,9 +16,18 @@ function currentResidentVisit(resident, day = gameClock.day, time = gameClock.mi
   return resident.visits.find(visit => visit.days.includes(weekday) && time >= visit.from && time < visit.until);
 }
 
-function naraAtLanternField() {
+function naraAtLanternField(time = gameClock.minutes) {
   return ["invited", "hanging"].includes(lanternStory) ||
-    (lanternStory === "finished" && gameClock.minutes >= 900 && gameClock.minutes < 1140);
+    (lanternStory === "finished" && time >= 900 && time < 1140);
+}
+
+function effectiveResidentVisit(resident, day = gameClock.day, time = gameClock.minutes) {
+  if (playing && day === gameClock.day && residentAtCounter(resident.id)) return undefined;
+  if (resident.id === "nara" && naraAtLanternField(time)) {
+    const fieldVisit = resident.visits.find(visit => visit.where === "lapangan");
+    return { ...fieldVisit, x: nrStandingX, drawnByStory: true };
+  }
+  return currentResidentVisit(resident, day, time);
 }
 
 function streetEncounter(visit) {
@@ -36,13 +45,7 @@ function portraitFor(number) {
 
 function residentsAt(location, elapsed = 0) {
   return residents.flatMap(resident => {
-    if (resident.id === "nara" && naraAtLanternField()) {
-      // Keep the lantern scene's sprite and open a separate conversation beside its story action.
-      if (location !== "lapangan") return [];
-      const visit = resident.visits.find(slot => slot.where === location);
-      return [{ resident, visit, x: nrStandingX, drawnByStory: true }];
-    }
-    const visit = currentResidentVisit(resident);
+    const visit = effectiveResidentVisit(resident);
     if (visit?.where !== location) return [];
     const period = visit.patrol ? elapsed / 5600 : 0;
     const progress = 1 - Math.abs(period % 2 - 1);
@@ -50,7 +53,7 @@ function residentsAt(location, elapsed = 0) {
     const left = period % 2 > 1;
     const turning = progress < .06 || progress > .94;
     const frame = elapsed && visit.patrol && !turning ? 1 + Math.floor(elapsed / 125) % 6 : 0;
-    return [{ resident, visit, x, left, frame }];
+    return [{ resident, visit, x, left, frame, drawnByStory: visit.drawnByStory }];
   });
 }
 
@@ -98,10 +101,10 @@ function openResidentDialog() {
   const topic = isNara ? naraFlowerConversation(encounter)
     : isRafi ? rafiClosingConversation(encounter) : resident.id === "bu-tatik" ? tatikFlowerConversation() : null;
   if (topic?.awaitingAnswer) {
-    const renderAnswers = isNara ? renderNaraFlowerAnswers : renderRafiAnswers;
     openResidentCinematic(target, {
       ...topic,
-      renderAnswers: (group, onAnswer) => renderAnswers(group, encounter, onAnswer),
+      showRelationship: true,
+      renderAnswers: topic.renderAnswers ?? ((group, onAnswer) => renderRafiAnswers(group, encounter, onAnswer)),
     });
     return;
   }
@@ -109,11 +112,16 @@ function openResidentDialog() {
   const greeting = missedVisit ? "Oh, konternya sudah tutup. Besok deh aku mampir lagi." : visit.line ?? resident.line;
   const [label, line] = (missedVisit || topic ? null : visit.reply ?? resident.reply)
     ?? ["Makasih sudah cerita.", "Sama-sama. Sampai ketemu lagi, ya!"];
+  const romance = missedVisit || topic ? null : romanceChoice(resident.id);
+  const reply = missedVisit || topic ? { label, line, expression: "bright" }
+    : { label, action: () => answerSmallTalk(resident.id, line) };
   openResidentCinematic(target, {
     ...topic,
+    showRelationship: true,
     line: topic?.line ?? greeting,
     choices: topic?.choices ?? {
-      reply: { label, line, expression: "bright" },
+      reply,
+      ...(romance ? { romance } : {}),
       leave: { label: "Aku pamit dulu, ya.", line: "Hati-hati di jalan!" },
     },
   });

@@ -236,6 +236,9 @@
   animation:cinematic-affinity 2.9s ease both;
 }
 .cinematic-affinity img { width:47px; height:47px; margin-block:-8px; }
+.cinematic-affinity[data-metric="Keakraban"] img { display:none; }
+#cinematic-affinity-label { font-size:.78rem; margin-inline-start:5px; }
+#cinematic-relationship { margin:0; color:#eedbb2; font-size:.78rem; line-height:1.4; }
 .cinematic-affinity[data-direction="down"] img { filter:saturate(.48) brightness(.9); }
 .cinematic-affinity[data-direction="steady"] {
   color:#e9e3ce;

@@ -54,20 +54,26 @@ let giftProgress;
 let giftView;
 
 function restoreGiftProgress(saved) {
+  const storedDay = value => Number.isSafeInteger(value) && value > 0 ? value : 0;
+  const storedUnits = value => Number.isSafeInteger(value) && value >= 0 ? Math.min(value, 10) : 0;
   giftProgress = {
     bag: Object.fromEntries(giftCatalog.map(({ id }) => {
       const count = saved?.bag?.[id];
       return [id, Number.isSafeInteger(count) && count >= 0 ? count : 0];
     })),
-    residents: Object.fromEntries(Object.keys(giftResidents).map(id => {
+    residents: Object.fromEntries(residents.map(({ id }) => {
       const record = saved?.residents?.[id];
-      const lastDay = Number.isSafeInteger(record?.lastDay) && record.lastDay > 0 ? record.lastDay : 0;
       // Roti saves awarded one half-heart per gift, stored as a count.
-      const units = record?.affinityUnits ?? record?.gifts;
-      const affinityUnits = Number.isSafeInteger(units) && units >= 0 ? Math.min(units, 10) : 0;
-      return [id, { lastDay, affinityUnits }];
+      return [id, {
+        lastDay: storedDay(record?.lastDay),
+        chatDay: storedDay(record?.chatDay),
+        affinityUnits: storedUnits(record?.affinityUnits ?? record?.gifts),
+        ...(Object.hasOwn(romanceRoutes, id) ? {
+          romanceDay: storedDay(record?.romanceDay), romanceUnits: storedUnits(record?.romanceUnits),
+        } : {}),
+      }];
     })),
-    flowerRumor: restoreFlowerRumor(saved?.flowerRumor),
+    flowerRumors: restoreFlowerRumors(saved),
     naraFlowerMemory: restoreNaraFlowerMemory(saved?.naraFlowerMemory),
   };
   updateGiftBag();
@@ -140,7 +146,7 @@ function renderGiftDialog(message = "", focusProduct) {
   const alreadyGifted = resident && giftProgress.residents[residentId].lastDay === gameClock.day;
   giftTitle.textContent = resident ? `Hadiah untuk ${resident.name}` : mode === "shop" ? giftShops[shop].title : "Tas";
   giftInfo.textContent = mode === "shop" ? `Uang tersedia · ${rupiah(counterRun.cash)}`
-    : resident ? `Keakraban · ${recipientAffinity(residentId).toLocaleString("id-ID")} / 5`
+    : resident ? describeRelationship(residentId)
       : "Bawa hadiah ke Nara di kios bunga, Bu Tatik di Balai Warga, atau sapa Rafi untuk memberinya hadiah.";
   giftResident.hidden = !resident;
   giftResident.replaceChildren();
@@ -189,15 +195,12 @@ function giveGift(product, id) {
   const [bonus, response] = resident.reactions[product.id] ??
     [.5, "Terima kasih rotinya. Aku simpan buat nanti, ya."];
   giftView.happy = bonus === 1;
-  const before = recipientAffinity(id);
   giftProgress.bag[product.id]--;
-  record.affinityUnits = Math.min(10, record.affinityUnits + bonus * 2);
+  const effect = changeFriendship(id, bonus);
   record.lastDay = gameClock.day;
   const witnessed = witnessRafiFlower(product, id);
   saveShift();
-  const gain = recipientAffinity(id) - before;
-  const change = gain ? `Keakraban +${gain.toLocaleString("id-ID")}.` : "Keakraban tetap.";
-  return `${resident.name} · “${response}” ${change}${witnessed ? " Bu Tatik melirik ke arah kalian." : ""}`;
+  return `${resident.name} · “${response}” ${effect.metric} ${effect.amount}.${witnessed ? " Bu Tatik melirik ke arah kalian." : ""}`;
 }
 
 restoreGiftProgress();
