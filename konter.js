@@ -559,6 +559,12 @@ function currentOrder() {
   return counterRun.queue[counterRun.index];
 }
 
+function residentAtCounter(id) {
+  if (counterScreen.hidden || !["arriving", "standing", "thanking", "leaving"].includes(customerMoment)) return false;
+  const order = currentOrder();
+  return (order.portrait ?? order.id) === id;
+}
+
 function updateCounterObjects() {
   for (const station of [counterObjects, sideTestTools]) {
     for (const button of station.querySelectorAll("button[data-object]")) {
@@ -764,7 +770,8 @@ function naraAffinity() {
 function openNaraProfile() {
   const served = counterRun.receipts.some(receipt => receipt.customer === "nara");
   const affinity = naraAffinity();
-  populateMeter("#nara-affinity", "hati", affinity);
+  document.querySelector("#nara-affinity").textContent = relationshipScore(affinity);
+  populateMeter("#nara-romance", "hati", romanceLevel("nara"));
   populateMeter("#nara-impression", "bintang", served ? 1 : 0);
   document.querySelector("#nara-mood").replaceChildren(
     characterIcon(affinity ? "suasana-senang" : "suasana-netral"), affinity ? "Senang" : "Netral",
@@ -817,10 +824,11 @@ function renderNaraFlowerLine(order) {
   counterScreen.dataset.naraExpression = conversation?.expression ?? "calm";
   customerLine.textContent = conversation ? `“${conversation.line} ${order.request}”` : `“${order.request}”`;
   if (conversation?.awaitingAnswer) {
-    renderNaraFlowerAnswers(counterNaraAnswers, encounter, (answer, delta) => {
+    conversation.renderAnswers(counterNaraAnswers, answer => {
       customerLine.textContent = `“${answer.line} ${order.request}”`;
       counterScreen.dataset.naraExpression = answer.expression ?? "calm";
-      showNaraAffinityEffect(counterNaraAffinity, delta);
+      counterNaraAffinity.textContent = `${answer.effect.metric} Nara ${answer.effect.amount}`;
+      counterNaraAffinity.hidden = false;
       customerLine.focus({ preventScroll: true });
     });
   }

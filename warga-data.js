@@ -19,7 +19,9 @@ function visit(where, x, from, until, options = {}) {
 const residents = [
   { id: "nara", name: "Nara", portrait: 24, line: "Kalau mau pilih bunga, aku bisa bantu susun warnanya.",
     reply: ["Boleh pilih dua warna?", "Boleh. Coba pasangkan warna yang kamu suka dengan satu warna yang lebih lembut."],
-    visits: [visit(flowerShop, 1160, 11, 15), visit(field, 880, 15, 19, { line: "Sore begini enak buat menyiapkan acara di lapangan.", reply: ["Butuh bantuan persiapan?", "Boleh kalau nanti sempat. Aku masih cek apa saja yang perlu dibawa ke lapangan."] })] },
+    visits: [visit(flowerShop, 1160, 11, 15),
+      visit(flowerShop, 1160, 15, 17, { days: [7], line: "Hari Minggu aku jaga kios sampai jam lima. Ada rangkaian yang belum diambil." }),
+      visit(field, 880, 15, 19, { line: "Sore begini enak buat menyiapkan acara di lapangan.", reply: ["Butuh bantuan persiapan?", "Boleh kalau nanti sempat. Aku masih cek apa saja yang perlu dibawa ke lapangan."] })] },
   { id: "rafi", name: "Rafi", portrait: 17, line: "Aku lewat sini sebelum ambil pesanan berikutnya.",
     reply: ["Ramai pesanan hari ini?", "Lumayan. Kalau dekat-dekat sini, aku sudah hafal jalan pintasnya."],
     visits: [visit(mainStreet, 1825, 7, 11, { patrol: 155 }),
