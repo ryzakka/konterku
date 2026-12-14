@@ -38,6 +38,27 @@ const missions = [
     ],
   },
   {
+    id: "hari-kedua",
+    title: "Hari Kedua Jaga Konter",
+    kind: "Utama",
+    locked: () => counterRun.secondDay ? ""
+      : firstShiftComplete(counterRun.receipts) ? "Tidur di kost untuk memulai giliran berikutnya."
+        : "Selesaikan Hari Pertama Jaga Konter.",
+    goals: () => {
+      const shift = counterRun.secondDay;
+      const missing = shift?.emptyStock?.filter(id => !shift.stockReady && counterRun.stock[id] === 0) ?? [];
+      const shortage = missing.map(id => shelfStock.find(product => product.id === id).name);
+      const restockStep = shift?.emptyStock?.length === 0 ? "Pastikan stok sudah lengkap"
+        : shortage.length ? `Beli stok yang habis: ${shortage.join(", ")}` : "Beli stok yang habis";
+      return [
+        ["Cek stok di rak kanan", Boolean(shift?.emptyStock)],
+        [restockStep, Boolean(shift?.stockReady)],
+        ["Selesaikan pesanan kabel USB-C Bu Tatik", hasServed("hari-kedua-bu-tatik")],
+        ["Selesaikan isi pulsa Nara", hasServed("hari-kedua-nara")],
+      ];
+    },
+  },
+  {
     id: "lampion-nara",
     title: "Lampion Nara",
     kind: "Selingan",
@@ -68,7 +89,12 @@ function restoreMissionProgress(saved) {
     tracked: saved?.tracked === null || missions.some(mission => mission.id === saved?.tracked)
       ? saved.tracked : missions[0].id,
   };
+  if (counterRun.secondDay) trackSecondDay();
   updateMissionTracker();
+}
+
+function trackSecondDay() {
+  if (missionProgress.tracked === "hari-pertama") missionProgress.tracked = "hari-kedua";
 }
 
 function recordCounterOpening() {

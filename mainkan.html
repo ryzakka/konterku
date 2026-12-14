@@ -283,6 +283,7 @@
             <dl class="pulse-receipt" id="counter-warranty-record"></dl>
           </details>
         </section>
+        <button id="start-counter-service" class="primary" type="button" hidden>Buka layanan</button>
         <button id="counter-next" class="primary" type="button" hidden>Pelanggan berikutnya</button>
         <div id="front-counter-feedback">
           <p id="counter-feedback" class="icon-label" role="status"><img class="ui-icon" src="assets/ui/icons/24/peringatan.png" alt=""><span></span></p>
@@ -371,6 +372,7 @@
         <button id="close-counter-shelf" class="hud-button" type="button" aria-keyshortcuts="ArrowLeft">← Etalase depan</button>
         <h2>Rak kanan</h2>
         <span id="shelf-cash"></span>
+        <button id="open-stock-check" class="hud-button" type="button" aria-haspopup="dialog">Cek stok</button>
         <button id="open-supplier" class="hud-button" type="button" aria-haspopup="dialog">Beli stok</button>
       </header>
       <nav class="shelf-pan" id="shelf-pan" aria-label="Geser tampilan rak" hidden>
@@ -409,6 +411,14 @@
       </div>
     </div>
   </section>
+
+  <dialog class="supplier-dialog" id="stock-check" aria-labelledby="stock-check-title">
+    <h2 id="stock-check-title">Cek stok konter</h2>
+    <p id="stock-check-status"></p>
+    <ul id="stock-check-list"></ul>
+    <button id="stock-check-buy" class="primary" type="button">Beli stok habis</button>
+    <form method="dialog"><button class="hud-button" type="submit" autofocus>Tutup</button></form>
+  </dialog>
 
   <dialog class="supplier-dialog" id="supplier" aria-labelledby="supplier-title">
     <h2 id="supplier-title">Beli stok</h2>
