@@ -28,7 +28,8 @@
   top:16%; left:8%; overflow:hidden; pointer-events:none;
 }
 .customer-idle { position:absolute; top:0; left:-2%; width:204%; max-width:none; }
-.counter-screen[data-customer="thanking"] .customer-idle { left:-104%; }
+.counter-screen[data-customer="thanking"] .customer-idle,
+.counter-screen[data-nara-expression="bright"] .customer-idle { left:-104%; }
 #customer-walk { position:absolute; inset:0; width:100%; height:100%; }
 .customer-message { position:relative; z-index:1; margin:0 6px 20px 18px; padding:12px 15px; border:1px solid var(--gold); border-radius:10px; background:#162b25f2; }
 .customer-message strong { color:var(--gold); }
@@ -474,7 +475,7 @@
 .counter-object:is([data-lifted="true"],[data-empty="true"]) img { visibility:hidden; }
 .counter-object[data-empty="true"] span::after { content:" · Habis"; }
 .counter-customer { pointer-events:none; }
-#counter-rafi-answers button { pointer-events:auto; }
+.counter-customer .dialogue-answers button { pointer-events:auto; }
 #counter-object-status { color:#ffda92; font-size:.84rem; font-weight:700; }
 #counter-object-status:empty { display:none; }
 .counter-screen[data-stage="desk"] .counter-panel { pointer-events:none; }

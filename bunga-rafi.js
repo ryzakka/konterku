@@ -1,4 +1,25 @@
 const naraCloseAffinity = 3;
+const naraFlowerAnswers = {
+  friends: {
+    label: "Bunganya buat teman, kok.",
+    line: "Oh, begitu. Makasih sudah jelasin. Aku lega bisa ngomongin ini sama kamu.",
+    recall: "Aku ingat kamu bilang bunganya buat teman. Aku senang kita sempat ngobrol terus terang.",
+    delta: .5,
+    expression: "bright",
+  },
+  closer: {
+    label: "Aku memang lagi dekat sama Rafi.",
+    line: "Oh… aku perlu waktu buat mencerna. Makasih sudah jujur sama aku.",
+    recall: "Aku masih ingat kamu bilang lagi dekat sama Rafi. Aku menghargai kamu mau cerita terus terang.",
+    delta: 0,
+  },
+  dismissive: {
+    label: "Kamu kepo banget, sih.",
+    line: "Aku tadi tanya baik-baik. Jawabanmu bikin aku agak sakit hati.",
+    recall: "Aku masih kepikiran cara kita ngobrol soal bunga itu. Kalau nanti kita bahas lagi, aku ingin ngobrol baik-baik.",
+    delta: -.5,
+  },
+};
 
 function restoreFlowerRumor(saved) {
   if (!saved || !giftCatalog.some(product => product.id === saved.flower && product.shop === "florist") ||
@@ -38,21 +59,70 @@ function flowerRumorReady() {
   return Boolean(rumor && rumor.heardOn !== null && !rumor.discussed);
 }
 
-function flowerRumorLine(id) {
+function tatikFlowerRumorLine() {
   const rumor = giftProgress.flowerRumor;
-  if (!rumor || rumor.discussed || (id !== "bu-tatik" && id !== "nara")) return "";
+  if (!rumor || rumor.discussed) return "";
 
   const flower = giftCatalog.find(product => product.id === rumor.flower).name.toLowerCase();
-  if (id === "bu-tatik") {
-    return rumor.heardOn === null
-      ? `Ibu lihat kamu kasih ${flower} ke Rafi. Dia kelihatan senang dapat bunganya.`
-      : `Ibu sempat cerita ke Nara soal ${flower} yang kamu kasih ke Rafi.`;
-  }
-  if (!flowerRumorReady()) return "";
+  return rumor.heardOn === null
+    ? `Ibu lihat kamu kasih ${flower} ke Rafi. Dia kelihatan senang dapat bunganya.`
+    : `Ibu sempat cerita ke Nara soal ${flower} yang kamu kasih ke Rafi.`;
+}
 
-  rumor.discussed = true;
+function restoreNaraFlowerMemory(saved) {
+  if (!saved || !Object.hasOwn(naraFlowerAnswers, saved.answer) || typeof saved.encounter !== "string") return null;
+  return { answer: saved.answer, encounter: saved.encounter, recalled: saved.recalled === true };
+}
+
+function naraFlowerTopicAvailable(encounter) {
+  const memory = giftProgress.naraFlowerMemory;
+  return flowerRumorReady() || Boolean(memory && !memory.recalled && memory.encounter !== encounter);
+}
+
+function naraFlowerConversation(encounter) {
+  if (flowerRumorReady()) {
+    const rumor = giftProgress.flowerRumor;
+    const flower = giftCatalog.find(product => product.id === rumor.flower).name.toLowerCase();
+    if (naraAffinity() >= naraCloseAffinity) {
+      return {
+        line: `Bu Tatik bilang kamu kasih ${flower} ke Rafi. Aku jadi kepikiran. Kamu lagi dekat sama dia?`,
+        awaitingAnswer: true,
+      };
+    }
+    rumor.discussed = true;
+    saveShift();
+    return { line: `Bu Tatik cerita kamu kasih ${flower} ke Rafi. Semoga dia suka bunganya, ya.` };
+  }
+
+  const memory = giftProgress.naraFlowerMemory;
+  if (!memory || memory.recalled) return null;
+  const answer = naraFlowerAnswers[memory.answer];
+  if (memory.encounter === encounter) return answer;
+  memory.recalled = true;
   saveShift();
-  return naraAffinity() >= naraCloseAffinity
-    ? `Bu Tatik bilang kamu kasih ${flower} ke Rafi. Aku jadi kepikiran. Kamu lagi dekat sama dia?`
-    : `Bu Tatik cerita kamu kasih ${flower} ke Rafi. Semoga dia suka bunganya, ya.`;
+  return { line: answer.recall };
+}
+
+function renderNaraFlowerAnswers(group, encounter, onAnswer) {
+  const rumor = giftProgress.flowerRumor;
+  renderDialogueAnswers(group, naraFlowerAnswers, (id, answer) => {
+    if (giftProgress.flowerRumor !== rumor || !flowerRumorReady() || naraAffinity() < naraCloseAffinity) return;
+    const before = naraAffinity();
+    const after = Math.min(5, before + answer.delta);
+    if (after !== before) {
+      // Set the effective total so a loss is visible even when gifts and story hearts already exceed five.
+      giftProgress.residents.nara.affinityUnits = (after - naraStoryAffinity()) * 2;
+    }
+    rumor.discussed = true;
+    giftProgress.naraFlowerMemory = { answer: id, encounter, recalled: false };
+    group.hidden = true;
+    saveShift();
+    onAnswer(answer, after - before);
+  });
+}
+
+function showNaraAffinityEffect(element, delta) {
+  element.textContent = delta ? `Keakraban Nara ${delta > 0 ? "+" : "−"}${Math.abs(delta).toLocaleString("id-ID")}`
+    : "Keakraban Nara tetap";
+  element.hidden = false;
 }

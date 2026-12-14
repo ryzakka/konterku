@@ -40,20 +40,12 @@ function rafiClosingConversation(encounter) {
 }
 
 function renderRafiAnswers(group, encounter, onAnswer) {
-  group.replaceChildren(...Object.entries(rafiClosingAnswers).map(([id, answer]) => {
-    const button = document.createElement("button");
-    button.className = "hud-button";
-    button.type = "button";
-    button.textContent = answer.label;
-    button.addEventListener("click", () => {
-      if (counterRun.rafiMissedOn !== gameDay - 1) return;
-      counterRun.rafiMemory = { answer: id, encounter, recalled: false };
-      counterRun.rafiMissedOn = null;
-      group.hidden = true;
-      onAnswer(answer);
-      saveShift();
-    });
-    return button;
-  }));
-  group.hidden = false;
+  renderDialogueAnswers(group, rafiClosingAnswers, (id, answer) => {
+    if (counterRun.rafiMissedOn !== gameDay - 1) return;
+    counterRun.rafiMemory = { answer: id, encounter, recalled: false };
+    counterRun.rafiMissedOn = null;
+    group.hidden = true;
+    onAnswer(answer);
+    saveShift();
+  });
 }

@@ -188,7 +188,9 @@
         <div class="customer-message" hidden>
           <strong id="customer-name"></strong>
           <p id="customer-line" aria-live="polite" tabindex="-1"></p>
-          <div id="counter-rafi-answers" class="rafi-answers" role="group" aria-label="Jawab Rafi" hidden></div>
+          <div id="counter-rafi-answers" class="dialogue-answers" role="group" aria-label="Jawab Rafi" hidden></div>
+          <div id="counter-nara-answers" class="dialogue-answers" role="group" aria-label="Jawab Nara" hidden></div>
+          <p id="counter-nara-affinity" class="dialogue-effect" role="status" hidden></p>
           <p id="counter-object-status" role="status"></p>
         </div>
       </div>
@@ -743,7 +745,9 @@
     <div class="resident-speaking">
       <h2 id="resident-name"></h2>
       <p id="resident-line" aria-live="polite"></p>
-      <div id="resident-rafi-answers" class="rafi-answers" role="group" aria-label="Jawab Rafi" hidden></div>
+      <div id="resident-rafi-answers" class="dialogue-answers" role="group" aria-label="Jawab Rafi" hidden></div>
+      <div id="resident-nara-answers" class="dialogue-answers" role="group" aria-label="Jawab Nara" hidden></div>
+      <p id="resident-nara-affinity" class="dialogue-effect" role="status" hidden></p>
       <form method="dialog">
         <button class="hud-button" id="resident-gift" type="submit" value="gift" hidden>Beri hadiah</button>
         <button class="hud-button" type="button" id="resident-next">Balas sapaan</button>

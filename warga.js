@@ -8,6 +8,8 @@ const residentTitle = document.querySelector("#resident-name");
 const residentLine = document.querySelector("#resident-line");
 const residentNext = document.querySelector("#resident-next");
 const residentRafiAnswers = document.querySelector("#resident-rafi-answers");
+const residentNaraAnswers = document.querySelector("#resident-nara-answers");
+const residentNaraAffinity = document.querySelector("#resident-nara-affinity");
 const residentGift = document.querySelector("#resident-gift");
 const morning = 7 * 60;
 const latestHour = 23 * 60;
@@ -79,6 +81,10 @@ function naraAtLanternField() {
     (lanternStory === "finished" && residentMinutes >= 900 && residentMinutes < 1140);
 }
 
+function streetEncounter(visit) {
+  return `street:${gameDay}:${visit.where}:${visit.from}`;
+}
+
 function portraitFor(number) {
   if (!portraitCache.has(number)) {
     const image = new Image();
@@ -92,8 +98,9 @@ function residentsAt(location, elapsed = 0) {
   return residents.flatMap(resident => {
     if (resident.id === "nara" && naraAtLanternField()) {
       // Keep the lantern scene's sprite and open a separate conversation beside its story action.
-      if (location !== "lapangan" || !flowerRumorReady()) return [];
-      return [{ resident, visit: resident.visits.find(slot => slot.where === location), x: nrStandingX, drawnByStory: true }];
+      if (location !== "lapangan") return [];
+      const visit = resident.visits.find(slot => slot.where === location);
+      return naraFlowerTopicAvailable(streetEncounter(visit)) ? [{ resident, visit, x: nrStandingX, drawnByStory: true }] : [];
     }
     const visit = currentResidentVisit(resident);
     if (visit?.where !== location) return [];
@@ -128,14 +135,28 @@ function updateResidentAction(location, x) {
   }
 }
 
+function renderDialogueAnswers(group, choices, onSelect) {
+  group.replaceChildren(...Object.entries(choices).map(([id, choice]) => {
+    const button = document.createElement("button");
+    button.className = "hud-button";
+    button.type = "button";
+    button.textContent = choice.label;
+    button.addEventListener("click", () => onSelect(id, choice));
+    return button;
+  }));
+  group.hidden = false;
+}
+
 function openResidentDialog() {
   if (!playing || walkingPaused || gameScreen.hidden || document.querySelector("dialog[open]")) return;
   const target = nearestResident(scene.id, player.x);
   if (!target) return;
   const { resident, visit } = target;
-  const encounter = `street:${gameDay}:${visit.where}:${visit.from}`;
-  const conversation = resident.id === "rafi" ? rafiClosingConversation(encounter) : null;
-  const rumorLine = flowerRumorLine(resident.id);
+  const encounter = streetEncounter(visit);
+  const isNara = resident.id === "nara";
+  const conversation = isNara ? naraFlowerConversation(encounter)
+    : resident.id === "rafi" ? rafiClosingConversation(encounter) : null;
+  const rumorLine = resident.id === "bu-tatik" ? tatikFlowerRumorLine() : "";
   residentPortrait.src = residentPortraitPath(visit.portrait ?? resident.portrait);
   residentDialog.dataset.expression = conversation?.expression ?? "calm";
   residentDialog.returnValue = "";
@@ -143,12 +164,16 @@ function openResidentDialog() {
   residentLine.textContent = (conversation?.line || rumorLine) ||
     (visit.counterStop && counterRun.rafiMissedOn === gameDay ? "Oh, konternya sudah tutup. Besok deh aku mampir lagi." : visit.line ?? resident.line);
   residentRafiAnswers.hidden = true;
+  residentNaraAnswers.hidden = true;
+  residentNaraAffinity.hidden = true;
   residentNext.hidden = Boolean(conversation || rumorLine);
   residentGift.hidden = resident.id !== "rafi";
   if (conversation?.awaitingAnswer) {
-    renderRafiAnswers(residentRafiAnswers, encounter, answer => {
-      residentLine.textContent = answer.reaction;
-      residentDialog.dataset.expression = answer.expression;
+    const renderAnswers = isNara ? renderNaraFlowerAnswers : renderRafiAnswers;
+    renderAnswers(isNara ? residentNaraAnswers : residentRafiAnswers, encounter, (answer, delta) => {
+      residentLine.textContent = isNara ? answer.line : answer.reaction;
+      residentDialog.dataset.expression = answer.expression ?? "calm";
+      if (isNara) showNaraAffinityEffect(residentNaraAffinity, delta);
       residentDialog.querySelector("[value=close]").focus();
     });
   }
