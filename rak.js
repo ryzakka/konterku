@@ -284,6 +284,7 @@ function placeHeldOnShelf(index) {
     if (picked.slot !== null) removeDisplayedUnit(picked.slot);
     const quantity = (displays[index]?.quantity ?? 0) + 1;
     displays[index] = { id: picked.id, quantity };
+    if (counterRun.thirdDay && !counterRun.thirdDay.stockReady) finishStockPreparation();
     saveShift();
   }
   counterRun.picked = null;
@@ -442,22 +443,34 @@ function soldOutProducts() {
 }
 
 function finishStockPreparation() {
-  const preparation = counterRun.secondDay;
-  if (!preparation?.emptyStock || preparation.stockReady) return;
-  if (!preparation.emptyStock.every(id => counterRun.stock[id] > 0)) return;
-  preparation.stockReady = true;
+  const { secondDay, thirdDay } = counterRun;
+  if (thirdDay) {
+    if (thirdDay.stockChecked && counterRun.displays.some(stack => stack?.id === "voucher-gim")) {
+      thirdDay.stockReady = true;
+    }
+  } else if (secondDay?.emptyStock?.every(id => counterRun.stock[id] > 0)) {
+    secondDay.stockReady = true;
+  }
   renderCounterStage();
 }
 
 document.querySelector("#open-stock-check").addEventListener("click", () => {
   const soldOut = soldOutProducts();
-  if (counterRun.secondDay && counterRun.secondDay.emptyStock === null) {
-    counterRun.secondDay.emptyStock = soldOut.map(product => product.id);
+  const { secondDay, thirdDay } = counterRun;
+  if (thirdDay && !thirdDay.stockChecked) {
+    thirdDay.stockChecked = true;
     finishStockPreparation();
-    if (!counterRun.secondDay.stockReady) renderCounterStage();
+    saveShift();
+  } else if (secondDay?.emptyStock === null) {
+    secondDay.emptyStock = soldOut.map(product => product.id);
+    finishStockPreparation();
     saveShift();
   }
-  stockCheckStatus.textContent = soldOut.length
+  const needsVoucher = thirdDay && !thirdDay.stockReady;
+  stockCheckStatus.textContent = needsVoucher ? (counterRun.stock["voucher-gim"] > 0
+    ? "Ambil voucher gim dari keranjang dan gantung di rak."
+    : "Voucher gim habis. Pesan dari pemasok untuk mengisi rak.")
+    : soldOut.length
     ? `${soldOut.length} jenis barang habis. Barang baru masuk ke keranjang stok.`
     : "Semua jenis barang tersedia.";
   stockCheckBuy.hidden = soldOut.length === 0;
@@ -477,7 +490,9 @@ document.querySelector("#open-stock-check").addEventListener("click", () => {
 
 stockCheckBuy.addEventListener("click", () => {
   stockCheck.close();
-  openSupplier(soldOutProducts()[0]?.id);
+  const soldOut = soldOutProducts();
+  const needsVoucher = counterRun.thirdDay && !counterRun.thirdDay.stockReady && counterRun.stock["voucher-gim"] === 0;
+  openSupplier(needsVoucher ? "voucher-gim" : soldOut[0]?.id);
 });
 
 document.querySelector("#open-supplier").addEventListener("click", () => openSupplier());
@@ -490,7 +505,9 @@ buyStock.addEventListener("click", () => {
   counterRun.restockSpent += product.cost;
   updateBalances();
   updateShelf();
-  finishStockPreparation();
+  if (counterRun.thirdDay ? !counterRun.thirdDay.stockReady : !counterRun.secondDay?.stockReady) {
+    finishStockPreparation();
+  }
   saveShift();
   renderSupplier();
   document.querySelector("#supplier-status").textContent = `Satu ${product.name} sudah masuk keranjang.`;

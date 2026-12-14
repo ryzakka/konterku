@@ -67,7 +67,7 @@ function renderSaveSlots() {
     if (!save) continue;
     slotPortrait.querySelector("img").src = portraits[save.character];
     const day = Number.isSafeInteger(save.day) && save.day > 0 ? save.day : 1;
-    const queue = customerQueue(restoreSecondDay(save.secondDay, save.receipts, day));
+    const queue = savedCustomerQueue(save);
     const sales = save.receipts.length === queue.length
       ? "Giliran selesai"
       : `${save.receipts.length} / ${queue.length} transaksi`;

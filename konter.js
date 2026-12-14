@@ -157,20 +157,51 @@ const secondDayOrders = [
     thanks: "Makasih, sekarang aku bisa hubungi pemasok bunga.",
   },
 ];
+const thirdDayOrders = [
+  {
+    id: "hari-ketiga-nara-voucher", portrait: "nara", name: "Nara",
+    product: "voucher-gim", tender: 25000,
+    request: "Keponakanku ulang tahun hari ini. Ada voucher gim Rp20.000 buat kadonya? Ini Rp25.000, ya.",
+    thanks: "Makasih, nanti kuselipkan vouchernya di kartu ulang tahun.",
+  },
+  {
+    id: "hari-ketiga-rafi-topup", portrait: "rafi", name: "Rafi",
+    agentPhone: "topup", phone: "085300007312", wallet: "gopay", product: "topup-20000", tender: 25000,
+    request: "Sebelum mulai narik, tolong isi GoPay Rp20.000 ke 0853 0000 7312. Aku bayar Rp25.000.",
+    thanks: "Saldo sudah masuk. Aku mampir isi bensin dulu, ya!",
+  },
+];
 const openingShiftCount = 3;
 
-function customerQueue(secondDay) {
+function customerQueue(secondDay, thirdDay) {
   if (!secondDay) return orders;
-  const { startIndex } = secondDay;
-  return [...orders.slice(0, startIndex), ...secondDayOrders, ...orders.slice(startIndex)];
+  const queue = [...orders];
+  queue.splice(secondDay.startIndex, 0, ...secondDayOrders);
+  if (thirdDay) queue.splice(thirdDay.startIndex, 0, ...thirdDayOrders);
+  return queue;
 }
 
 function firstShiftComplete(receipts) {
   return orders.slice(0, openingShiftCount).every((order, index) => receipts[index]?.customer === order.id);
 }
 
-function secondDayStockPending() {
-  return Boolean(counterRun.secondDay && !counterRun.secondDay.stockReady);
+function secondShiftComplete(receipts, secondDay) {
+  return Boolean(secondDay && secondDayOrders.every((order, index) =>
+    receipts[secondDay.startIndex + index]?.customer === order.id));
+}
+
+function counterPreparationStep() {
+  const { secondDay, thirdDay } = counterRun;
+  if (thirdDay) {
+    if (!thirdDay.stockChecked) return "Cek stok voucher gim di rak kanan";
+    if (!thirdDay.stockReady) return counterRun.stock["voucher-gim"] > 0
+      ? "Gantung voucher gim dari keranjang" : "Beli stok voucher gim";
+    if (!thirdDay.balanceChecked) return "Buka Saldo Agen di HP agen";
+  }
+  if (secondDay && !secondDay.stockReady) {
+    return secondDay.emptyStock ? "Lengkapi stok di rak kanan" : "Periksa rak sebelum buka";
+  }
+  return "";
 }
 const denominations = drawerPieces.map(piece => Number(piece.dataset.change));
 const startingDrawer = { 100000: 0, 50000: 0, 20000: 1, 10000: 1, 5000: 1, 2000: 5, 1000: 4, 500: 2 };
@@ -345,7 +376,7 @@ function renderAgentHistory() {
   const { receipts } = counterRun;
   document.querySelector("#agent-history-empty").hidden = receipts.length > 0;
   document.querySelector("#agent-history-items").replaceChildren(...[...receipts].reverse().map(receipt => {
-    const order = orders.find(order => order.id === receipt.customer);
+    const order = counterRun.queue.find(order => order.id === receipt.customer);
     const row = document.createElement("li");
     const detail = document.createElement("strong");
     const value = document.createElement("span");
@@ -362,6 +393,11 @@ function selectAgentApp(app, focus = true) {
   renderAgentPhone();
   agentPhone.querySelector(".agent-content").scrollTop = 0;
   if (focus) (app === "home" ? document.querySelector("#agent-home-title") : agentService).focus({ preventScroll: true });
+  if (app === "saldo" && counterRun.thirdDay && !counterRun.thirdDay.balanceChecked) {
+    counterRun.thirdDay.balanceChecked = true;
+    renderCounterStage();
+    saveShift();
+  }
 }
 
 function openAgentPhone(app = "home", animate = true) {
@@ -653,15 +689,17 @@ function renderCounterStage() {
   counterSummary.hidden = stage !== "summary";
   counterNext.hidden = stage !== "success" || customerMoment !== "gone";
   counterNext.textContent = counterRun.index === counterRun.queue.length - 1 ? "Lihat ringkasan giliran" : "Pelanggan berikutnya";
-  const offset = counterRun.secondDay?.startIndex ?? 0;
-  startCounterService.hidden = !(counterRun.secondDay?.stockReady && counterRun.index === offset &&
-    customerMoment === "pending");
-  counterQueue.textContent = stage === "summary" ? "Giliran selesai" : secondDayStockPending()
-    ? "Persiapan Hari Kedua" : `Pelanggan ${counterRun.index - offset + 1} / ${counterRun.queue.length - offset}`;
+  const shift = counterRun.thirdDay ?? counterRun.secondDay;
+  const offset = shift?.startIndex ?? 0;
+  const preparation = counterPreparationStep();
+  startCounterService.hidden = !(shift && !preparation && counterRun.index === offset && customerMoment === "pending");
+  counterQueue.textContent = stage === "summary" ? "Giliran selesai" : preparation
+    ? `Persiapan Hari ${counterRun.thirdDay ? "Ketiga" : "Kedua"}`
+    : `Pelanggan ${counterRun.index - offset + 1} / ${counterRun.queue.length - offset}`;
   counterStep.hidden = shopping;
   counterStep.querySelector("span").textContent = {
-    order: secondDayStockPending() ? (counterRun.secondDay.emptyStock ? "Lengkapi stok di rak kanan" : "Periksa rak sebelum buka") : takingOrder
-      ? ({ pulsa: "Isi pulsa Nara", data: "Paket data Rafi" }[order.agentPhone] ?? "Pilih barang di rak") : "Menunggu pelanggan",
+    order: preparation || (takingOrder
+      ? ({ pulsa: "Isi pulsa Nara", data: "Paket data Rafi", topup: "Top up dompet digital" }[order.agentPhone] ?? "Pilih barang di rak") : "Menunggu pelanggan"),
     inspection: "Periksa kabel",
     warranty: customerMoment === "standing" ? "Power bank bergaransi" : "Menunggu pelanggan",
     checkout: "Terima pembayaran",
@@ -831,7 +869,7 @@ function resetCounter() {
   counterRun = {
     cash: 50000, float: 100000, stage: "order", draft: null,
     drawer: { ...startingDrawer },
-    index: 0, queue: orders, secondDay: null, receipts: [], stock: { ...startingStock }, warrantyIndex: 0, restockSpent: 0,
+    index: 0, queue: orders, secondDay: null, thirdDay: null, receipts: [], stock: { ...startingStock }, warrantyIndex: 0, restockSpent: 0,
     displays: initialDisplays(startingStock),
   };
   prepareCustomer();
@@ -923,6 +961,25 @@ function restoreSecondDay(saved, receipts, day) {
   return { startIndex, emptyStock, stockReady: Boolean(emptyStock && saved.stockReady === true) };
 }
 
+function newThirdDay(startIndex) {
+  return { startIndex, stockChecked: false, stockReady: false, balanceChecked: false };
+}
+
+function restoreThirdDay(saved, receipts, secondDay) {
+  if (!saved || !secondShiftComplete(receipts, secondDay)) return null;
+  const { startIndex } = saved;
+  if (!Number.isInteger(startIndex) || startIndex < secondDay.startIndex + secondDayOrders.length ||
+      startIndex > orders.length + secondDayOrders.length || startIndex > receipts.length) return null;
+  const stockChecked = saved.stockChecked === true;
+  return { startIndex, stockChecked, stockReady: stockChecked && saved.stockReady === true,
+    balanceChecked: saved.balanceChecked === true };
+}
+
+function savedCustomerQueue(save) {
+  const secondDay = restoreSecondDay(save.secondDay, save.receipts, save.day);
+  return customerQueue(secondDay, restoreThirdDay(save.thirdDay, save.receipts, secondDay));
+}
+
 function readShiftSave(slot) {
   try {
     const slotValue = localStorage.getItem(`${shiftSaveKey}.${slot}`);
@@ -934,7 +991,7 @@ function readShiftSave(slot) {
           save.stock[id] === undefined || (Number.isSafeInteger(save.stock[id]) && save.stock[id] >= 0)) ||
         !Number.isInteger(save.warrantyIndex) || save.warrantyIndex < 0 ||
         (save.restockSpent !== undefined && (!Number.isInteger(save.restockSpent) || save.restockSpent < 0))) return null;
-    const queue = customerQueue(restoreSecondDay(save.secondDay, save.receipts, save.day));
+    const queue = savedCustomerQueue(save);
     if (save.receipts.length > queue.length || !save.receipts.every((receipt, index) =>
       receipt?.customer === queue[index].id && Number.isInteger(receipt.price) && Number.isInteger(receipt.profit))) return null;
     return save;
@@ -946,11 +1003,11 @@ function readShiftSave(slot) {
 function saveShift() {
   if (!playing || activeSaveSlot === null) return;
   updateMissionTracker();
-  const { cash, float, stock, receipts, warrantyIndex, restockSpent, displays, drawer, secondDay } = counterRun;
+  const { cash, float, stock, receipts, warrantyIndex, restockSpent, displays, drawer, secondDay, thirdDay } = counterRun;
   try {
     localStorage.setItem(`${shiftSaveKey}.${activeSaveSlot}`, JSON.stringify({
       character: player.character, day: gameDay, cash, float, stock, receipts,
-      warrantyIndex, restockSpent, displays, drawer, secondDay,
+      warrantyIndex, restockSpent, displays, drawer, secondDay, thirdDay,
       lanterns: { state: lanternStory, hung: [...hungLanterns] },
       gifts: giftProgress,
       missions: missionProgress,
@@ -961,12 +1018,18 @@ function saveShift() {
 }
 
 document.addEventListener("home:slept", () => {
+  let nextShift;
   if (!counterRun.secondDay && firstShiftComplete(counterRun.receipts)) {
-    counterRun.secondDay = newSecondDay(counterRun.receipts.length);
-    counterRun.queue = customerQueue(counterRun.secondDay);
-    counterRun.index = counterRun.secondDay.startIndex;
-    prepareCustomer();
+    nextShift = counterRun.secondDay = newSecondDay(counterRun.receipts.length);
     trackSecondDay();
+  } else if (!counterRun.thirdDay && secondShiftComplete(counterRun.receipts, counterRun.secondDay)) {
+    nextShift = counterRun.thirdDay = newThirdDay(counterRun.receipts.length);
+    trackThirdDay();
+  }
+  if (nextShift) {
+    counterRun.queue = customerQueue(counterRun.secondDay, counterRun.thirdDay);
+    counterRun.index = nextShift.startIndex;
+    prepareCustomer();
   }
   saveShift();
 });
@@ -977,9 +1040,10 @@ function restoreCounter(save) {
   const { cash, float, receipts, warrantyIndex, restockSpent = 0 } = save;
   const stock = { ...startingStock, ...save.stock };
   const secondDay = restoreSecondDay(save.secondDay, receipts, gameDay);
-  const queue = customerQueue(secondDay);
+  const thirdDay = restoreThirdDay(save.thirdDay, receipts, secondDay);
+  const queue = customerQueue(secondDay, thirdDay);
   counterRun = {
-    cash, float, stock, receipts, warrantyIndex, restockSpent, secondDay, queue,
+    cash, float, stock, receipts, warrantyIndex, restockSpent, secondDay, thirdDay, queue,
     drawer: Object.fromEntries(denominations.map(value => {
       const count = save.drawer?.[value];
       return [value, Number.isSafeInteger(count) && count >= 0 ? count : startingDrawer[value]];
@@ -1030,11 +1094,11 @@ function openCounter() {
   showShelfFace(false, false, false);
   recordCounterOpening();
   counterHeading.focus();
-  if (customerMoment === "pending") admitCustomer();
+  if (customerMoment === "pending" && counterRun.thirdDay?.startIndex !== counterRun.index) admitCustomer();
 }
 
 function admitCustomer() {
-  if (secondDayStockPending() || customerMoment !== "pending") return;
+  if (counterPreparationStep() || customerMoment !== "pending") return;
   // Make the portrait measurable while it is positioned off screen.
   customerActor.style.transform = "translateX(-150vw)";
   customerActor.hidden = false;

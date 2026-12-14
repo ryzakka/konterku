@@ -59,6 +59,24 @@ const missions = [
     },
   },
   {
+    id: "hari-ketiga",
+    title: "Hari Ketiga Jaga Konter",
+    kind: "Utama",
+    locked: () => counterRun.thirdDay ? ""
+      : secondShiftComplete(counterRun.receipts, counterRun.secondDay) ? "Tidur di kost untuk memulai giliran berikutnya."
+        : "Selesaikan Hari Kedua Jaga Konter.",
+    goals: () => {
+      const shift = counterRun.thirdDay;
+      return [
+        ["Cek stok voucher gim di rak kanan", Boolean(shift?.stockChecked)],
+        ["Siapkan voucher gim di kait rak", Boolean(shift?.stockReady)],
+        ["Buka Saldo Agen di HP agen", Boolean(shift?.balanceChecked)],
+        ["Jual voucher gim kepada Nara", hasServed("hari-ketiga-nara-voucher")],
+        ["Selesaikan top up GoPay Rafi", hasServed("hari-ketiga-rafi-topup")],
+      ];
+    },
+  },
+  {
     id: "lampion-nara",
     title: "Lampion Nara",
     kind: "Selingan",
@@ -90,11 +108,16 @@ function restoreMissionProgress(saved) {
       ? saved.tracked : missions[0].id,
   };
   if (counterRun.secondDay) trackSecondDay();
+  if (counterRun.thirdDay) trackThirdDay();
   updateMissionTracker();
 }
 
 function trackSecondDay() {
   if (missionProgress.tracked === "hari-pertama") missionProgress.tracked = "hari-kedua";
+}
+
+function trackThirdDay() {
+  if (missionProgress.tracked === "hari-kedua") missionProgress.tracked = "hari-ketiga";
 }
 
 function recordCounterOpening() {
