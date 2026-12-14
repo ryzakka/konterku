@@ -243,9 +243,9 @@ function changeRomance(id, delta) {
   return relationshipEffect("Romansa", next - before);
 }
 
-function answerSmallTalk(id, line) {
+function answerSmallTalk(id, line, expression = "bright") {
   const relationship = giftProgress.residents[id];
-  const response = { line, expression: "bright" };
+  const response = { line, expression };
   if (relationship.chatDay === gameClock.day) return response;
   relationship.chatDay = gameClock.day;
   const effect = changeFriendship(id, .5);
