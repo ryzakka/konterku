@@ -76,6 +76,8 @@ function restoreGiftProgress(saved) {
       return [id, {
         lastDay: storedDay(record?.lastDay),
         chatDay: storedDay(record?.chatDay),
+        momentDay: storedDay(record?.momentDay),
+        momentChoice: record?.momentChoice === 1 ? 1 : 0,
         counterDay: storedDay(record?.counterDay),
         counterMemory: ["break", "busy", "meal", "walk", "care", "flirt"].includes(record?.counterMemory)
           ? record.counterMemory : null,

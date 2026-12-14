@@ -305,3 +305,66 @@
   #resident-cinematic[data-reaction] .cinematic-portrait { width:min(49vw,86dvh); left:26%; top:11dvh; }
   #cinematic-meeting { font-size:.72rem; }
 }
+
+/* Dua pose per lembar. Beberapa lengan melewati garis tengah gambar. */
+#resident-cinematic[data-moment] .cinematic-sheet { display:none; }
+.moment-sheet {
+  position:absolute;
+  width:200%;
+  max-width:none;
+  height:auto;
+  top:0;
+  left:0;
+  display:none;
+}
+[data-moment] .moment-sheet { display:block; }
+.moment-sheet[data-frame="1"] { left:-100%; }
+.moment-sheet[data-sheet="bayu1"][data-frame="0"] {
+  clip-path:polygon(0 0,12% 0,12% 2.4%,16.2% 2.4%,16.2% 0,50% 0,50% 100%,0 100%);
+}
+.moment-sheet:is([data-sheet^="gilang1"],[data-sheet="rangga1"])[data-frame="0"] {
+  clip-path:inset(0 50.4% 0 0);
+}
+.moment-sheet:is([data-sheet^="gilang1"],[data-sheet="rangga1"])[data-frame="1"] { left:-99.3%; }
+.moment-sheet[data-sheet="rangga2"][data-frame="0"] {
+  clip-path:polygon(0 0,49% 0,49% 51%,47.7% 57%,47.7% 59%,49% 62%,49% 100%,0 100%);
+}
+.moment-sheet[data-sheet="rangga2"][data-frame="1"] {
+  left:-95%;
+  width:195%;
+  clip-path:polygon(49% 0,100% 0,100% 100%,49% 100%,49% 62%,47.7% 59%,47.7% 57%,49% 51%);
+}
+#resident-cinematic[data-moment="gilang3"] .cinematic-portrait {
+  top:3dvh;
+  width:min(86vw,52dvh);
+  aspect-ratio:3 / 4;
+  mask-image:none;
+}
+.moment-sheet[data-sheet="gilang3"][data-frame="0"] {
+  left:6%;
+  clip-path:inset(0 53% 0 0);
+}
+.moment-sheet[data-sheet="gilang3"][data-frame="1"] { left:-98.5%; }
+@media (max-height:500px) and (min-aspect-ratio:4/5) {
+  #resident-cinematic[data-moment] .cinematic-portrait { left:22%; width:min(43vw,60dvh); }
+  #resident-cinematic[data-moment="gilang3"] .cinematic-portrait { width:min(43vw,70dvh); }
+}
+/* Turunkan pandangan ke permukaan lapangan saat Gilang bertumpu. */
+#resident-cinematic[data-moment="gilang3"] .cinematic-location {
+  transform-origin:50% 100%;
+  transform:scale(2.4);
+}
+#resident-cinematic[data-moment="gilang3"] .cinematic-portrait::before {
+  content:"";
+  position:absolute;
+  inset:0;
+  background:
+    radial-gradient(ellipse 17% 4% at 18% 82%,#0d1414b0,transparent),
+    radial-gradient(ellipse 23% 5% at 74% 96%,#0d1414c4,transparent),
+    radial-gradient(ellipse 54% 16% at 49% 79%,#101910a6,transparent);
+}
+@media (max-aspect-ratio:4/5) {
+  #resident-cinematic[data-moment="gilang3"] .cinematic-portrait {
+    top:calc(72dvh - min(110vw,68dvh));
+  }
+}

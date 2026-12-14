@@ -33,6 +33,9 @@ merona.webp,Bayu,Ekspresi · merona,bayu,assets/warga/ekspresi/bayu/merona.webp
 terkejut.webp,Bayu,Ekspresi · terkejut,bayu,assets/warga/ekspresi/bayu/terkejut.webp
 bayu.webp,Bayu,Sprite jalan,bayu,assets/warga/jalan/bayu.webp
 31.webp,Bayu,Potret utama,bayu,assets/warga/potret/31.webp
+bayu1.webp,Bayu,Momen · Selang bocor,bayu,assets/warga/momen/bayu1.webp
+bayu2.webp,Bayu,Momen · Baju basah,bayu,assets/warga/momen/bayu2.webp
+bayu3.webp,Bayu,Momen · Siap berlari,bayu,assets/warga/momen/bayu3.webp
 cemberut.webp,Bima,Ekspresi · cemberut,bima,assets/warga/ekspresi/bima/cemberut.webp
 merona.webp,Bima,Ekspresi · merona,bima,assets/warga/ekspresi/bima/merona.webp
 terkejut.webp,Bima,Ekspresi · terkejut,bima,assets/warga/ekspresi/bima/terkejut.webp
@@ -90,6 +93,10 @@ terkejut.webp,Gilang,Ekspresi · terkejut,gilang,assets/warga/ekspresi/gilang/te
 gilang.webp,Gilang,Sprite jalan,gilang,assets/warga/jalan/gilang.webp
 55.webp,Gilang,Potret varian,gilang,assets/warga/potret/55.webp
 56.webp,Gilang,Potret utama,gilang,assets/warga/potret/56.webp
+gilang1-mulainakalmelepas.webp,Gilang,Momen · Persiapan latihan,gilang,assets/warga/momen/gilang1-mulainakalmelepas.webp
+gilang2.webp,Gilang,Momen · Tantangan,gilang,assets/warga/momen/gilang2.webp
+gilang3.webp,Gilang,Momen · Push-up,gilang,assets/warga/momen/gilang3.webp
+gilang1-selesailegamemakai.webp,Gilang,Momen · Selesai latihan,gilang,assets/warga/momen/gilang1-selesailegamemakai.webp
 hafiz.webp,Hafiz,Sprite jalan,hafiz,assets/warga/jalan/hafiz.webp
 57.webp,Hafiz,Potret utama,hafiz,assets/warga/potret/57.webp
 cemberut.webp,Hana,Ekspresi · cemberut,hana,assets/warga/ekspresi/hana/cemberut.webp
@@ -176,6 +183,8 @@ terkejut.webp,Rangga,Ekspresi · terkejut,rangga,assets/warga/ekspresi/rangga/te
 rangga.webp,Rangga,Sprite jalan,rangga,assets/warga/jalan/rangga.webp
 02.webp,Rangga,Potret varian,rangga,assets/warga/potret/02.webp
 03.webp,Rangga,Potret utama,rangga,assets/warga/potret/03.webp
+rangga1.webp,Rangga,Momen · Kopi tumpah,rangga,assets/warga/momen/rangga1.webp
+rangga2.webp,Rangga,Momen · Noda kopi,rangga,assets/warga/momen/rangga2.webp
 cemberut.webp,Rania,Ekspresi · cemberut,rania,assets/warga/ekspresi/rania/cemberut.webp
 merona.webp,Rania,Ekspresi · merona,rania,assets/warga/ekspresi/rania/merona.webp
 terkejut.webp,Rania,Ekspresi · terkejut,rania,assets/warga/ekspresi/rania/terkejut.webp
@@ -232,3 +241,5 @@ terkejut.webp,Yusuf,Ekspresi · terkejut,yusuf,assets/warga/ekspresi/yusuf/terke
 yusuf.webp,Yusuf,Sprite jalan,yusuf,assets/warga/jalan/yusuf.webp
 26.webp,Yusuf,Potret varian,yusuf,assets/warga/potret/26.webp
 27.webp,Yusuf,Potret utama,yusuf,assets/warga/potret/27.webp
+yusuf1.webp,Yusuf,Momen · Mencari label,yusuf,assets/warga/momen/yusuf1.webp
+yusuf2.webp,Yusuf,Momen · Label ditemukan,yusuf,assets/warga/momen/yusuf2.webp

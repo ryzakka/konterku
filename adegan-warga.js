@@ -156,7 +156,8 @@ function showCinematicAnswers() {
     conversation.renderAnswers(cinematicAnswers, showCinematicReaction);
   } else {
     renderDialogueAnswers(cinematicAnswers, conversation.choices, (_id, answer) => {
-      if (answer.close) closeCinematic(answer.action);
+      if (answer.moment) startStreetMoment(answer.moment);
+      else if (answer.close) closeCinematic(answer.action);
       else if (answer.next) {
         cinematic.conversation = answer.next();
         cinematicLine.textContent = cinematic.conversation.line;
@@ -176,6 +177,7 @@ function closeCinematic(afterClose) {
 
 cinematicNext.addEventListener("click", () => {
   if (residentCinematic.dataset.beat === "opening") showCinematicAnswers();
+  else if (residentCinematic.dataset.beat === "moment") advanceStreetMoment();
   else closeCinematic();
 });
 
@@ -186,8 +188,70 @@ cinematicGift.addEventListener("click", () => {
 document.querySelector("#cinematic-exit").addEventListener("click", () => closeCinematic());
 residentCinematic.addEventListener("close", () => {
   const afterClose = cinematic.afterClose;
+  delete residentCinematic.dataset.moment;
+  cinematicSheet.parentElement.querySelector(".moment-sheet")?.remove();
   cinematic = null;
   pauseSideWalk(false);
   world.focus({ preventScroll: true });
   afterClose?.();
 });
+
+// Muat hanya lembar milik adegan yang dipilih. Potret lama tetap terlihat
+// sampai gambar berikutnya siap, termasuk pada koneksi lambat.
+function startStreetMoment(story) {
+  const sheets = new Map();
+  for (const [name] of story.beats) {
+    if (sheets.has(name)) continue;
+    const image = new Image();
+    image.src = `assets/warga/momen/${name}.webp`;
+    sheets.set(name, image.decode().then(() => image, () => null));
+  }
+  cinematic.moment = { story, sheets, step: 0 };
+  cinematicGift.hidden = true;
+  advanceStreetMoment();
+}
+
+async function advanceStreetMoment() {
+  const active = cinematic;
+  const state = active.moment;
+  const { step, story, sheets } = state;
+  const [name, frame, text] = story.beats[step];
+  residentCinematic.dataset.beat = "loading";
+  cinematicAnswers.hidden = true;
+  cinematicNext.hidden = true;
+  const image = await sheets.get(name);
+  if (cinematic !== active || !residentCinematic.open) return;
+
+  if (image) {
+    image.className = "moment-sheet";
+    image.alt = "";
+    image.dataset.frame = frame;
+    image.dataset.sheet = name;
+    cinematicSheet.parentElement.querySelector(".moment-sheet")?.remove();
+    cinematicSheet.parentElement.append(image);
+    residentCinematic.dataset.moment = name;
+  } else {
+    delete residentCinematic.dataset.moment;
+  }
+
+  const line = Array.isArray(text) ? text[state.choice] : text;
+  cinematicLine.textContent = line;
+  cinematicLine.parentElement.scrollTop = 0;
+  state.step++;
+  if (step === story.askAt) {
+    residentCinematic.dataset.beat = "question";
+    const choices = story.answers.map(label => ({ label }));
+    renderDialogueAnswers(cinematicAnswers, choices, key => {
+      state.choice = Number(key);
+      advanceStreetMoment();
+    });
+    cinematicAnswers.querySelector("button").focus({ preventScroll: true });
+  } else if (state.step === story.beats.length) {
+    showCinematicReaction(finishStreetMoment(active.resident, state.choice, line));
+  } else {
+    residentCinematic.dataset.beat = "moment";
+    cinematicNextLabel.textContent = "Lanjut";
+    cinematicNext.hidden = false;
+    cinematicNext.focus({ preventScroll: true });
+  }
+}

@@ -18,7 +18,7 @@ function sim(character = "alya") {
       setAttribute() {}, addEventListener() {},
     }) }, sideActions: {}, window: { addEventListener() {} },
   });
-  for (const file of ["warga-data","warga-kepribadian","obrolan-konter","giliran-konter","konter-mandiri","relasi-warga","kisah-cinta","romansa","bunga-rafi","hadiah"]) {
+  for (const file of ["warga-data","warga-kepribadian","obrolan-konter","giliran-konter","konter-mandiri","relasi-warga","kisah-cinta","romansa","momen-warga","bunga-rafi","hadiah"]) {
     if (file === "hadiah") vm.runInContext(`
       function naraAffinity() { return giftAffinity("nara") }
     `,c);
@@ -269,4 +269,53 @@ test("Obrolan tersimpan per warga dan rekomendasi tepat menambah keakraban", () 
   assert.equal(c.recipientAffinity("riris"),.5);
   c.gameClock.day = 7;
   assert.doesNotMatch(c.counterOpening("riris"),/makan/);
+});
+
+test("Semua pose momen tersedia berpasangan dan mengikuti jadwal warga", () => {
+  const c = sim();
+  const sheets = new Map();
+  for (const [id, resident] of c.roster) {
+    for (const visit of resident.visits) {
+      const { moment } = c.streetMomentFor(id, visit);
+      assert.equal(Boolean(moment), Boolean(visit.moment), id);
+      if (!moment) continue;
+      assert.ok(moment.askAt < moment.beats.length - 1);
+      assert.equal(moment.answers.length, 2);
+      for (const [name, frame, line] of moment.beats) {
+        assert.ok(name.startsWith(id));
+        if (Array.isArray(line)) assert.equal(line.length, moment.answers.length);
+        if (!sheets.has(name)) sheets.set(name, new Set());
+        sheets.get(name).add(frame);
+      }
+    }
+  }
+  const folder = path.join(__dirname, "..", "assets", "warga", "momen");
+  assert.deepEqual([...sheets.keys()].map(n => n + ".webp").sort(), fs.readdirSync(folder).sort());
+  assert.equal(sheets.size, 11);
+  for (const [name, frames] of sheets) assert.deepEqual([...frames].sort(), [0, 1], name);
+});
+
+test("Pilihan momen tersimpan, menghormati konflik dan berbagi batas obrolan harian", () => {
+  for (const choice of [0, 1]) {
+    const c = sim();
+    for (const id of ["bayu", "rangga", "yusuf", "gilang"]) {
+      const visit = c.roster.get(id).visits.find(v => v.moment);
+      const { moment } = c.streetMomentFor(id, visit);
+      assert.ok(moment);
+      assert.equal(c.streetMomentFor(id, { ...visit, social: "date" }).moment, undefined);
+      c.loveRecord(id).issue = "hurt";
+      assert.equal(c.streetMomentFor(id, visit).moment, undefined);
+      c.loveRecord(id).issue = null;
+      if (choice === 1) c.answerSmallTalk(id, "Pagi!");
+      c.finishStreetMoment(id, choice, "Sampai nanti!");
+      c.reload();
+      assert.equal(c.streetMomentFor(id, visit).recall, moment.recall[choice]);
+      assert.equal(c.streetMomentFor(id, visit).moment, undefined);
+      c.answerSmallTalk(id, "Pagi!");
+      assert.equal(c.recipientAffinity(id), .5);
+      assert.equal(c.romanceLevel(id), 0);
+      c.gameClock.day++;
+      assert.ok(c.streetMomentFor(id, visit).moment);
+    }
+  }
 });

@@ -181,7 +181,8 @@ function openResidentDialog() {
     return;
   }
   const missedVisit = isRafi && visit.counterStop && counterRun.rafiMissedOn === gameClock.day;
-  const greeting = missedVisit ? "Oh, konternya sudah tutup. Besok deh aku mampir lagi." : visit.line ?? resident.line;
+  const { moment, recall } = streetMomentFor(resident.id, visit);
+  const greeting = missedVisit ? "Oh, konternya sudah tutup. Besok deh aku mampir lagi." : recall ?? visit.line ?? resident.line;
   const [label, line] = (missedVisit || topic ? null : visit.reply ?? resident.reply)
     ?? ["Makasih sudah cerita.", "Sama-sama. Sampai ketemu lagi, ya!"];
   const romance = missedVisit || topic ? null : romanceChoice(resident.id);
@@ -203,6 +204,7 @@ function openResidentDialog() {
     showRelationship: true,
     line: topic?.line ?? greeting,
     choices: topic?.choices ?? {
+      ...(moment ? { moment: { label: moment.label, moment } } : {}),
       reply,
       ...(personalReply ? { personal: personalReply } : {}),
       ...(romance ? { romance } : {}),
