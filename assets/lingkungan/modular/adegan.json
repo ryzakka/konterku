@@ -1134,7 +1134,7 @@
       "lebar": 7200,
       "zoom": 1,
       "garisPijak": 690,
-      "suasana": "Swalayan Mandiri, Kafe Sore, Pasar Pagi, dan Plaza Kenanga berjajar dari gapura Gang Konter.",
+      "suasana": "Swalayan Mandiri, Kafe Sore, Pasar Pagi, dan Plaza Kenanga berjajar dari gapura Gang Konter menuju Jalan Melati.",
       "skalaKarakter": {
         "acuan": "Pintu swalayan dan Plaza Kenanga",
         "piksel": 366,
@@ -1142,7 +1142,7 @@
       },
       "arahJalan": {
         "left": "Arah Gang Konter",
-        "right": "Arah Plaza Kenanga"
+        "right": "Arah Jalan Melati"
       },
       "pintu": [
         {
@@ -1159,6 +1159,13 @@
           "direction": 1,
           "entryX": 109,
           "label": "Masuk Plaza Kenanga"
+        },
+        {
+          "id": "jalan-melati",
+          "x": 7059,
+          "radius": 94,
+          "direction": 1,
+          "label": "Ke Jalan Melati"
         }
       ],
       "lapisan": [
@@ -1474,6 +1481,278 @@
           "x": 6785,
           "y": 642,
           "tinggi": 96
+        },
+        {
+          "aset": "jalan-melati/papan-arah.webp",
+          "kategori": "properti",
+          "x": 6923,
+          "y": 637,
+          "tinggi": 139
+        }
+      ]
+    },
+    {
+      "id": "jalan-melati",
+      "nama": "Jalan Melati",
+      "lebar": 5760,
+      "zoom": 1,
+      "garisPijak": 684,
+      "suasana": "Dari Plaza Kenanga, lewati apotek, laundry, toko roti, rumah warga, toko buku, dan balai warga.",
+      "skalaKarakter": {
+        "acuan": "Pintu apotek dan toko buku",
+        "piksel": 364,
+        "meter": 2
+      },
+      "arahJalan": {
+        "left": "Arah Plaza Kenanga",
+        "right": "Arah Balai Warga"
+      },
+      "pintu": [
+        {
+          "id": "jalan-besar",
+          "x": 160,
+          "radius": 108,
+          "direction": -1,
+          "label": "Kembali ke Jalan Besar"
+        }
+      ],
+      "lapisan": [
+        {
+          "aset": "langit-dan-pepohonan-jauh.png",
+          "kategori": "latar",
+          "x": 0,
+          "y": 0,
+          "tinggi": 611,
+          "lebar": 1440
+        },
+        {
+          "aset": "pohon-mangga.png",
+          "kategori": "pohon",
+          "x": -115,
+          "y": 608,
+          "tinggi": 560
+        },
+        {
+          "aset": "pohon-mangga.png",
+          "kategori": "pohon",
+          "x": 1120,
+          "y": 608,
+          "tinggi": 578
+        },
+        {
+          "aset": "rumpun-pisang.png",
+          "kategori": "pohon",
+          "x": 2860,
+          "y": 612,
+          "tinggi": 437
+        },
+        {
+          "aset": "pohon-mangga.png",
+          "kategori": "pohon",
+          "x": 4000,
+          "y": 609,
+          "tinggi": 612,
+          "balik": true
+        },
+        {
+          "aset": "pohon-mangga.png",
+          "kategori": "pohon",
+          "x": 5270,
+          "y": 610,
+          "tinggi": 556,
+          "balik": true
+        },
+        {
+          "aset": "tembok-pagar.png",
+          "kategori": "pagar",
+          "x": -79,
+          "y": 610,
+          "tinggi": 190
+        },
+        {
+          "aset": "tembok-rendah.png",
+          "kategori": "pagar",
+          "x": 1087,
+          "y": 611,
+          "tinggi": 98
+        },
+        {
+          "aset": "tembok-rendah.png",
+          "kategori": "pagar",
+          "x": 2865,
+          "y": 610,
+          "tinggi": 108
+        },
+        {
+          "aset": "tembok-rendah.png",
+          "kategori": "pagar",
+          "x": 3984,
+          "y": 610,
+          "tinggi": 102
+        },
+        {
+          "aset": "tembok-rendah.png",
+          "kategori": "pagar",
+          "x": 1820,
+          "y": 609,
+          "tinggi": 87
+        },
+        {
+          "aset": "tembok-rendah.png",
+          "kategori": "pagar",
+          "x": 3300,
+          "y": 611,
+          "tinggi": 87
+        },
+        {
+          "aset": "tembok-rendah.png",
+          "kategori": "pagar",
+          "x": 5115,
+          "y": 611,
+          "tinggi": 89
+        },
+        {
+          "aset": "jalan-melati/fasad-apotek.webp",
+          "kategori": "bangunan",
+          "x": 270,
+          "y": 613,
+          "tinggi": 573
+        },
+        {
+          "aset": "jalan-melati/fasad-laundry.webp",
+          "kategori": "bangunan",
+          "x": 1280,
+          "y": 613,
+          "tinggi": 659
+        },
+        {
+          "aset": "jalan-melati/fasad-toko-roti.webp",
+          "kategori": "bangunan",
+          "x": 2035,
+          "y": 612,
+          "tinggi": 612
+        },
+        {
+          "aset": "gang/fasad-rumah-tingkat.webp",
+          "kategori": "bangunan",
+          "x": 2978,
+          "y": 612,
+          "tinggi": 669
+        },
+        {
+          "aset": "jalan-melati/fasad-toko-buku.webp",
+          "kategori": "bangunan",
+          "x": 3534,
+          "y": 612,
+          "tinggi": 763
+        },
+        {
+          "aset": "jalan-melati/fasad-balai-warga.webp",
+          "kategori": "bangunan",
+          "x": 4272,
+          "y": 613,
+          "tinggi": 603
+        },
+        {
+          "aset": "rumah-balkon.png",
+          "kategori": "bangunan",
+          "x": 5300,
+          "y": 613,
+          "tinggi": 790
+        },
+        {
+          "aset": "jalan-melati/beton-gang.webp",
+          "kategori": "jalan",
+          "x": 0,
+          "y": 606,
+          "tinggi": 204,
+          "lebar": 2880
+        },
+        {
+          "aset": "jalan-melati/beton-gang.webp",
+          "kategori": "jalan",
+          "x": 2880,
+          "y": 606,
+          "tinggi": 204,
+          "lebar": 2880
+        },
+        {
+          "aset": "lampu-jalan.png",
+          "kategori": "properti",
+          "x": 184,
+          "y": 629,
+          "tinggi": 419
+        },
+        {
+          "aset": "gang/pot-daun.webp",
+          "kategori": "properti",
+          "x": 1090,
+          "y": 631,
+          "tinggi": 101
+        },
+        {
+          "aset": "gang/sepeda-parkir.webp",
+          "kategori": "properti",
+          "x": 1220,
+          "y": 644,
+          "tinggi": 160
+        },
+        {
+          "aset": "jemuran.png",
+          "kategori": "properti",
+          "x": 1812,
+          "y": 630,
+          "tinggi": 176
+        },
+        {
+          "aset": "bangku-plastik.png",
+          "kategori": "properti",
+          "x": 2607,
+          "y": 634,
+          "tinggi": 75
+        },
+        {
+          "aset": "lampu-jalan.png",
+          "kategori": "properti",
+          "x": 2823,
+          "y": 629,
+          "tinggi": 389
+        },
+        {
+          "aset": "gang/pot-terakota.webp",
+          "kategori": "properti",
+          "x": 3266,
+          "y": 631,
+          "tinggi": 79
+        },
+        {
+          "aset": "bangku-pendek.png",
+          "kategori": "properti",
+          "x": 4135,
+          "y": 635,
+          "tinggi": 85
+        },
+        {
+          "aset": "bugenvil.png",
+          "kategori": "pohon",
+          "x": 4511,
+          "y": 630,
+          "tinggi": 171
+        },
+        {
+          "aset": "meja-kursi-kafe.png",
+          "kategori": "properti",
+          "x": 5019,
+          "y": 630,
+          "tinggi": 108,
+          "balik": true
+        },
+        {
+          "aset": "lampu-jalan.png",
+          "kategori": "properti",
+          "x": 5260,
+          "y": 630,
+          "tinggi": 404
         }
       ]
     },
