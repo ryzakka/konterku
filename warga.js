@@ -156,6 +156,7 @@ function openResidentDialog() {
   if (topic?.awaitingAnswer) {
     openResidentCinematic(target, {
       ...topic,
+      expressive: isNara,
       showRelationship: true,
       renderAnswers: topic.renderAnswers ?? ((group, onAnswer) => renderRafiAnswers(group, encounter, onAnswer)),
     });
@@ -166,15 +167,18 @@ function openResidentDialog() {
   const [label, line] = (missedVisit || topic ? null : visit.reply ?? resident.reply)
     ?? ["Makasih sudah cerita.", "Sama-sama. Sampai ketemu lagi, ya!"];
   const romance = missedVisit || topic ? null : romanceChoice(resident.id);
+  const discussion = missedVisit || topic ? null : romanceDiscussion(resident.id);
   const reply = missedVisit || topic ? { label, line, expression: "bright" }
     : { label, action: () => answerSmallTalk(resident.id, line) };
   openResidentCinematic(target, {
     ...topic,
+    expressive: Boolean(romance || discussion || (isNara && topic?.expression)),
     showRelationship: true,
     line: topic?.line ?? greeting,
     choices: topic?.choices ?? {
       reply,
       ...(romance ? { romance } : {}),
+      ...discussion,
       leave: { label: "Aku pamit dulu, ya.", line: "Hati-hati di jalan!" },
     },
   });
