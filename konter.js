@@ -773,6 +773,7 @@ function setCustomerMoment(moment) {
   counterRafiAnswers.hidden = true;
   if (moment === "standing" && portrait === "rafi") renderRafiAtCounter(order);
   const isNara = portrait === "nara";
+  if (moment === "standing" && isNara) renderNaraFlowerLine(order);
   const animated = isNara || residentWalkSheets.has(portrait);
   const moving = moment === "arriving" || moment === "leaving";
   naraProfile.hidden = !(counterRun.receipts.some(receipt => receipt.customer === "nara") || (isNara && speaking));
@@ -781,6 +782,11 @@ function setCustomerMoment(moment) {
   customerIdle.hidden = !(speaking || (moving && !animated));
   customerWalk.hidden = !moving || !animated;
   renderCounterStage();
+}
+
+function renderNaraFlowerLine(order) {
+  const line = flowerRumorLine("nara");
+  if (line) customerLine.textContent = `“${line} ${order.request}”`;
 }
 
 function renderRafiAtCounter(order) {
@@ -1143,7 +1149,11 @@ function openCounter() {
   recordCounterOpening();
   counterHeading.focus();
   const order = currentOrder();
-  if (customerMoment === "standing" && (order.portrait ?? order.id) === "rafi") renderRafiAtCounter(order);
+  if (customerMoment === "standing") {
+    const portrait = order.portrait ?? order.id;
+    if (portrait === "rafi") renderRafiAtCounter(order);
+    if (portrait === "nara") renderNaraFlowerLine(order);
+  }
   if (customerMoment === "pending" && counterRun.thirdDay?.startIndex !== counterRun.index) admitCustomer();
 }
 
