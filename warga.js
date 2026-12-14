@@ -168,6 +168,14 @@ function openResidentDialog() {
     ?? ["Makasih sudah cerita.", "Sama-sama. Sampai ketemu lagi, ya!"];
   const romance = missedVisit || topic ? null : romanceChoice(resident.id);
   const discussion = missedVisit || topic ? null : romanceDiscussion(resident.id);
+  const personality = missedVisit || topic ? null : residentPersonalities[resident.id];
+  const personalReply = personality && {
+    label: personality.question,
+    action: () => {
+      const story = recipientAffinity(resident.id) >= 2 ? personality.familiar : personality.reply;
+      return answerSmallTalk(resident.id, story, personality.expression);
+    },
+  };
   const reply = missedVisit || topic ? { label, line, expression: "bright" }
     : { label, action: () => answerSmallTalk(resident.id, line) };
   openResidentCinematic(target, {
@@ -177,9 +185,13 @@ function openResidentDialog() {
     line: topic?.line ?? greeting,
     choices: topic?.choices ?? {
       reply,
+      ...(personalReply ? { personal: personalReply } : {}),
       ...(romance ? { romance } : {}),
       ...discussion,
-      leave: { label: "Aku pamit dulu, ya.", line: "Hati-hati di jalan!" },
+      leave: {
+        label: player.character === "arga" ? "Aku jalan dulu, ya." : "Aku pamit dulu, ya.",
+        line: personality?.farewell ?? "Hati-hati di jalan!",
+      },
     },
   });
 }
