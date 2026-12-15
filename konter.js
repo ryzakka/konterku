@@ -1068,9 +1068,6 @@ function deliverShelfItem() {
   return true;
 }
 
-const shiftSaveKey = "konterku.shift.v1";
-let lastSlotValue = null;
-
 function newSecondDay(startIndex) {
   return { startIndex, emptyStock: null, stockReady: false };
 }
@@ -1124,12 +1121,9 @@ function savedShiftPlan(save) {
   return { secondDay, thirdDay, week, queue, freeShift };
 }
 
-function readShiftSave(slot, activate = false) {
+function parseShiftSave(value) {
   try {
-    const slotValue = localStorage.getItem(`${shiftSaveKey}.${slot}`);
-    if (activate) lastSlotValue = slotValue;
-    const legacyValue = slot === 1 && slotValue === null ? localStorage.getItem(shiftSaveKey) : null;
-    const save = JSON.parse(slotValue ?? legacyValue);
+    const save = JSON.parse(value);
     if (!save || !["alya", "arga"].includes(save.character) || !Array.isArray(save.receipts) ||
         !Number.isInteger(save.cash) || !Number.isInteger(save.float) ||
         !save.stock || !shelfStock.every(({ id }) =>
@@ -1162,16 +1156,13 @@ function readShiftSave(slot, activate = false) {
   }
 }
 
-function saveShift({ background = false } = {}) {
+function saveShift() {
   if (!playing || activeSaveSlot === null) return;
   refreshGlance();
   updateMissionTracker();
   const { cash, float, stock, receipts, warrantyIndex, restockSpent, displays, drawer, secondDay, thirdDay,
     week, closedOn, rafiMissedOn, rafiMemory } = counterRun;
   try {
-    const key = `${shiftSaveKey}.${activeSaveSlot}`;
-    // A clock checkpoint should not replace a newer snapshot written by another tab.
-    if (background && localStorage.getItem(key) !== lastSlotValue) return;
     const value = JSON.stringify({
       character: player.character, day: gameClock.day, residentMinutes: Math.floor(gameClock.minutes),
       cash, float, stock, receipts, stockValue:counterRun.stockValue,
@@ -1181,8 +1172,7 @@ function saveShift({ background = false } = {}) {
       gifts: giftProgress, village: villageSnapshot(),
       missions: missionProgress, promises: counterRun.promises,
     });
-    localStorage.setItem(key, value);
-    lastSlotValue = value;
+    if (writeSlot(activeSaveSlot, lastSlotValue, value)) lastSlotValue = value;
   } catch {
     // Browsers may disable local storage. The current session remains playable.
   }

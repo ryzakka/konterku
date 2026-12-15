@@ -34,6 +34,7 @@
   <script src="rutinitas.js" defer></script>
   <script src="warga.js" defer></script>
   <script src="adegan-warga.js" defer></script>
+  <script src="simpanan.js" defer></script>
   <script src="mainkan.js" defer></script>
   <script src="katalog-rak.js" defer></script>
   <script src="pelanggan.js" defer></script>
@@ -73,31 +74,58 @@
     </button>
   </section>
 
-  <section class="title-screen" id="title-screen" aria-labelledby="game-title" hidden>
+  <section class="title-screen" id="title-screen" aria-label="Konterku" hidden>
     <img class="title-art" src="assets/gang.webp" alt="">
     <div class="title-content">
-      <h1 id="game-title"><img src="assets/branding/logo-konterku.png" alt="Konterku"></h1>
       <section id="home-menu" aria-label="Beranda">
-        <button type="button" class="primary home-play" id="open-saves">Mulai <span aria-hidden="true">→</span></button>
+        <div class="title-cast" aria-hidden="true">
+          <span class="title-arga"><img src="assets/warga/potret/77.webp" alt=""></span>
+          <span class="title-alya"><img src="assets/warga/potret/78.webp" alt=""></span>
+        </div>
+        <div class="title-light" aria-hidden="true"></div>
+        <div class="title-lockup">
+          <h1 id="game-title"><img src="assets/branding/logo-konterku.png" alt="Konterku"></h1>
+          <p class="title-subtitle">Kisah di Desa Kenanga</p>
+          <button type="button" class="primary home-play" id="open-saves">
+            <svg aria-hidden="true" width="18" height="20" viewBox="0 0 18 20" fill="currentColor"><path d="M2 3Q2 0 5 2L16 9Q18 10 16 11L5 18Q2 20 2 17Z"/></svg>
+            Mulai
+          </button>
+        </div>
+        <small class="game-version">Versi 0.1.0</small>
       </section>
       <section id="save-menu" aria-labelledby="save-title" hidden>
         <h2 id="save-title" tabindex="-1">Pilih simpanan</h2>
         <div class="save-slots">
-          <button type="button" class="save-slot" data-slot="1">
-            <span class="slot-title">Slot 1</span>
-            <span class="slot-portrait" hidden><img alt=""></span>
-            <strong class="slot-name">Kosong</strong>
-            <span class="slot-progress" hidden></span>
-            <span class="slot-action">Permainan baru</span>
-          </button>
-          <button type="button" class="save-slot" data-slot="2">
-            <span class="slot-title">Slot 2</span>
-            <span class="slot-portrait" hidden><img alt=""></span>
-            <strong class="slot-name">Kosong</strong>
-            <span class="slot-progress" hidden></span>
-            <span class="slot-action">Permainan baru</span>
-          </button>
+          <div class="slot-entry">
+            <button type="button" class="save-slot" data-slot="1">
+              <span class="slot-title">Slot 1</span>
+              <span class="slot-portrait" hidden><img alt=""></span>
+              <strong class="slot-name">Kosong</strong>
+              <span class="slot-progress" hidden></span>
+              <span class="slot-action">Permainan baru</span>
+            </button>
+            <button type="button" class="erase-slot" aria-label="Hapus simpanan Slot 1" aria-haspopup="dialog" hidden>
+              <svg aria-hidden="true" width="16" height="18" viewBox="0 0 16 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round">
+                <path d="M1 4h14M5 4V1.5h6V4M3 4l1 12h8l1-12M6.5 7v6M9.5 7v6"/>
+              </svg>Hapus
+            </button>
+          </div>
+          <div class="slot-entry">
+            <button type="button" class="save-slot" data-slot="2">
+              <span class="slot-title">Slot 2</span>
+              <span class="slot-portrait" hidden><img alt=""></span>
+              <strong class="slot-name">Kosong</strong>
+              <span class="slot-progress" hidden></span>
+              <span class="slot-action">Permainan baru</span>
+            </button>
+            <button type="button" class="erase-slot" aria-label="Hapus simpanan Slot 2" aria-haspopup="dialog" hidden>
+              <svg aria-hidden="true" width="16" height="18" viewBox="0 0 16 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round">
+                <path d="M1 4h14M5 4V1.5h6V4M3 4l1 12h8l1-12M6.5 7v6M9.5 7v6"/>
+              </svg>Hapus
+            </button>
+          </div>
         </div>
+        <p id="slot-status" role="status"></p>
         <button type="button" class="menu-back" id="back-to-home">Kembali ke beranda</button>
       </section>
       <section id="new-game-menu" aria-labelledby="character-title" hidden>
@@ -118,6 +146,15 @@
       <p id="load-status" role="status">Memuat lingkungan…</p>
     </div>
   </section>
+
+  <dialog id="erase-dialog" aria-labelledby="erase-title" aria-describedby="erase-description">
+    <h2 id="erase-title"></h2>
+    <p id="erase-description"><span id="erase-summary"></span>Progres di slot ini akan dihapus permanen dari browser ini. Tindakan ini tidak bisa dibatalkan.</p>
+    <form method="dialog">
+      <button type="submit" autofocus>Batal</button>
+      <button type="button" id="confirm-erase">Hapus simpanan</button>
+    </form>
+  </dialog>
 
   <main id="game-screen" class="game-screen" hidden>
     <section class="game-view" aria-label="Jelajah Komplek">

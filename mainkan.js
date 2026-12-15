@@ -20,6 +20,11 @@ const portrait = document.querySelector("#hud-portrait");
 const portraits = { alya: portrait.getAttribute("src"), arga: portrait.dataset.alternate };
 let playing = false;
 let activeSaveSlot = null;
+let lastSlotValue = null;
+const slotStatus = document.querySelector("#slot-status");
+const eraseDialog = document.querySelector("#erase-dialog");
+const shownSlots = new Map();
+let pendingErase = null;
 let worldReady = false;
 
 pauseSideWalk(true);
@@ -39,6 +44,7 @@ if (environment) enableStart();
 
 function showTitlePage(page, focusTarget) {
   titleScreen.hidden = false;
+  titleScreen.classList.toggle("at-home", page === homeMenu);
   for (const menu of [homeMenu, saveMenu, newGameMenu]) menu.hidden = menu !== page;
   focusTarget.focus();
 }
@@ -53,15 +59,34 @@ function finishSplash() {
 const splashTimer = setTimeout(finishSplash, motionPreference.matches ? 600 : 1300);
 document.querySelector("#skip-splash").addEventListener("click", finishSplash);
 
+function inspectSlot(slot) {
+  try {
+    return slotValue(slot);
+  } catch {
+    return undefined; // Penyimpanan diblokir. Tetap izinkan bermain tanpa menyimpan.
+  }
+}
+
 function renderSaveSlots() {
   for (const button of saveSlots) {
-    const save = readShiftSave(Number(button.dataset.slot));
+    const slot = Number(button.dataset.slot);
+    const value = inspectSlot(slot);
+    shownSlots.set(slot, value);
+    const save = parseShiftSave(value);
+    const unreadable = value != null && !save;
+    if (value === undefined) slotStatus.textContent = "Penyimpanan diblokir. Progres baru tidak akan tersimpan.";
+    button.parentElement.querySelector(".erase-slot").hidden = value == null;
     const slotPortrait = button.querySelector(".slot-portrait");
     const progress = button.querySelector(".slot-progress");
-    button.disabled = !worldReady;
+    button.disabled = !worldReady || unreadable;
     button.dataset.occupied = String(Boolean(save));
     slotPortrait.hidden = !save;
     progress.hidden = !save;
+    if (unreadable) {
+      button.querySelector(".slot-name").textContent = "Data bermasalah";
+      button.querySelector(".slot-action").textContent = "Tidak bisa dibuka";
+      continue;
+    }
     button.querySelector(".slot-name").textContent = save ? names[save.character] : "Kosong";
     button.querySelector(".slot-action").textContent = save ? "Lanjutkan" : "Permainan baru";
     if (!save) continue;
@@ -72,14 +97,54 @@ function renderSaveSlots() {
     const shift = week ? businessWeek[day - week.startedOn] : undefined;
     const sales = week ? shift?.title ?? "Konter mandiri" : save.receipts.length === queue.length
       ? "Giliran selesai" : `${save.receipts.length} / ${queue.length} transaksi`;
-    progress.textContent = `Hari ${day} · ${time} · ${sales}`;
+    progress.textContent = `Hari ${day} · ${time}\n${sales}`;
   }
 }
 
 function openSaveMenu() {
+  slotStatus.textContent = "";
   renderSaveSlots();
   showTitlePage(saveMenu, document.querySelector("#save-title"));
 }
+
+for (const button of saveSlots) {
+  button.parentElement.querySelector(".erase-slot").addEventListener("click", () => {
+    const slot = Number(button.dataset.slot);
+    const value = shownSlots.get(slot);
+    const save = parseShiftSave(value);
+    const description = save ? `${names[save.character]} · Hari ${validGameDay(save.day)} · ${formatGameTime(validGameMinutes(save.residentMinutes))}` : "Data tidak terbaca";
+    pendingErase = { slot, value, button };
+    document.querySelector("#erase-title").textContent = `Hapus simpanan Slot ${slot}?`;
+    document.querySelector("#erase-summary").textContent = description;
+    eraseDialog.showModal();
+  });
+}
+
+eraseDialog.addEventListener("close", () => {
+  pendingErase = null;
+  renderSaveSlots();
+});
+document.querySelector("#confirm-erase").addEventListener("click", () => {
+  if (!pendingErase) return;
+  const { slot, value, button } = pendingErase;
+  try {
+    slotStatus.textContent = eraseSlot(slot, value)
+      ? `Slot ${slot} sudah kosong. Kamu bisa mulai lagi.`
+      : `Slot ${slot} sudah berubah. Periksa kembali sebelum menghapus.`;
+  } catch {
+    slotStatus.textContent = "Gagal menghapus simpanan. Periksa izin penyimpanan di browser.";
+  }
+  eraseDialog.close();
+  (button.disabled ? button.parentElement.querySelector(".erase-slot") : button).focus();
+});
+
+window.addEventListener("storage", event => {
+  if (event.key !== null && ![shiftSaveKey, slotKey(1), slotKey(2)].includes(event.key)) return;
+  if (!saveMenu.hidden && !eraseDialog.open) renderSaveSlots();
+  if (playing && inspectSlot(activeSaveSlot) !== lastSlotValue) {
+    villageNotice("Slot berubah di tab lain. Penyimpanan dijeda. Buka ulang slot dari beranda.");
+  }
+});
 
 openSaves.addEventListener("click", openSaveMenu);
 document.querySelector("#back-to-home").addEventListener("click", () => showTitlePage(homeMenu, openSaves));
@@ -97,7 +162,7 @@ function enterNeighborhood() {
 
 startButton.addEventListener("click", () => {
   if (newGameMenu.hidden || activeSaveSlot === null) return;
-  if (readShiftSave(activeSaveSlot)) {
+  if (inspectSlot(activeSaveSlot) != null) {
     openSaveMenu();
     return;
   }
@@ -114,7 +179,13 @@ startButton.addEventListener("click", () => {
 for (const button of saveSlots) {
   button.addEventListener("click", () => {
     activeSaveSlot = Number(button.dataset.slot);
-    const save = readShiftSave(activeSaveSlot, true);
+    lastSlotValue = inspectSlot(activeSaveSlot);
+    if (lastSlotValue !== shownSlots.get(activeSaveSlot)) {
+      openSaveMenu();
+      slotStatus.textContent = "Simpanan berubah. Pilih kembali slotmu.";
+      return;
+    }
+    const save = parseShiftSave(lastSlotValue);
     if (!save) {
       document.querySelector("#character-title").textContent = `Pilih karakter · Slot ${activeSaveSlot}`;
       showTitlePage(newGameMenu, document.querySelector("#character-title"));

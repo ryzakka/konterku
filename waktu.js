@@ -67,7 +67,7 @@ function tickGameClock(frame) {
       ((counterRun.freeShift || counterRun.week?.guides) && !counterScreen.hidden && ["arriving", "standing"].includes(customerMoment)) ||
       (walkingPaused && counterScreen.hidden) || document.querySelector(
         "dialog[open], #counter-screen:not([hidden]) :is(#counter-rafi-answers, #counter-nara-answers):not([hidden])")) return;
-  if (advanceGameTime(elapsed * gameMinutesPerSecond)) saveShift({ background: true });
+  if (advanceGameTime(elapsed * gameMinutesPerSecond)) saveShift();
 }
 
 function sleepUntilMorning() {
@@ -100,7 +100,7 @@ if (residentWait) {
     resumeWalk(pauseMenu);
   });
   document.addEventListener("visibilitychange", () => {
-    if (document.hidden) saveShift({ background: true });
+    if (document.hidden) saveShift();
   });
-  window.addEventListener("pagehide", () => saveShift({ background: true }));
+  window.addEventListener("pagehide", () => saveShift());
 }
