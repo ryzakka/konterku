@@ -370,7 +370,10 @@ function animate(time) {
   const zoom = scene.zoom ?? 1.12;
   const viewWidth = Math.min(scene.lebar, viewAspect * environment.tinggi) / zoom;
   const viewHeight = viewWidth / viewAspect;
-  const cameraX = Math.max(0, Math.min(scene.lebar - viewWidth, player.x / scale - viewWidth / 2));
+  if (fullGameClock && requested) seatedPlayer = null;
+  const sitting = fullGameClock && playerAtTea();
+  const focusX = sitting ? (teaSeat.x + seatX) / 2 : player.x / scale;
+  const cameraX = Math.max(0, Math.min(scene.lebar - viewWidth, focusX - viewWidth / 2));
   const cameraY = (environment.tinggi - viewHeight) * .72;
   const ambientTime = ambient.checked ? time : 0;
   context.save();
@@ -384,7 +387,9 @@ function animate(time) {
   const groundY = scene.garisPijak ?? environment.garisPijak;
   ellipse(context, "#241e1d70", x, groundY + 1, characterHeight * .126, characterHeight * .032);
   const shop = fullGameClock && shopInfo[scene.id];
-  if (!shop) drawSprite(context, player.character, facing, pose, x, groundY, characterHeight);
+  if (!shop && !(sitting && drawSeatedGuest(context,player.character,x,groundY,characterHeight))) {
+    drawSprite(context, player.character, facing, pose, x, groundY, characterHeight);
+  }
   drawSideForeground(context, environment, scene, ambientTime, cameraX, viewWidth);
   for (const props of sideSceneProps) props.front?.(context, scene.id, ambientTime);
   if (shop) drawSprite(context, player.character, facing, pose, x, groundY + 35, characterHeight * 1.12);

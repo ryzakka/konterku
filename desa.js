@@ -95,6 +95,8 @@ const poses = {
   bayu: [1, 624, 318, 933, 300], mira: [1, 943, 311, 1245, 290],
 };
 function drawRoutine(ctx, id, visit, x, floor, height, left, frame) {
+  if (id === "pak-harun" && (visit.tea || (scene.id === melati && visit.fixed &&
+      village.actions.rekamGang && gameClock.day >= 31))) return drawTeaBreak(ctx,visit,x,floor,height);
   const pose = poses[id];
   if (!pose || visit.meet || visit.social || visit.counterStop || !routineArt[pose[0]].naturalWidth) return false;
   const outdoors = !scene.batasJalan;
@@ -142,7 +144,7 @@ sideActions.desa = activity => activity.run();
 
 function villageExit() {
   const where = scene.id;
-  const shared = walkAction() || potAction() || neighborhoodActivity(where);
+  const shared = walkAction() || potAction() || seatAction() || neighborhoodActivity(where);
   if (shared) return shared;
   if (where===field && gameClock.day%43===17 && gameClock.minutes>=1140 && gameClock.minutes<=latestHour-10 &&
       village.actions.meteor!==gameClock.day && nearVillagePoint(355,95)) return offerActivity("Amati hujan meteor · 10 mnt",()=>{
@@ -270,6 +272,8 @@ function localConversation({ resident, visit }) {
   if (visit.travel || visit.counterStop) return;
   if (visit.festival) return festivalTalk(visit.festival);
   if (visit.dropBy) return breakfastTalk();
+  if (visit.tea) return teaConversation();
+  if (visit.call) return callConversation(visit.call);
   const activity = neighborConversation(id);
   if (activity) return activity;
   if (id === "bu-tatik" && scene.id === melati) return breadConversation();
@@ -278,6 +282,13 @@ function localConversation({ resident, visit }) {
     line:"Bu Tatik pesan yang mentega, kan? Roti paling kiri di etalase. Masih hangat!",
     choices:{ place:{ label:"Ibu masih di balai?", action:() => answerSmallTalk(id,
       presentAt("bu-tatik",melati) ? "Iya. Tadi Ibu sudah mengabari dari sana." : "Biasanya Ibu ke lapangan dulu. Jam empat sore balik lagi ke balai.") } },
+  };
+  if (id==="pak-harun" && scene.id===melati && gameClock.day>=31 && village.actions.rekamGang) return {
+    priority:true,line:"Coba dengar rekaman kita. Kedengarannya seperti saya masih duduk di gang lama.",
+    choices:{play:{label:"Putar suara gang, Pak.",action:()=>{
+      playHonk();
+      return answerSmallTalk(id,"Tit, tit! Pindah rumah pun saya tetap disapa Rafi tiap pagi.");
+    }}},
   };
   if (id==="pak-harun" && scene.id===melati && gameClock.day>=31) return {
     priority:true,line:"Akhirnya beres juga pindah dari gang. Masih susah mengingat jalan pulang ke rumah baru!",
@@ -330,6 +341,8 @@ function localConversation({ resident, visit }) {
 }
 
 function localMemory(id) {
+  const memory = visitMemory(id);
+  if (memory) return memory;
   if (id === "bayu" && village.actions.water === gameClock.day - 1) return "Masih ingat air kemarin? Lewat gang di dekat rumah Bu Rina, belok kanan. Langsung tembus lapangan.";
   if (id === "nara" && village.potDay >= gameClock.day - 1 && village.pots) return village.pots === "player"
     ? "Melati yang kita pindahkan sudah mekar. Coba cium wanginya kalau lewat kios." :
@@ -363,7 +376,7 @@ function potAction() {
 
 function advanceVillage(before, after) {
   if (!village.actions) return false;
-  let changed = false;
+  let changed = advanceVisits(before,after);
   const meet = neighborhoodGathering(gameClock.day);
   if (before < meet.from + 10 && after >= meet.from + 10 && gatheringTogether(meet, meet.from + 10)) {
     recordMeet(meet);
@@ -391,6 +404,8 @@ const streetChats = [
   ["arman","pak-hendra","Saya berangkat dulu, Pak.","Hati-hati di jalan!"],
 ];
 function overheard(actors) {
+  const visiting = visitSpeech(actors);
+  if (visiting) return visiting;
   const meet = actors.find(a => a.visit.meet)?.visit.meet;
   const conversations = meet ? [[...meet.people, ...meet.lines], ...streetChats] : streetChats;
   for (const [a,b,line,answer] of conversations) {
@@ -398,7 +413,7 @@ function overheard(actors) {
     const two = actors.find(actor => actor.resident.id === b);
     if (!one || !two || [one,two].some(actor => actor.visit.social || actor.visit.travel) || Math.abs(one.x-two.x) > 240) continue;
     if (a === "nara" && b === "gilang" && (village.pots || village.actions.carryPot === gameClock.day)) continue;
-    const moment = gameClock.minutes % 12;
+    const moment = gameClock.minutes - Math.max(one.visit.from,two.visit.from);
     if (moment >= 6) continue;
     const speaker = moment < 3 ? one : two;
     if (positionNear(player.x,speaker.x,300)) return {speaker, line:moment < 3 ? line : answer};
@@ -451,6 +466,9 @@ function helloOnStreet(id, visit) {
   if (visit.dropBy) return "Ada yang di rumah?";
   if (birthdayOf(id)) return "Hari ini spesial!";
   if (visit.shelter) return "Berteduh dulu, yuk!";
+  if (visit.tea) return village.actions.tehPemain === gameClock.day
+    ? "Sampai besok, Nak." : companionAtTea() ? "Sini, ikut ngobrol!" : "Ada kursi kosong, Nak.";
+  if (visit.call) return "";
   if (visit.meet) return "Sini, ikut duduk!";
   if (visit.travel) return id === "rafi" ? "Permisi, mau antar pesanan!" : "Permisi, ya!";
   if (id === "bu-tatik" && scene.id === melati && breadConversation()) return hasRequestBread() ? "Wangi roti, ya?" : "Nak, bisa titip sesuatu?";
@@ -625,7 +643,12 @@ world.addEventListener("click", event => {
   const x = cameraX + (event.clientX-rect.left)/rect.width*viewWidth;
   const y = cameraY + (event.clientY-rect.top)/rect.height*viewHeight;
   const dy = (scene.garisPijak ?? environment.garisPijak)-y;
-  if (shopInfo[scene.id] && shopSeller(scene.id) && y > 420 && y < 590) {
+  if (scene.id === warung && Math.abs(x-seatX)<42 && dy>=0 && dy<65) {
+    const seat = seatAction();
+    if (seat && !companionAtTea()) return seat.run();
+  }
+  const inFront = shopInfo[scene.id] && visibleNeighbors.some(a => !a.visit.job && Math.abs(x-a.screenX)<a.height*.23 && dy+35>=0 && dy+35<a.height);
+  if (shopInfo[scene.id] && !inFront && shopSeller(scene.id) && y > 420 && y < 590) {
     const index = productSpots.findIndex(spot => Math.abs(x-spot-70)<78);
     if (index >= 0) {
       if (Math.abs(x-player.x/worldX(1))>350) return villageNotice("Dekati etalase dulu.");
@@ -633,7 +656,10 @@ world.addEventListener("click", event => {
       return;
     }
   }
-  const actor = visibleNeighbors.filter(a => Math.abs(x-a.screenX)<a.height*.26 && dy>=0 && dy<a.height)
+  const actor = visibleNeighbors.filter(a => {
+    const offset = shopInfo[scene.id] && !a.visit.job ? 35 : 0;
+    return Math.abs(x-a.screenX)<a.height*.26 && dy+offset>=0 && dy+offset<a.height;
+  })
     .sort((a,b) => Math.abs(x-a.screenX)-Math.abs(x-b.screenX))[0];
   if (!actor) return;
   if (!positionNear(player.x,actor.x,residentTalkReach)) return villageNotice("Dekati " + actor.resident.name + " untuk menyapa.");

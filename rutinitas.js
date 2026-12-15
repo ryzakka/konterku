@@ -68,6 +68,31 @@ function visitorInTown(id,day) {
   const month = Math.floor((day-1)/30)%12+1;
   return id==="laras" ? month!==4 && month!==10 : id!=="rio" || month!==2 && month!==8;
 }
+// Kunjungan singkat ikut rute jalan dan memblokir waktu belanja seperti giliran kerja.
+const teaSeat = { x: 925, from: 660, until: 715 };
+function teaMorning(day) {
+  return [1,3,5,7,10,12].includes((day-1)%14+1);
+}
+
+const errandsAroundTown = [
+  { key:"bungkus", who:"hana", host:"salsa", where:bakery, x:940, from:735 },
+  { key:"semai", who:"bu-rina", host:"bu-ratmi", where:gang, x:4440, from:550 },
+  { key:"lagu", who:"tania", host:"mira", where:mainStreet, x:2650, from:865 },
+  { key:"gelas", who:"fadli", host:"vina", where:mainStreet, x:1190, from:800, left:true },
+  { key:"sampul", who:"maryam", host:"riris", where:plaza, x:690, from:676, left:true },
+  { key:"termos", who:"wira", host:"rangga", where:mainStreet, x:2920, from:696, left:true },
+];
+const rainCall = { key:"jemuran", who:"bu-ratmi", host:"bu-rina", where:gang, x:3170, from:963 };
+
+function neighborhoodCall(day) {
+  if (isDrizzling(day,rainCall.from)) return rainCall;
+  const index = (day-1 + 3*Math.floor((day-1)/7)) % 7;
+  const call = errandsAroundTown[index];
+  // Pada akhir pekan Fadli sudah di lapangan.
+  if (call?.who==="fadli" && (day-1)%7>=5) return;
+  return call;
+}
+
 function itinerary(resident, day) {
   const weekday = (day - 1) % 7 + 1;
   const { id, portrait } = resident;
@@ -78,9 +103,14 @@ function itinerary(resident, day) {
     from:gathering.from, until:gathering.from+40, meet:gathering, fixed:true, left:group===1 }];
   if (id==="pak-darto" && townEvent(day)) extras.push(visit(field,365,8.5,9.5,{festival:townEvent(day),fixed:true}));
   if (id==="bu-rina" && day%3===0) extras.push(visit(gang,680,8,8.75,{dropBy:true,fixed:true}));
+  const call = neighborhoodCall(day);
+  if (id === call?.who) extras.push({ ...call, until:call.from+32, days:everyday, call, fixed:true });
+  if (id === "pak-harun" && teaMorning(day)) {
+    extras.push({ ...teaSeat, where:warung, days:everyday, tea:true, fixed:true });
+  }
   for (const v of [...resident.visits, ...(shifts[id] ?? []), ...extras]) {
     if (!v.days.includes(weekday)) continue;
-    if (id==="pak-harun" && day>=31) {
+    if (id==="pak-harun" && day>=31 && v.where===gang) {
       stops.push({...v,where:melati,x:v.from<420 ? 3230 : 3460,fixed:true});
       continue;
     }
@@ -93,7 +123,10 @@ function itinerary(resident, day) {
     if (id === "gilang" && v.where === flowerPorch) stop.left = true;
     if (id === "salsa" && v.where === bakery) stop.x = 1090;
     if (id === "bu-tatik" && v.where === warung) stop.x = 780;
-    if (id === "rafi" && v.where === warung) stop.x = 640;
+    if (id === "rafi" && v.where === warung) {
+      stop.x = teaMorning(day) ? 1290 : 640;
+      if (teaMorning(day)) Object.assign(stop, {fixed:true, left:true});
+    }
     if (v.where === field && !v.meet) {
       const offset = { "bu-tatik":960, farel:380, reza:520, ilham:660, nisa:260, nara:810 };
       stop.x = offset[id] ?? v.x;
@@ -167,7 +200,10 @@ const gatherings = [
     apart:"Kemarin kami coba tiga resep kopi. Alhasil semalam susah tidur." },
 ];
 function neighborhoodGathering(day) {
-  return gatherings[(day + 2) % gatherings.length];
+  // Tiap tiga hari semua pasangan mendapat giliran. Variasikan urutan sesudah pengenalan.
+  const order = [[0,1,2],[0,2,1],[2,1,0],[1,0,2]];
+  const block = Math.floor(Math.max(0,day-1)/9) % order.length;
+  return gatherings[order[block][(day+2)%3]];
 }
 // Cuaca tetap sama saat memuat ulang hari yang sama.
 function isDrizzling(day, minutes) {

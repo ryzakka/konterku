@@ -87,7 +87,7 @@ const disagreements = {
 function meetConflict(meet) {
   const a=village.actions;
   const lastPeace=a["friends-"+meet.key]??0;
-  return lastPeace<gameClock.day && (gameClock.day%9===gatherings.indexOf(meet)+4 &&
+  return lastPeace<gameClock.day && (Math.floor((gameClock.day-1)/3)%3===1 &&
     lastPeace<=gameClock.day-3 || (a["fight-"+meet.key]??0)>lastPeace);
 }
 function recordMeet(meet) {

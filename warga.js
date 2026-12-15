@@ -83,6 +83,8 @@ function residentPose(resident, visit, minute = gameClock.minutes) {
     const x = player.x / worldX(1) + (left ? 1 : -1) * height * .49;
     return { x, left, frame: input.size ? 1 + Math.floor(player.phase * 6) : 0, height };
   }
+  const companion = companionPose(resident.id,visit,minute,height);
+  if (companion) return companion;
   if (visit.travel) {
     const progress = Math.max(0, Math.min(1, (minute - visit.from) / (visit.until - visit.from)));
     const distance = (visit.end - visit.x) * progress;
@@ -134,6 +136,14 @@ function nearestResident(location, x) {
   let closest = null;
   let bestScore = Infinity;
   visibleNeighbors = residentsAt(location);
+  // Saat mengobrol, penjaga menoleh ke pengunjung di hadapannya.
+  for (const guest of visibleNeighbors) {
+    const call = guest.visit.call;
+    if (!call) continue;
+    const host = visibleNeighbors.find(a => a.resident.id === call.host);
+    if (host && !host.frame && !host.visit.social) host.left = host.x > guest.x;
+  }
+  if (playerAtTea()) return;
   for (const actor of visibleNeighbors) {
     const distance = Math.abs(worldX(actor.x) - x);
     if (distance >= residentTalkReach) continue;
@@ -166,7 +176,10 @@ function drawPassingGreeting(time, cameraX, cameraY, viewWidth, viewHeight) {
   if (lastGreeting?.id !== id || lastGreeting.encounter !== encounter || lastGreeting.progress !== giftProgress) {
     const previous = greetedResidents.get(id);
     const seen = previous?.encounter === encounter && previous.record === giftProgress.residents[id];
-    const text = speech?.line ?? (seen ? "" : helloOnStreet(id, actor.visit));
+    const honk = !seen && !speech && id === "rafi" && actor.visit.travel &&
+      scene.id === gang && village.actions.tehRafi === gameClock.day-1;
+    if (honk) playHonk();
+    const text = honk ? "Tit, tit! Dua klakson pendek." : speech?.line ?? (seen ? "" : helloOnStreet(id, actor.visit));
     lastGreeting = { id, encounter, progress: giftProgress, until: text ? time + 3300 : 0 };
     if (text) {
       if (!speech) greetedResidents.set(id, { encounter, record: giftProgress.residents[id] });
@@ -189,7 +202,7 @@ function updateResidentAction(location, x) {
     // Saat berhenti terlalu dekat, warga bergeser agar wajah keduanya terlihat.
     const gap = actor.x - center;
     const room = actor.height * .38;
-    const stepAside = actor === target && !actor.visit.travel && !input.size && Math.abs(gap) < room;
+    const stepAside = actor === target && !actor.visit.tea && !actor.seated && !actor.visit.travel && !input.size && Math.abs(gap) < room;
     actor.screenX = stepAside ? center + (gap < 0 ? -room : room) : actor.x;
     if (actor === target && !actor.visit.travel && !actor.frame && !actor.visit.fixed) actor.left = actor.screenX > center;
   }
@@ -350,23 +363,32 @@ function drawResidentMarker(ctx, resident, visit, x, floor) {
   ctx.stroke();
 }
 
-function drawResidents(ctx, location) {
+function drawResidents(ctx, location, front = false) {
   if (!playing) return;
   const floor = scene.garisPijak ?? environment.garisPijak;
-  for (const { resident, visit, screenX: x, left, frame, height } of visibleNeighbors) {
+  for (const { resident, visit, screenX: x, left, frame, height, seated } of visibleNeighbors) {
+    const customer = Boolean(shopInfo[location] && !visit.job);
+    if (customer !== front) continue;
+    const feet = customer ? floor+35 : floor;
     const sheet = residentWalkSheet(resident.id);
     if (sheet?.naturalWidth) {
       const scale = height / walkFigureHeight;
-      ellipse(ctx, "#241e1d70", x, floor + 1, height * .13, height * .032);
+      ellipse(ctx, "#241e1d70", x, feet + 1, height * .13, height * .032);
+      if (seated && drawSeatedGuest(ctx,resident.id,x,floor,height)) continue;
       if (!drawRoutine(ctx, resident.id, visit, x, floor, height, left, frame)) {
-        drawResidentFrame(ctx, sheet, frame, x, floor, walkFrameWidth * scale, walkFrameHeight * scale, left);
+        drawResidentFrame(ctx, sheet, frame, x, feet, walkFrameWidth * scale, walkFrameHeight * scale, left);
       }
     } else {
-      drawResidentMarker(ctx, resident, visit, x, floor);
+      drawResidentMarker(ctx, resident, visit, x, feet);
     }
   }
 }
 
 document.addEventListener("DOMContentLoaded", () => {
-  sideSceneProps.push({ update: updateResidentAction, draw: drawResidents, overlay: drawPassingGreeting });
+  sideSceneProps.push({
+    update: updateResidentAction,
+    draw: (ctx,location) => drawResidents(ctx,location),
+    front: (ctx,location) => { if (shopInfo[location]) drawResidents(ctx,location,true); },
+    overlay: drawPassingGreeting,
+  });
 });
