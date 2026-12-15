@@ -526,16 +526,40 @@ test("Lanjutan malam Bayu memakai ilustrasi dan musik tersendiri serta diingat s
   const story = c.eveningInvitation("bayu");
   const root = path.join(__dirname, "..");
   assert.ok(fs.statSync(path.join(root,story.music)).size);
-  assert.equal(story.encore.length, 3);
+  assert.deepEqual(Array.from(story.encore, part => part.art), ["lagu","kecup","tatap","usap","genggam","temaram"]);
+  assert.equal(story.encore.find(part => part.lightsOff).art, "tatap");
   for (const part of story.encore) {
     assert.ok(fs.statSync(path.join(root,"assets/cerita/bayu",part.art+".webp")).size);
-    if (part !== story.encore.at(-1)) assert.ok(part.yes && part.no && part.reply);
+    if (part !== story.encore.at(-1) && !part.next) assert.ok(part.yes && part.no && (part.reply || part.alternate));
+    if (part.alternate) {
+      assert.ok(story.encore.findIndex(next => next.art === part.alternate) > story.encore.indexOf(part));
+      assert.ok(story.recall[part.alternateOutcome]);
+    }
   }
   c.recordEvening("bayu",2);
   c.reload();
   assert.equal(c.eveningInvitation("bayu"), null);
   c.gameClock.day++;
   c.reload();
-  assert.match(c.eveningMemory("bayu"), /lampunya padam/);
+  // Simpanan versi 0.1.3 tetap mengenang bisikan, sebelum pilihan usap rambut ada.
+  assert.match(c.eveningMemory("bayu"), /bisikanmu waktu lampunya padam/);
+  c.recordEvening("bayu", story.encore.find(part => part.alternate).outcome);
+  c.gameClock.day++;
+  c.reload();
+  assert.match(c.eveningMemory("bayu"), /rambut saya/);
+  assert.equal(c.romanceLevel("bayu"), 5);
+});
+
+test("Memilih genggaman langsung menyimpan pesan Bayu yang berbeda tanpa mengurangi hati", () => {
+  const c = sim("alya");
+  c.gameClock.minutes = 1175;
+  c.social().partner = "bayu";
+  c.changeRomance("bayu", 5);
+  const part = c.eveningInvitation("bayu").encore.find(part => part.alternate);
+  assert.equal(part.alternate, "genggam");
+  c.recordEvening("bayu", part.alternateOutcome);
+  c.gameClock.day++;
+  c.reload();
+  assert.match(c.eveningMemory("bayu"), /gemetar/);
   assert.equal(c.romanceLevel("bayu"), 5);
 });

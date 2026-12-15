@@ -26,7 +26,7 @@ function restoreSocial(saved) {
       detail: old?.detail === true, introduced: old?.introduced === true,
       favoriteKnown: old?.favoriteKnown === true,
       evening: count(old?.evening?.day) && old.evening.day <= gameClock.day &&
-        ([0, 1, null].includes(old.evening.choice) || (id === "bayu" && old.evening.choice === 2))
+        ([0, 1, null].includes(old.evening.choice) || (id === "bayu" && [2, 3, 4].includes(old.evening.choice)))
         ? { day: old.evening.day, choice: old.evening.choice } : null,
     };
   }

@@ -78,12 +78,28 @@ const eveningStories = {
         reply:"Iya. Sini, bahu saya masih kosong. Kita dengar lagunya sampai habis.",
       },
       {
+        art:"tatap", lightsOff:true,
+        line:"Tunggu… Rambut saya basah, jatuh terus ke mata. Padahal saya mau lihat senyummu.",
+        yes:"Sini, biar aku usap rambutmu.", no:"Genggam tanganku saja.",
+        outcome:4, alternate:"genggam", alternateOutcome:3,
+      },
+      {
+        art:"usap", line:"Mm… Sebentar lagi, ya. Saya suka waktu jarimu menyusuri rambut saya begini.",
+        next:"Genggam tangannya",
+      },
+      {
+        art:"genggam", line:"Seharian pegang kabel sekecil apa pun, tangan saya tenang. Sekarang malah gemetar. Kerasa, ya?",
+        next:"Bersandar lebih dekat",
+      },
+      {
         art:"temaram", line:"Lagunya sudah habis dari tadi. Yang kamu dengar itu… jantung saya. Masih berdebar begini gara-gara kamu.",
       },
     ],
     recall: ["Bahu saya masih kosong kalau nanti kamu ingin mendengarkan lagu lagi.",
       "Pagi ini lagunya diputar di warung. Saya ikut nyanyi bagianmu.",
-      "Tadi di warung, sendok saya ikut mengetuk meja lagi. Begitu gitarnya masuk, saya ingat bisikanmu waktu lampunya padam."],
+      "Tadi di warung, sendok saya ikut mengetuk meja lagi. Begitu gitarnya masuk, saya ingat bisikanmu waktu lampunya padam.",
+      "Pagi ini tangan saya sudah nggak gemetar. Tapi kalau kamu genggam lagi, saya nggak janji.",
+      "Baru pakai helm, rambut saya sudah berantakan lagi. Jadi kangen tanganmu yang merapikannya semalam."],
   },
   yusuf: {
     invitation: "Boleh ke kost malam ini? Ada sesuatu yang dari tadi kusimpan di saku seragam.",

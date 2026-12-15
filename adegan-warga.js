@@ -191,6 +191,7 @@ function closeCinematic(afterClose) {
 cinematicNext.addEventListener("click", () => {
   if (residentCinematic.dataset.beat === "opening") showCinematicAnswers();
   else if (residentCinematic.dataset.beat === "moment") advanceResidentMoment();
+  else if (residentCinematic.dataset.beat === "still") showEveningStill(cinematic, cinematic.moment.nextStill);
   else closeCinematic();
 });
 
@@ -310,7 +311,7 @@ async function showEveningStill(active, index) {
   const ready = await image.decode().then(() => true, () => false);
   if (!current()) return;
   const last = index === story.encore.length - 1;
-  if (last && active.moment.music) {
+  if (part.lightsOff && active.moment.music) {
     const music = active.moment.music;
     const start = performance.now();
     const volume = music.volume;
@@ -324,7 +325,7 @@ async function showEveningStill(active, index) {
     requestAnimationFrame(fade);
   }
   if (ready) {
-    if (last && !motionPreference.matches) {
+    if (part.lightsOff && !motionPreference.matches) {
       residentCinematic.dataset.beat = "fade";
       await stage.animate([{opacity:1}, {opacity:0, offset:.7}, {opacity:0}], 920).finished;
       if (!current()) return;
@@ -333,7 +334,7 @@ async function showEveningStill(active, index) {
     stage.append(image);
     residentCinematic.dataset.still = part.art;
     if (!motionPreference.matches) {
-      (last ? stage : image).animate([{opacity:0}, {opacity:1}], last ? 780 : 420);
+      (part.lightsOff ? stage : image).animate([{opacity:0}, {opacity:1}], part.lightsOff ? 780 : 420);
     }
   }
   cinematicRelationship.hidden = true;
@@ -342,16 +343,31 @@ async function showEveningStill(active, index) {
     showCinematicReaction({ line });
   }
   if (last) {
-    finish(2, part.line);
+    tone(95, 48, .18, .065);
+    tone(81, 46, .15, .042, .22);
+    finish(active.moment.outcome ?? 2, part.line);
+    return;
+  }
+  cinematicLine.textContent = part.line;
+  cinematicLine.parentElement.scrollTop = 0;
+  if (part.next) {
+    active.moment.nextStill = index + 1;
+    residentCinematic.dataset.beat = "still";
+    cinematicNextLabel.textContent = part.next;
+    cinematicNext.hidden = false;
+    cinematicNext.focus({ preventScroll:true });
     return;
   }
   residentCinematic.dataset.beat = "question";
-  cinematicLine.textContent = part.line;
-  cinematicLine.parentElement.scrollTop = 0;
   renderDialogueAnswers(cinematicAnswers, { yes:{ label:part.yes }, no:{ label:part.no } }, key => {
     if (!current() || residentCinematic.dataset.beat !== "question") return;
-    if (key === "yes") showEveningStill(active, index + 1);
-    else finish(choice, part.reply);
+    if (key === "yes") {
+      if (part.outcome != null) active.moment.outcome = part.outcome;
+      showEveningStill(active, index + 1);
+    } else if (part.alternate) {
+      active.moment.outcome = part.alternateOutcome;
+      showEveningStill(active, story.encore.findIndex(beat => beat.art === part.alternate));
+    } else finish(choice, part.reply);
   });
   cinematicAnswers.querySelector("button").focus({ preventScroll:true });
 }
