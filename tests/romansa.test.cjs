@@ -517,3 +517,25 @@ for (const hero of ["alya","arga"]) test(hero+" · lamaran, penundaan dan pernik
     assert.equal(c.loveRecord(id).married,0);
   }
 });
+
+test("Lanjutan malam Bayu memakai ilustrasi dan musik tersendiri serta diingat setelah memuat simpanan", () => {
+  const c = sim("arga");
+  c.gameClock.minutes = 1175;
+  c.social().partner = "bayu";
+  c.changeRomance("bayu", 5);
+  const story = c.eveningInvitation("bayu");
+  const root = path.join(__dirname, "..");
+  assert.ok(fs.statSync(path.join(root,story.music)).size);
+  assert.equal(story.encore.length, 3);
+  for (const part of story.encore) {
+    assert.ok(fs.statSync(path.join(root,"assets/cerita/bayu",part.art+".webp")).size);
+    if (part !== story.encore.at(-1)) assert.ok(part.yes && part.no && part.reply);
+  }
+  c.recordEvening("bayu",2);
+  c.reload();
+  assert.equal(c.eveningInvitation("bayu"), null);
+  c.gameClock.day++;
+  c.reload();
+  assert.match(c.eveningMemory("bayu"), /lampunya padam/);
+  assert.equal(c.romanceLevel("bayu"), 5);
+});

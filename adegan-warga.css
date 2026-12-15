@@ -396,3 +396,36 @@
   color:#1e4537; background:#fff7da; outline:2px solid #ebc677; outline-offset:2px;
 }
 .letter-samples { margin:4px 0; font:600 1rem/1.5 system-ui; }
+
+/* Gambar adegan kost memenuhi layar, dengan ruang untuk teks di bawah. */
+#resident-cinematic[data-still] { background:#0d0c17; }
+#resident-cinematic[data-still] :is(.cinematic-location,.cinematic-portrait,#cinematic-meeting) { display:none; }
+#resident-cinematic[data-still] .cinematic-stage::before {
+  background:linear-gradient(transparent 45%,#120d1ccc 93%);
+}
+.cinematic-still {
+  width:100%; height:100%; display:block; object-fit:cover;
+  object-position:50% 40%;
+}
+#resident-cinematic[data-still="kecup"] .cinematic-still { object-position:38% 45%; }
+#resident-cinematic[data-still="temaram"] .cinematic-still { object-position:46% 50%; }
+#resident-cinematic[data-still] .cinematic-dialogue {
+  bottom:max(3dvh,env(safe-area-inset-bottom)); margin-inline:auto;
+}
+#resident-cinematic[data-still] .cinematic-glass {
+  background:linear-gradient(110deg,#1c1426dc,#241723b8);
+  border-color:#ffddab61; box-shadow:none;
+}
+#resident-cinematic[data-still] .cinematic-caption h2 { background:linear-gradient(110deg,#332334ef,transparent); }
+#resident-cinematic[data-still][data-beat="fade"] .cinematic-dialogue { visibility:hidden; }
+@media (max-aspect-ratio:4/5) {
+  .cinematic-still { height:84%; mask-image:linear-gradient(black 68%,transparent); }
+  #resident-cinematic[data-still="lagu"] .cinematic-still { object-position:47% 45%; }
+}
+@media (max-height:540px) and (min-aspect-ratio:4/5) {
+  #resident-cinematic[data-still] .cinematic-dialogue { max-width:94vw; }
+  #resident-cinematic[data-still] .cinematic-glass { gap:2px; padding:8px 14px 4px; }
+  #resident-cinematic[data-still] #cinematic-line { font-size:.93rem; line-height:1.3; }
+  #resident-cinematic[data-still] #cinematic-answers { grid-template-columns:1fr 1fr; }
+  #resident-cinematic[data-still] #cinematic-answers button { font-size:.85rem; padding:4px; }
+}

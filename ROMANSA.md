@@ -18,6 +18,7 @@ Untuk versi uji, undangan malam tersedia untuk **Bayu, Gilang, dan Yusuf**. Pili
 - Terima undangan lewat pesan, pulang ke kost, lalu buka pintu dari dalam ketika terdengar ketukan. Kamu bisa melanjutkan percakapan atau memilih istirahat.
 - Memilih **Lain kali, ya** menunda undangan malam itu tanpa mengurangi hati. Tombol **×** menutup adegan yang sedang berlangsung. Kamu bisa mencoba lagi jika belum mencapai kalimat terakhir.
 - Setelah selesai, tidur dan buka kontak pasangan keesokan harinya untuk membaca pesan sesuai jawabanmu. Pilihan tersimpan di slot permainan.
+- Untuk melihat ilustrasi Bayu, pilih **Mau. Duduk dekat aku, ya.** lalu **Boleh aku bersandar di bahumu?** Sesudah Bayu memakai kemeja, tekan **Lanjut**. Kamu bisa memilih berpelukan, menerima kecupan, atau meredupkan lampu. Berhenti di tengah tidak mengurangi hati. Musik mengikuti pengaturan **Suara lingkungan**.
 - Di luar kost, insiden selang Bayu tersedia saat romansa minimal 3/5 dan kamu masih bisa mendekatinya. Insiden kopi Rangga tetap tersedia sejak awal. Keduanya mengikuti jadwal kerja.
 
 ## Saat hubungan renggang

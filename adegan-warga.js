@@ -201,6 +201,9 @@ cinematicGift.addEventListener("click", () => {
 document.querySelector("#cinematic-exit").addEventListener("click", () => closeCinematic());
 residentCinematic.addEventListener("close", () => {
   const afterClose = cinematic.afterClose;
+  cinematic.moment?.music?.pause();
+  delete residentCinematic.dataset.still;
+  residentCinematic.querySelector(".cinematic-still")?.remove();
   delete residentCinematic.dataset.moment;
   cinematicSheet.parentElement.querySelector(".moment-sheet")?.remove();
   cinematic = null;
@@ -225,6 +228,12 @@ function startResidentMoment(story) {
     sheets.set(name, image.decode().then(() => image, () => null));
   }
   cinematic.moment = { story, sheets, step: 0, privateVisit };
+  if (story.music && soundToggle.checked) {
+    const music = new Audio(story.music);
+    cinematic.moment.music = music;
+    music.volume = .42;
+    music.play().catch(() => {}); // Dialog tetap berjalan jika suara diblokir.
+  }
   cinematicGift.hidden = true;
   advanceResidentMoment();
 }
@@ -233,6 +242,7 @@ async function advanceResidentMoment() {
   const active = cinematic;
   const state = active.moment;
   const { step, story, sheets } = state;
+  if (step === story.beats.length && story.encore) return showEveningStill(active, 0);
   const [name, frame, text] = story.beats[step];
   residentCinematic.dataset.beat = "loading";
   cinematicAnswers.hidden = true;
@@ -270,7 +280,7 @@ async function advanceResidentMoment() {
       advanceResidentMoment();
     });
     cinematicAnswers.querySelector("button").focus({ preventScroll: true });
-  } else if (state.step === story.beats.length) {
+  } else if (state.step === story.beats.length && !(story.encore && state.choice === 0)) {
     if (state.privateVisit) {
       recordEvening(active.resident, state.choice);
       showCinematicReaction({ line });
@@ -283,4 +293,65 @@ async function advanceResidentMoment() {
     cinematicNext.hidden = false;
     cinematicNext.focus({ preventScroll: true });
   }
+}
+
+// Ilustrasi penuh hanya diunduh saat pemain memilih melanjutkan kunjungan.
+async function showEveningStill(active, index) {
+  const { story, choice } = active.moment;
+  const part = story.encore[index];
+  const stage = residentCinematic.querySelector(".cinematic-stage");
+  const current = () => cinematic === active && residentCinematic.open;
+  residentCinematic.dataset.beat = "loading";
+  cinematicNext.hidden = cinematicAnswers.hidden = true;
+  const image = new Image();
+  image.className = "cinematic-still";
+  image.alt = "";
+  image.src = `assets/cerita/${active.resident}/${part.art}.webp`;
+  const ready = await image.decode().then(() => true, () => false);
+  if (!current()) return;
+  const last = index === story.encore.length - 1;
+  if (last && active.moment.music) {
+    const music = active.moment.music;
+    const start = performance.now();
+    const volume = music.volume;
+    function fade(now) {
+      if (!current() || music.paused) return;
+      const remaining = Math.max(0, 1 - (now - start) / 650);
+      music.volume = volume * remaining;
+      if (remaining) requestAnimationFrame(fade);
+      else music.pause();
+    }
+    requestAnimationFrame(fade);
+  }
+  if (ready) {
+    if (last && !motionPreference.matches) {
+      residentCinematic.dataset.beat = "fade";
+      await stage.animate([{opacity:1}, {opacity:0, offset:.7}, {opacity:0}], 920).finished;
+      if (!current()) return;
+    }
+    stage.querySelector(".cinematic-still")?.remove();
+    stage.append(image);
+    residentCinematic.dataset.still = part.art;
+    if (!motionPreference.matches) {
+      (last ? stage : image).animate([{opacity:0}, {opacity:1}], last ? 780 : 420);
+    }
+  }
+  cinematicRelationship.hidden = true;
+  function finish(outcome, line) {
+    recordEvening(active.resident, outcome);
+    showCinematicReaction({ line });
+  }
+  if (last) {
+    finish(2, part.line);
+    return;
+  }
+  residentCinematic.dataset.beat = "question";
+  cinematicLine.textContent = part.line;
+  cinematicLine.parentElement.scrollTop = 0;
+  renderDialogueAnswers(cinematicAnswers, { yes:{ label:part.yes }, no:{ label:part.no } }, key => {
+    if (!current() || residentCinematic.dataset.beat !== "question") return;
+    if (key === "yes") showEveningStill(active, index + 1);
+    else finish(choice, part.reply);
+  });
+  cinematicAnswers.querySelector("button").focus({ preventScroll:true });
 }

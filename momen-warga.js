@@ -58,14 +58,32 @@ const eveningStories = {
     greeting: "Tadi saya hampir bilang mau cek lampu. Padahal saya cuma kangen. Masih mau dengar lagunya?",
     label: "Mau. Duduk dekat aku, ya.",
     askAt: 0,
+    music: "assets/cerita/bayu/sebelah.mp3",
     answers: ["Boleh aku bersandar di bahumu?", "Ceritakan kenapa kamu suka lagu ini."],
     beats: [
-      ["bayu3", 0, "Nah, ini lagunya. Satu earphone buat kamu, satu buat saya. Eh, kok gitarnya cuma terdengar di sebelah sini?"],
-      ["bayu3", 1, ["Sini. Kalau kamu bersandar begini, saya rela kehilangan bagian gitar tiap malam.",
+      ["bayu3", 0, "Nah, ini lagunya. Ingat petikan gitar yang dulu kamu tirukan pakai sendok di warung?"],
+      ["bayu3", 1, ["Sini. Eh, dingin juga anginnya. Sebentar, saya pakai kemeja dulu. Jangan jauh-jauh, ya.",
         "Waktu di warung, kamu ikut nyanyi pelan sekali. Sekarang kalau lagunya diputar, yang saya tunggu malah suaramu."]],
     ],
+    // Jalur bersandar saja yang berlanjut. Pemain bisa memilih berhenti di tiap langkah.
+    encore: [
+      {
+        art:"lagu", line:"Tadinya saya mau pasangin earphone ini. Tapi dari tadi mata saya malah ke bibirmu. Boleh saya cium kamu?",
+        yes:"Boleh. Pelan-pelan, ya.", no:"Aku mau dipeluk saja.",
+        reply:"Sini, bersandar lagi. Kalau saya ikut nyanyi, jangan ketawa, ya.",
+      },
+      {
+        art:"kecup", line:"Tanganmu dingin… Sini. Kalau kamu usap pipi saya begitu, saya ingin lebih dekat lagi.",
+        yes:"Cium aku lagi. Matikan lampunya, ya.", no:"Sampai di sini dulu, ya.",
+        reply:"Iya. Sini, bahu saya masih kosong. Kita dengar lagunya sampai habis.",
+      },
+      {
+        art:"temaram", line:"Lagunya sudah habis dari tadi. Yang kamu dengar itu… jantung saya. Masih berdebar begini gara-gara kamu.",
+      },
+    ],
     recall: ["Bahu saya masih kosong kalau nanti kamu ingin mendengarkan lagu lagi.",
-      "Pagi ini lagunya diputar di warung. Saya ikut nyanyi bagianmu."],
+      "Pagi ini lagunya diputar di warung. Saya ikut nyanyi bagianmu.",
+      "Tadi di warung, sendok saya ikut mengetuk meja lagi. Begitu gitarnya masuk, saya ingat bisikanmu waktu lampunya padam."],
   },
   yusuf: {
     invitation: "Boleh ke kost malam ini? Ada sesuatu yang dari tadi kusimpan di saku seragam.",
