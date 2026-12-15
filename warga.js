@@ -261,8 +261,12 @@ function openResidentDialog() {
   }
   const missedVisit = isRafi && visit.counterStop && counterRun.rafiMissedOn === gameClock.day;
   const { moment, recall } = streetMomentFor(resident.id, visit);
+  const spontaneous = !topic && !missedVisit && spontaneousDate(resident.id,visit);
+  const birthday = !topic && !missedVisit && birthdayWish(resident.id);
   const exchange = !topic && !missedVisit && numberChoice(resident.id);
   const local = !topic && !missedVisit && localConversation(target);
+  const care = !topic && !missedVisit && !visit.counterStop && careLine(resident.id);
+  const lunch = care && tatikLunch(resident.id);
   const personal = !topic && !missedVisit && localMemory(resident.id);
   const memory = !topic && !visit.counterStop && isCandidate(resident.id) && eveningMemory(resident.id);
   const news = topic || visit.counterStop || memory || recall ? null : recentNews(resident.id);
@@ -287,8 +291,11 @@ function openResidentDialog() {
     ...topic,
     expressive: Boolean(romance || discussion || (isNara && topic?.expression)),
     showRelationship: true,
-    line: topic?.line ?? greeting,
+    line: topic?.line ?? (care ? care+" "+greeting : greeting),
     choices: topic?.choices ?? {
+      ...(birthday ? {birthday} : {}),
+      ...(lunch ? { lunch } : {}),
+      ...(spontaneous ? {spontaneous} : {}),
       ...local?.choices,
       ...(news ? { news: { label: news[2], action: () => discussNews(resident.id, news[3]) } } : {}),
       ...(moment ? { moment: { label: moment.label, moment } } : {}),

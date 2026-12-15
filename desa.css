@@ -32,3 +32,35 @@
 @media (max-height:500px) {
   #passing-greeting.above-action {top:max(133px,calc(var(--speaker-y) - 7px))}
 }
+
+#life-glance {
+  pointer-events:auto;display:block;position:relative;max-width:100%;background:none;border:0;
+  text-overflow:ellipsis;overflow:hidden;white-space:nowrap;padding:4px 2px 4px 0;
+  color:#ddf7ca;text-shadow:0 1px 5px #0c1c15,0 0 7px #0c1c15;font-size:.76rem;font-weight:650;
+}
+#life-glance::before {content:"◆";font-size:.72em;margin-right:.48em;color:#a8e8ab}
+#life-glance.low,#life-glance.low::before {color:#ffbd8b}
+#daily-life {padding-bottom:8px;border-bottom:1px solid #ebc37a50;margin-bottom:10px}
+#daily-life small {color:var(--gold)}
+#daily-life h3 {font:600 1.25rem Georgia,serif;margin:4px 0 12px}
+#daily-life p {font-size:.81rem;line-height:1.4;margin:9px 0;color:var(--sage)}
+#daily-life button {margin:0 6px 5px 0;font-size:.84rem}
+.daily-meters {display:grid;grid-template-columns:1fr 1fr;gap:12px 22px}
+.daily-meters label {display:grid;grid-template-columns:1fr auto;gap:5px;font-size:.82rem}
+.daily-meters strong {font-variant-numeric:tabular-nums;color:var(--cream)}
+.daily-meters progress {appearance:none;grid-column:1/-1;width:100%;height:5px;border:0;background:#ffffff23;overflow:hidden;border-radius:5px}
+.daily-meters progress::-webkit-progress-bar {background:transparent}
+.daily-meters progress::-webkit-progress-value {background:var(--tone)}
+.daily-meters progress::-moz-progress-bar {background:var(--tone)}
+@media(max-width:380px){.daily-meters{gap:9px}.daily-meters label{font-size:.75rem}}
+#accounts {width:min(470px,94vw);max-height:88dvh;overflow:auto;padding:0}
+#accounts section {padding:14px 20px}
+#accounts small,#accounts output {color:var(--gold)}
+#accounts h3 {font:600 1.2rem Georgia,serif;margin:12px 0}
+#accounts p {font-size:.86rem;line-height:1.55;color:var(--sage);margin:9px 0}
+#accounts form {margin:0}
+#accounts output:not(:empty) {display:block;padding:0 20px 16px;font-size:.86rem}
+.shelf-spot.extra-case {width:7%;height:10%;border:2px solid #755636;border-top:3px solid #be9559;
+ border-bottom:5px solid #4e3422;box-shadow:0 5px 6px #25170e85,inset 0 1px #ffe6aa;
+ background:linear-gradient(132deg,#9bd5db45 24%,#fff6da69 26%,#fff6da22 33%,#19372ef0 34%)}
+#shelf-groups[data-level="2"] .extra-case {box-shadow:inset 0 4px 12px #ffde8e99,0 -2px 8px #ffd07f}

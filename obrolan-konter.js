@@ -103,7 +103,7 @@ function greetAtCounter(order) {
   }
   if (id === "rafi" && renderRafiAtCounter(order)) return;
   if (id === "nara" && renderNaraFlowerLine(order)) return;
-  const greeting = counterOpening(id);
+  const greeting = careLine(id) || counterOpening(id) || (isRegular(id) ? "Mampir lagi, nih!" : "");
   customerLine.textContent = `“${greeting ? greeting + " " : ""}${counterOrderText(order)}”`;
   counterChat = { order, id };
   showCounterTopics();
@@ -114,6 +114,12 @@ function showCounterTopics() {
   const record = giftProgress.residents[id];
   const p = isCandidate(id) && loveRecord(id);
   const topics = {};
+  const lunch = tatikLunch(id);
+  if (lunch) topics.lunch = {label:lunch.label,action:()=>{
+    const reply = lunch.action();
+    customerLine.textContent = "“"+reply.line+" "+counterOrderText(order)+"”";
+    showCounterTopics();
+  }};
   if (order.question && !counterChat.advised) topics.advice = { label: order.question, action: () => {
     counterChat.advised = true;
     customerLine.textContent = `“${order.clue} ${counterOrderText(order)}”`;

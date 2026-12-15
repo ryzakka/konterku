@@ -16,6 +16,7 @@ function enterVillage(save) {
   const data = save?.village;
   const past = value => Number.isSafeInteger(value) && value > 0 && value <= gameClock.day ? value : 0;
   village = {
+    life: restoreLife(data?.life,gameClock.day),
     study: restoreStudy(data?.study),
     garden: restoreGarden(data?.garden),
     actions: Object.fromEntries(Object.entries(data?.actions ?? {}).filter(([,day]) => past(day))),
@@ -23,6 +24,8 @@ function enterVillage(save) {
     potDay: past(data?.potDay), outing: restoreOuting(data?.outing),
     ticket: past(data?.ticket), watched: past(data?.watched),
   };
+  meteorStart=0;
+  refreshGlance();
   villageNote.hidden = true;
   updateGiftBag();
   greetedResidents.clear();
@@ -141,10 +144,23 @@ function villageExit() {
   const where = scene.id;
   const shared = walkAction() || potAction() || neighborhoodActivity(where);
   if (shared) return shared;
+  if (where===field && gameClock.day%43===17 && gameClock.minutes>=1140 && gameClock.minutes<=latestHour-10 &&
+      village.actions.meteor!==gameClock.day && nearVillagePoint(355,95)) return offerActivity("Amati hujan meteor · 10 mnt",()=>{
+    village.actions.meteor=gameClock.day;
+    meteorStart=performance.now();
+    benefit(village.life,"film");
+    advanceGameTime(10);
+    saveShift();
+    villageNotice("Garis-garis cahaya melintas di atas lapangan. Kamu menyimpan satu permohonan.");
+  });
+  if (where==="rumah-pemain" && player.x>543 && player.x<665) return offerActivity("Buku kas · Kost dan konter",openAccounts);
+  if (where==="rumah-pemain" && player.x>358 && player.x<416) return offerActivity("Rebahan · 30 mnt",restByBed);
   if (where === "rumah-pemain" && guestWaiting(giftProgress.social.partner) && player.x >= 94 && player.x < 175) {
     const id = giftProgress.social.partner;
     return offerActivity("Buka pintu untuk " + personName(id), () => welcomeGuest(id, 177));
   }
+  if (where==="rumah-pemain" && player.x>=90 && player.x<175 && neighborAtDoor())
+    return offerActivity("Buka pintu untuk Bu Rina",visitForBreakfast);
   if (where === cinema && nearVillagePoint(520,120) && village.ticket === gameClock.day) {
     return offerActivity("Masuk studio · 45 menit", playFilm);
   }
@@ -223,14 +239,18 @@ function standAction(stand) {
   return offerActivity(label + (price ? " · " + rupiah(price) : "") + (time ? " · " + time + " mnt" : ""), () => {
     if (gameClock.minutes + time > latestHour) return villageNotice("Sudah terlalu malam. Saatnya pulang.");
     if (village.actions[key + "Bag"]) return villageNotice("Masih ada di tas.");
-    if (village.actions[key] === gameClock.day) return villageNotice("Sudah mampir tadi. Besok lagi, ya!");
+    if (key==="makan" && village.actions[gameClock.minutes<900 ? "breakfast" : "dinner"]===gameClock.day)
+      return villageNotice("Sudah makan tadi. Boleh mampir lagi saat giliran berikutnya.");
+    if (key!=="makan" && village.actions[key] === gameClock.day) return villageNotice("Sudah mampir tadi. Besok lagi, ya!");
     if (counterRun.cash < price) return villageNotice("Uang belum cukup.");
+    if (key==="makan") village.actions[gameClock.minutes<900 ? "breakfast" : "dinner"]=gameClock.day;
     counterRun.cash -= price;
     village.actions[key] = gameClock.day;
     if (key === "film") village.ticket = gameClock.day;
     if (["belanja","pasar","kado"].includes(key)) village.actions[key + "Bag"] = gameClock.day;
     if (key === "ronda") changeFriendship(staff, .5);
     advanceGameTime(time);
+    if (nourishment[key]) benefit(village.life,key);
     updateBalances();
     updateGiftBag();
     saveShift();
@@ -248,6 +268,8 @@ function carriedGoods() {
 function localConversation({ resident, visit }) {
   const { id } = resident;
   if (visit.travel || visit.counterStop) return;
+  if (visit.festival) return festivalTalk(visit.festival);
+  if (visit.dropBy) return breakfastTalk();
   const activity = neighborConversation(id);
   if (activity) return activity;
   if (id === "bu-tatik" && scene.id === melati) return breadConversation();
@@ -256,6 +278,10 @@ function localConversation({ resident, visit }) {
     line:"Bu Tatik pesan yang mentega, kan? Roti paling kiri di etalase. Masih hangat!",
     choices:{ place:{ label:"Ibu masih di balai?", action:() => answerSmallTalk(id,
       presentAt("bu-tatik",melati) ? "Iya. Tadi Ibu sudah mengabari dari sana." : "Biasanya Ibu ke lapangan dulu. Jam empat sore balik lagi ke balai.") } },
+  };
+  if (id==="pak-harun" && scene.id===melati && gameClock.day>=31) return {
+    priority:true,line:"Akhirnya beres juga pindah dari gang. Masih susah mengingat jalan pulang ke rumah baru!",
+    choices:{help:{label:"Boleh kubantu bereskan teras, Pak?",action:()=>activityReply(id,"Terima kasih. Sapu lamaku masih enak dipakai, ya.")}},
   };
   if (id === "pak-harun" && scene.id === gang && gameClock.minutes < 660) return {
     line:"Sapu sebentar, daunnya jatuh lagi. Kamu sudah hafal jalan sekitar sini?",
@@ -314,6 +340,8 @@ function localMemory(id) {
   if (id === "tania" && village.watched === gameClock.day) return "Kamu juga nonton Pulang Sebelum Pagi? Aku suka saat perahunya nyaris hilang di balik kabut.";
   if (id === "pak-hendra" && village.actions.ronda === gameClock.day - 1) return "Terima kasih sudah keliling tadi malam. Lampu di ujung gang sekarang terang lagi.";
   if (id === "bu-rina" && village.actions.tea === gameClock.day - 1) return "Oyen masih mencari kamu di kursi sebelah sejak kita minum teh kemarin.";
+  const shared = sharedNews(id);
+  if (shared) return shared;
   const yesterday = neighborhoodGathering(gameClock.day - 1);
   if (yesterday.people.includes(id) && village.actions[yesterday.key] === gameClock.day-1) {
     return village.actions["joined-" + yesterday.key] === gameClock.day-1 ? yesterday.together : yesterday.apart;
@@ -338,6 +366,7 @@ function advanceVillage(before, after) {
   let changed = false;
   const meet = neighborhoodGathering(gameClock.day);
   if (before < meet.from + 10 && after >= meet.from + 10 && gatheringTogether(meet, meet.from + 10)) {
+    recordMeet(meet);
     village.actions[meet.key] = gameClock.day;
     changed = true;
   }
@@ -418,6 +447,9 @@ function walkAction() {
 }
 
 function helloOnStreet(id, visit) {
+  if (visit.festival) return visit.festival+" mulai!";
+  if (visit.dropBy) return "Ada yang di rumah?";
+  if (birthdayOf(id)) return "Hari ini spesial!";
   if (visit.shelter) return "Berteduh dulu, yuk!";
   if (visit.meet) return "Sini, ikut duduk!";
   if (visit.travel) return id === "rafi" ? "Permisi, mau antar pesanan!" : "Permisi, ya!";
@@ -450,6 +482,7 @@ function ballActivity() {
     ball.kicked = performance.now();
     ball.start = 0;
     advanceGameTime(10);
+    benefit(village.life,"bola");
     const goal = Math.abs(ball.offset) < .31;
     if (goal) village.actions.goal = gameClock.day;
     saveShift();
@@ -459,6 +492,8 @@ function ballActivity() {
 
 function drawVillage(ctx, where, time) {
   drawShop(ctx,where);
+  drawTownCelebration(ctx,where);
+  if (where===field) drawMeteors(ctx);
   if (where === flowerPorch) {
     const pot = giftImages.melati;
     const carrying = village.actions.carryPot === gameClock.day;
@@ -503,6 +538,7 @@ function playFilm() {
   village.ticket = 0;
   village.watched = gameClock.day;
   advanceGameTime(45);
+  benefit(village.life,"film");
   updateGiftBag();
   saveShift();
   pauseSideWalk(true);
@@ -613,9 +649,11 @@ function meetNeighbors(id, visit) {
   const meet = visit.meet;
   if (!gatheringTogether(meet, gameClock.minutes)) return { line:"Tadi janjian di sini. Aku tunggu sebentar lagi.", choices:{} };
   if (village.actions["joined-" + meet.key] === gameClock.day) return {line:meet.response, choices:{}};
+  if (meetConflict(meet)) return reconcilePair(meet);
   return {
     priority:true, line:meet.offer, choices:{ join:{ label:meet.help, action:() => {
       village.actions["joined-" + meet.key] = gameClock.day;
+      village.actions["friends-"+meet.key]=gameClock.day;
       village.actions[meet.key] = gameClock.day;
       const result = answerSmallTalk(id,meet.response);
       saveShift();

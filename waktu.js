@@ -41,12 +41,14 @@ function setGameTime(day, minutes = morning) {
   renderGameTime();
 }
 
-function advanceGameTime(minutes) {
+function advanceGameTime(minutes, sleeping = false) {
   const before = gameClock.minutes;
   const after = Math.min(latestHour, before + minutes);
   gameClock.minutes = after;
+  if (fullGameClock && !sleeping && village.life) useMinutes(village.life,after-before);
   if (Math.floor(before) === Math.floor(after)) return false;
   renderGameTime();
+  if (fullGameClock) refreshGlance();
   const rafiVisited = recordRafiCounterVisit(before, after);
   const visitsChanged = processIndependentVisits(before, after);
   const promiseChanged = settlePromiseTime(before, after);
@@ -71,10 +73,18 @@ function tickGameClock(frame) {
 function sleepUntilMorning() {
   const yesterday = gameClock.day;
   // Process the rest of the day before committing one complete morning save.
-  if (fullGameClock) advanceGameTime(latestHour - gameClock.minutes);
+  const bedtime = gameClock.minutes;
+  if (fullGameClock) advanceGameTime(latestHour - bedtime,true);
   setGameTime(yesterday + 1);
   if (fullGameClock) {
+    freshMorning(village.life,gameClock.day,bedtime);
+    const paid=receiveCredit();
     startCounterMorning(yesterday);
+    updateBalances();
+    if (paid) villageNotice("Pelanggan melunasi "+rupiah(paid)+" pagi ini.");
+    else if (todaysNews().length) villageNotice(todaysNews()[0]);
+    else if (village.life.bills) villageNotice("Ada tagihan di buku kas sebelah kanan meja kost.");
+    refreshGlance();
     for (const record of Object.values(giftProgress.residents)) record.ping = null;
     morningLetters();
     updateGiftBag();

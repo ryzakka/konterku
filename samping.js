@@ -280,9 +280,11 @@ async function playHomeTransition(action) {
   } else {
     if (fullGameClock) {
       advanceGameTime(10);
+      benefit(village.life,"mandi");
       saveShift();
     }
     homeTitle.textContent = "Selesai mandi";
+    if (fullGameClock) homeText.textContent = "Badan segar lagi.";
   }
 
   await new Promise(resolve => setTimeout(resolve, 650));

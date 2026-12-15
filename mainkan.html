@@ -17,6 +17,8 @@
   <script src="kontrol-jalan.js" defer></script>
   <script src="sprites.js" defer></script>
   <script src="side-environment.js" defer></script>
+  <script src="kehidupan.js" defer></script>
+  <script src="usaha.js" defer></script>
   <script src="waktu.js" defer></script>
   <script src="samping.js" defer></script>
   <script src="warga-data.js" defer></script>
@@ -49,6 +51,8 @@
   <script src="belajar.js" defer></script>
   <script src="kegiatan.js" defer></script>
   <script src="desa.js" defer></script>
+  <script src="kalender.js" defer></script>
+  <script src="harian.js" defer></script>
   <script src="suasana.js" defer></script>
 </head>
 <body class="play-page">
@@ -129,6 +133,7 @@
             <div class="location-copy">
               <span id="scene-name" aria-live="polite">Gang Konter</span>
               <div class="scene-day"><span id="game-day" data-game-day role="status">Hari 1</span><time id="resident-clock" data-game-time>06:30</time></div>
+              <button id="life-glance" type="button" aria-haspopup="dialog" aria-label="Kondisi pemain dan tas"></button>
               <span id="scene-intro" class="visually-hidden"></span>
             </div>
           </div>
@@ -414,6 +419,7 @@
               <button id="exchange-change" class="hud-button" type="button" hidden>Tukar pecahan</button>
             </div>
             <button id="counter-payment-submit" class="primary" type="submit">Selesaikan penjualan</button>
+            <button id="credit-sale" type="submit" class="hud-button" hidden>Izinkan bayar besok</button>
             <button id="pulse-edit" class="hud-button" type="button">Ubah pesanan</button>
           </form>
           <div id="cashier-feedback"></div>
@@ -571,6 +577,7 @@
       <form method="dialog"><button class="hud-button" type="submit" autofocus>Tutup</button></form>
     </header>
     <div class="gift-content">
+      <section id="daily-life" hidden></section>
       <div class="gift-resident" id="gift-resident" hidden></div>
       <div class="gift-selection" id="gift-selection"></div>
     </div>
@@ -770,6 +777,11 @@
       </figure>
       <div class="message-choices"></div>
     </div>
+  </dialog>
+  <dialog id="accounts" aria-labelledby="accounts-title">
+    <header class="menu-heading"><h2 id="accounts-title">Buku kas</h2><form method="dialog"><button class="hud-button" autofocus>Tutup</button></form></header>
+    <section></section>
+    <output role="status"></output>
   </dialog>
   <dialog id="home-interaction" aria-labelledby="home-interaction-title">
     <h2 id="home-interaction-title" aria-live="polite"></h2>

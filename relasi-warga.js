@@ -247,6 +247,7 @@ function answerSmallTalk(id, line, expression = "bright") {
   const response = { line, expression };
   if (relationship.chatDay === gameClock.day) return response;
   relationship.chatDay = gameClock.day;
+  if (typeof village !== "undefined" && village.life) benefit(village.life,"ngobrol");
   const effect = changeFriendship(id, .5);
   saveShift();
   return { ...response, effect };

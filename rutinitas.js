@@ -57,6 +57,17 @@ const homeDoors = [
   {where:passage,x:640}, {where:warung,x:1185}, {where:melati,x:5580},
 ];
 
+// Satu tahun Kenanga terdiri atas dua belas bulan, masing-masing 30 hari.
+function townEvent(day) {
+  const date=(day-1)%30+1;
+  if (date===28) return "Hajatan Kenanga";
+  if (date===15) return "Pasar amal";
+  if (day%7===0) return "Kerja bakti";
+}
+function visitorInTown(id,day) {
+  const month = Math.floor((day-1)/30)%12+1;
+  return id==="laras" ? month!==4 && month!==10 : id!=="rio" || month!==2 && month!==8;
+}
 function itinerary(resident, day) {
   const weekday = (day - 1) % 7 + 1;
   const { id, portrait } = resident;
@@ -65,8 +76,14 @@ function itinerary(resident, day) {
   const group = gathering.people.indexOf(id);
   const extras = group < 0 ? [] : [{ where:gathering.where, x:gathering.x + group*133, days:everyday,
     from:gathering.from, until:gathering.from+40, meet:gathering, fixed:true, left:group===1 }];
+  if (id==="pak-darto" && townEvent(day)) extras.push(visit(field,365,8.5,9.5,{festival:townEvent(day),fixed:true}));
+  if (id==="bu-rina" && day%3===0) extras.push(visit(gang,680,8,8.75,{dropBy:true,fixed:true}));
   for (const v of [...resident.visits, ...(shifts[id] ?? []), ...extras]) {
     if (!v.days.includes(weekday)) continue;
+    if (id==="pak-harun" && day>=31) {
+      stops.push({...v,where:melati,x:v.from<420 ? 3230 : 3460,fixed:true});
+      continue;
+    }
     const stop = { ...v, job: v.meet ? null : workplaces[v.where]?.[id] };
     // Pada hari Minggu Nara jaga lebih lama. Dahulukan giliran yang pertama.
     for (const other of stops) if (other.from <= stop.from && other.until > stop.from) stop.from = other.until;
@@ -86,7 +103,7 @@ function itinerary(resident, day) {
   }
   if (!stops.length) return [];
   stops.sort((a,b) => a.from - b.from);
-  const home = id === "bu-rina" ? homeDoors[0] : id === "rafi" ? {where:gang, x:410} : homeDoors[portrait % homeDoors.length];
+  const home = id==="pak-harun" && day>=31 ? homeDoors[2] : id === "bu-rina" ? homeDoors[0] : id === "rafi" ? {where:gang, x:410} : homeDoors[portrait % homeDoors.length];
   const trips = [];
   let prev = { ...home, until: morning };
   for (const next of [...stops, { ...home, from: latestHour, home: true }]) {
@@ -155,7 +172,9 @@ function neighborhoodGathering(day) {
 // Cuaca tetap sama saat memuat ulang hari yang sama.
 function isDrizzling(day, minutes) {
   const start = day % 2 ? 14 * 60 : 16 * 60;
-  return (day % 5 === 2 || day % 7 === 5) && minutes >= start && minutes < start + 48;
+  const month=Math.floor((day-1)/30)%12+1;
+  const wet=month<=4 || month>=11;
+  return ((wet && day % 5 === 2) || day % 7 === 5) && minutes >= start && minutes < start + 48;
 }
 
 

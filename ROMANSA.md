@@ -29,3 +29,11 @@ Untuk versi uji, undangan malam tersedia untuk **Bayu, Gilang, dan Yusuf**. Pili
 ## Pengujian
 
 Jalankan `node --test tests/*.cjs` dari direktori proyek. Data adegan dan selera tiap kandidat ada di `kisah-cinta.js`. Aturan hubungan dan pemulihan simpanan ada di `romansa.js`. Simpanan lama mempertahankan semua nilai keakraban dan romansa. Status pacaran baru terbentuk lewat persetujuan.
+
+## Kencan spontan, pertunangan dan pernikahan
+
+Jika keakraban dan romansa masing-masing mencapai dua, coba sapa kandidat saat senggang di lapangan, warung, Jalan Besar, atau Plaza. Kalian perlu punya waktu bebas 15 menit tanpa janji lain. Kencan spontan meningkatkan romansa. Bab cerita pribadi tetap berlanjut saat kencan terjadwal.
+
+Untuk melamar, jadilah pasangan resmi, capai lima hati, selesaikan konflik dan tuntaskan sekurangnya satu kencan terjadwal lebih banyak dari syarat awal pacaran. Saat berkencan, pilih **Ada yang ingin kutanyakan…** lalu nyatakan niat untuk menikah. Setelah bertunangan, ajak pasangan berkencan lagi pada hari lain untuk mengucapkan janji. Kalian juga bisa menunda dan menikmati kencan biasa.
+
+Pernikahan berlangsung lewat percakapan di lokasi kencan pasangan. Di lapangan ada umbul-umbul pada hari pernikahan. Status hubungan dan tanggal pernikahan disimpan per slot. Jadwal kerja dan rumah masing-masing masih sama.

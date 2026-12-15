@@ -129,7 +129,10 @@ function giftCard(product, mode, canGive) {
   name.textContent = product.name;
   details.textContent = `Di tas ${count}`;
   card.append(giftImages[product.id].cloneNode(), name, details);
-  if (mode === "bag") return card;
+  if (mode === "bag") {
+    if (product.shop==="bakery") dailyAction(card,"Makan · 5 mnt",()=>consumeSnack(product.id,product.name));
+    return card;
+  }
 
   const action = document.createElement("button");
   action.type = "button";
@@ -195,6 +198,7 @@ function renderGiftDialog(message = "", focusProduct) {
       giftSelection.append(row);
     }
   }
+  renderLifeBag(mode);
   giftFeedback.textContent = message;
   if (focusProduct) {
     const action = giftSelection.querySelector(`[data-gift-product="${focusProduct}"]:enabled`);

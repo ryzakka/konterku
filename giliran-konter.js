@@ -132,7 +132,8 @@ function restoreBusinessWeek(saved, receipts, day, thirdDay, queue) {
   const seed = Number.isSafeInteger(saved.seed) ? saved.seed : 0;
   const reputation = Number.isInteger(saved.reputation) ? Math.min(100,Math.max(0,saved.reputation)) : 50;
   const guides = Array.isArray(saved.guides) && saved.guides.length === weekOrders.length ? saved.guides : null;
-  return { startedOn, startIndex, skipped, seed, reputation, guides, encounters:{}, deals:{} };
+  const level = [1,2].includes(saved.level) ? saved.level : 0;
+  return { startedOn, startIndex, skipped, seed, reputation, level, guides, encounters:{}, deals:{} };
 }
 
 function activeBusinessShift() {

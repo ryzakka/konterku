@@ -1164,6 +1164,7 @@ function readShiftSave(slot, activate = false) {
 
 function saveShift({ background = false } = {}) {
   if (!playing || activeSaveSlot === null) return;
+  refreshGlance();
   updateMissionTracker();
   const { cash, float, stock, receipts, warrantyIndex, restockSpent, displays, drawer, secondDay, thirdDay,
     week, closedOn, rafiMissedOn, rafiMemory } = counterRun;
@@ -1173,7 +1174,7 @@ function saveShift({ background = false } = {}) {
     if (background && localStorage.getItem(key) !== lastSlotValue) return;
     const value = JSON.stringify({
       character: player.character, day: gameClock.day, residentMinutes: Math.floor(gameClock.minutes),
-      cash, float, stock, receipts,
+      cash, float, stock, receipts, stockValue:counterRun.stockValue,
       warrantyIndex, restockSpent, displays, drawer, secondDay, thirdDay, closedOn, rafiMissedOn, rafiMemory,
       week: counterRun.freeShift ? { ...week, plan: counterRun.freeShift.orders.map(order => order.id) } : week,
       lanterns: { state: lanternStory, hung: [...hungLanterns] },
@@ -1200,7 +1201,7 @@ function startCounterMorning(yesterday) {
     trackThirdDay();
   } else if (!counterRun.week && thirdShiftComplete(counterRun.receipts, counterRun.thirdDay)) {
     const startIndex = counterRun.receipts.length;
-    counterRun.week = { startedOn: gameClock.day, startIndex, skipped: [], seed:1+Math.floor(Math.random()*2147483646), reputation:50, deals:{}, encounters:{} };
+    counterRun.week = { startedOn: gameClock.day, startIndex, skipped: [], level:0, seed:1+Math.floor(Math.random()*2147483646), reputation:50, deals:{}, encounters:{} };
     counterRun.week.guides = planGuides(counterRun.week);
     counterRun.queue = [...counterRun.queue.slice(0, startIndex), ...guidedOrders(counterRun.week)];
     trackBusinessWeek();
@@ -1229,7 +1230,7 @@ function restoreCounter(save) {
   const stock = { ...startingStock, ...save.stock };
   const { secondDay, thirdDay, week, queue, freeShift } = savedShiftPlan(save);
   counterRun = {
-    cash, float, stock, receipts, warrantyIndex, restockSpent, secondDay, thirdDay, week, queue, freeShift,
+    cash, float, stock, receipts, stockValue:restoreStockValue(save.stockValue,stock), warrantyIndex, restockSpent, secondDay, thirdDay, week, queue, freeShift,
     promises: restorePromises(save.promises, gameClock.day),
     closedOn: save.closedOn === gameClock.day ? gameClock.day : null,
     rafiMissedOn: save.rafiMissedOn > 0 && [gameClock.day, gameClock.day - 1].includes(save.rafiMissedOn) ? save.rafiMissedOn : null,
@@ -1716,6 +1717,9 @@ function openPayment(product, phone = "", wallet = "") {
   document.querySelector("#receipt-topup-fee").textContent = rupiah(topUpFee);
   document.querySelector("#receipt-price").textContent = rupiah(product.price);
   document.querySelector("#receipt-tender").textContent = rupiah(tenderFor(order, product));
+  const credit = document.querySelector("#credit-sale");
+  credit.hidden = !allowCredit(order,product);
+  if (!credit.hidden) credit.textContent = "Langganan · Izinkan bayar "+rupiah(product.price)+" besok";
   counterRun.change = [];
   setCounterStage("checkout");
   objectStatus.textContent = "Lihat ke bawah untuk menerima pembayaran.";
@@ -1752,7 +1756,13 @@ paymentForm.addEventListener("submit", event => {
   const product = counterRun.draft;
   const tender = tenderFor(order, product);
   const due = tender - product.price;
-  if (selectedChange() !== due) {
+  const credit=event.submitter?.id==="credit-sale";
+  if (credit && !allowCredit(order,product)) return;
+  if (credit && selectedChange()) {
+    feedback.textContent="Kembalikan semua pecahan dulu sebelum mencatat utang.";
+    return;
+  }
+  if (!credit && selectedChange() !== due) {
     feedback.textContent = `Kembaliannya belum pas. ${order.name} perlu menerima ${rupiah(due)}.`;
     return;
   }
@@ -1763,15 +1773,18 @@ paymentForm.addEventListener("submit", event => {
   }
 
   const physical = product.stock !== undefined;
-  const profit = product.price - product.cost;
+  const profit = product.price - soldCost(product);
   for (const value of counterRun.change) counterRun.drawer[value]--;
-  addToDrawer(counterRun.drawer, tender);
+  if (!credit) {
+    addToDrawer(counterRun.drawer, tender);
+    counterRun.cash += product.price;
+  }
   counterRun.change = [];
-  counterRun.cash += product.price;
   if (product.items) consumeBasket();
   else if (physical) consumeHeldStock(product.id);
   else counterRun.float -= product.cost;
   const receipt = { customer: order.id, price: product.price, profit };
+  if (credit) receipt.payOn=gameClock.day+1;
   if (order.alternative) receipt.item = product.id;
   if (product.items) receipt.items=product.items;
   if (product.discount) receipt.discount=product.discount;
@@ -1787,7 +1800,7 @@ paymentForm.addEventListener("submit", event => {
   counterRun.receipts.push(receipt);
   rememberPurchase(order, product);
   if (counterRun.promises?.booking?.id === order.id && counterRun.promises.booking.state === "held") finishBooking("done");
-  advanceGameTime(10);
+  advanceGameTime(workAtShop(village.life,counterRun.week?.level));
   counterRun.picked = null;
   document.querySelector("#receipt-warranty").hidden = !receipt.serial;
   counterRun.draft = null;
@@ -1798,11 +1811,12 @@ paymentForm.addEventListener("submit", event => {
     aksesori: "Aksesori terjual.",
   }[product.category];
   if (receipt.serial) document.querySelector("#receipt-message").textContent = "Power bank terjual.";
-  document.querySelector("#receipt-cash-change").textContent = "+" + rupiah(product.price);
+  if (credit) document.querySelector("#receipt-message").textContent = "Piutang "+rupiah(product.price)+" · dibayar besok.";
+  document.querySelector("#receipt-cash-change").textContent = credit ? "Rp0" : "+" + rupiah(product.price);
   document.querySelector("#receipt-cost-label").textContent = physical ? "Stok terpakai" : "Saldo agen terpakai";
   document.querySelector("#receipt-cost").textContent = physical ? (product.items ? "−2 unit" : "−1 unit") : "−" + rupiah(product.cost);
   document.querySelector("#receipt-profit").textContent = rupiah(profit);
-  customerLine.textContent = `“${counterThanks(order, product)}”`;
+  customerLine.textContent = `“${counterThanks(order, product)}${credit ? " Besok pagi kulunasi, ya." : ""}”`;
   setCounterStage("success");
   setCustomerMoment("thanking");
   closeCashierView(false);

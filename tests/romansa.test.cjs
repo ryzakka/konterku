@@ -489,3 +489,31 @@ test("Save lama mempertahankan nomor pasangan, orang asing tidak mengirim pesan 
   c.morningLetters();
   assert.equal(c.loveRecord("bayu").mail,null);
 });
+
+for (const hero of ["alya","arga"]) test(hero+" · lamaran, penundaan dan pernikahan terpisah untuk semua pasangan",()=>{
+  const c=sim(hero);
+  for (const id of ids) {
+    c.restoreGiftProgress();
+    c.start(id);
+    c.changeRomance(id,5);
+    c.loveRecord(id).dates=c.stories[id].datesNeeded+1;
+    assert.equal(c.milestoneChoice(id),undefined);
+    c.commitToPartner(id,"Ya.");
+    assert.equal(c.bookDate(id,c.gameClock.day),true);
+    const proposal=c.dateConversation(id).choices.milestone.next();
+    proposal.choices.wait.next();
+    assert.equal(c.loveStage(id),"Pacaran");
+    proposal.choices.yes.action();
+    c.reload();
+    assert.equal(c.loveStage(id),"Bertunangan");
+    assert.equal(c.milestoneChoice(id),undefined);
+    c.gameClock.day++;
+    assert.equal(c.bookDate(id,c.gameClock.day),true);
+    c.dateConversation(id).choices.milestone.next().choices.yes.action();
+    c.reload();
+    assert.equal(c.loveStage(id),"Menikah");
+    assert.equal(c.milestoneChoice(id),undefined);
+    c.relationshipMenu(id).choices.separate.next().choices.end.action();
+    assert.equal(c.loveRecord(id).married,0);
+  }
+});

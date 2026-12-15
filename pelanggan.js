@@ -150,9 +150,10 @@ function marketDay(day, week) {
   const payday = date >= 25 && date <= 27;
   const festive = date >= 28;
   const reputation = week.reputation ?? 50;
-  const label = [festive && "Raya Kenanga",payday && "Gajian",weekend && "Akhir pekan",rain && "Hujan sore"].filter(Boolean).join(" · ");
+  const rival = (day-1)%7===2 && reputation<70;
+  const label = [rival && "Promo pesaing",festive && "Raya Kenanga",payday && "Gajian",weekend && "Akhir pekan",rain && "Hujan sore"].filter(Boolean).join(" · ");
   const boost = Number(weekend) + Number(payday)*2 + Number(festive)*3 - Number(rain)*2 +
-    Math.trunc((reputation-50)/20);
+    Math.trunc((reputation-50)/20) - Number(rival) + Number(week.level===2);
   return {weekend,rain,payday,festive,boost,label:label || "Hari biasa"};
 }
 
@@ -170,6 +171,7 @@ function shoppingCalendar(day) {
   const weekday = (day-1)%7+1;
   const calendars = new Map();
   return (id,from,until) => {
+    if (!visitorInTown(id,day)) return false;
     if (schoolChildren.has(id) && ((weekday<=5 && from<780) || until>1200)) return false;
     if (!calendars.has(id)) {
       const person = counterResidents.get(id);

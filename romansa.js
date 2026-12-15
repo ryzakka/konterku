@@ -16,6 +16,8 @@ function restoreSocial(saved) {
     const mail = ["invite", "confess", "visit", "miss", "missed", "cancel", "after", "hurt", "repaired", "partner", "ex", "decline", "jealous"].includes(old?.mail)
       ? old.mail : null;
     people[id] = {
+      engaged: partner===id && old?.engaged<=gameClock.day ? count(old.engaged) : 0,
+      married: partner===id && old?.married<=gameClock.day ? count(old.married) : 0,
       dates: count(old?.dates), lastDate: count(old?.lastDate), contact: count(old?.contact),
       mail, sent: count(old?.sent), unread: Boolean(mail && old?.unread),
       ex: partner !== id && old?.ex === true, pauseUntil: count(old?.pauseUntil),
@@ -41,7 +43,10 @@ function restoreSocial(saved) {
 function loveStage(id) {
   const p = loveRecord(id);
   if (p.ex) return "Mantan";
-  if (giftProgress.social.partner === id) return p.issue ? "Pacaran · Renggang" : "Pacaran";
+  if (giftProgress.social.partner === id) {
+    const stage = p.married ? "Menikah" : p.engaged ? "Bertunangan" : "Pacaran";
+    return stage + (p.issue ? " · Renggang" : "");
+  }
   if (p.issue) return "Renggang";
   if (p.dates && romanceLevel(id) >= 2.5) return "PDKT";
   if (romanceLevel(id) >= 2) return "Kasmaran";
@@ -213,10 +218,38 @@ function loveReply(id, line, expression = "merona", effect) {
   return { line, expression, effect };
 }
 
+function milestoneChoice(id) {
+  const p=loveRecord(id);
+  if (giftProgress.social.partner!==id || !canCourt(id) || p.married || p.engaged===gameClock.day ||
+      romanceLevel(id)<5 || p.dates<loveStories[id].datesNeeded+1) return;
+  const wedding=Boolean(p.engaged);
+  return {label:wedding ? "Aku siap mengucap janji kita…" : "Ada yang ingin kutanyakan…",next:()=>({
+    line:wedding ? "Keluarga kita sudah di sini. Sebelum kita maju bersama, kamu masih yakin?" :
+      (p.detail ? loveStories[id].memory : loveStories[id].confession)+" Kamu kelihatan gugup. Ada apa?",
+    choices:{
+      yes:{label:wedding ? "Iya. Aku memilihmu sebagai teman hidupku." : "Maukah kamu menikah denganku?",action:()=>{
+        const s=giftProgress.social;
+        if (s.date?.id!==id || !milestoneChoice(id) || Boolean(p.engaged)!==wedding)
+          return {line:"Kita bicarakan di kencan berikutnya, ya."};
+        if (wedding) p.married=gameClock.day;
+        else p.engaged=gameClock.day;
+        s.date=null;
+        p.lastDate=gameClock.day;
+        p.dates++;
+        writeLoveMail(id,"after",false);
+        return loveReply(id,wedding ?
+          "Aku juga memilihmu. Dengar, semuanya bersorak! Yuk, kita potong tumpeng pertama bersama." :
+          "Iya, aku mau! Ajak aku berkencan lagi saat kamu siap. Kita buat hajatan kecil di tempat kita biasa bertemu.");
+      }},
+      wait:{label:"Kita nikmati kencan ini dulu, ya.",next:()=>dateConversation(id)},
+    },
+  })};
+}
 function dateConversation(id) {
   const p = loveRecord(id);
   const story = loveStories[id];
   const chapter = p.dates;
+  const milestone = milestoneChoice(id);
   const callbacks = [story.confession, romanceRoutes[id].answer, p.detail ? story.memory : story.scene];
   const line = !chapter ? story.scene : chapter >= 2 ? callbacks[(chapter - 2) % callbacks.length] :
     p.detail ? story.memory : "Malam itu kamu memilih mendengarkan. Sekarang gantian aku yang ingin dengar ceritamu.";
@@ -236,6 +269,7 @@ function dateConversation(id) {
   return {
     line, expressive: true, showRelationship: true, expression: "merona",
     choices: {
+      ...(milestone ? { milestone } : {}),
       detail: { label: !chapter ? story.gesture : "Aku juga ingin cerita sesuatu yang kusimpan selama ini.", action: () => finish(true) },
       listen: { label: !chapter ? "Aku mau dengar ceritamu dulu." : "Boleh kita nikmati suasananya sebentar?", action: () => finish(false) },
       later: { label: "Tunggu sebentar, aku segera kembali.", close: true },
@@ -248,12 +282,12 @@ function separateChoice(id) {
     line: "Kamu yakin ingin mengakhiri hubungan kita?",
     choices: {
       stay: { label: "Aku masih ingin berusaha.", line: "Aku juga. Kita bicarakan pelan-pelan, ya." },
-      end: { label: "Iya. Kita putus baik-baik.", action: () => {
+      end: { label: loveRecord(id).married ? "Iya. Kita berpisah baik-baik." : "Iya. Kita putus baik-baik.", action: () => {
         const s = giftProgress.social;
         s.partner = null;
         s.date = s.visit = null;
         s.rumors = [];
-        Object.assign(loveRecord(id), { ex: true, issue: null, pauseUntil: gameClock.day + 2, introduced: false, evening: null });
+        Object.assign(loveRecord(id), { married:0, engaged:0, ex: true, issue: null, pauseUntil: gameClock.day + 2, introduced: false, evening: null });
         writeLoveMail(id, "ex", false);
         return loveReply(id, "Aku mengerti. Terima kasih untuk waktu kita. Aku perlu sendiri dulu.", "cemberut", changeRomance(id, -2));
       } },
@@ -396,7 +430,9 @@ function relationshipMenu(id) {
   }
   if (partner) choices.separate = separateChoice(id);
   choices.exit = { label: "Kita ngobrol lagi nanti.", close: true };
-  const line = partner ? "Aku senang kita punya waktu berdua. Ada yang ingin kamu ceritakan?"
+  const line = partner && p.married ? "Sudah "+(gameClock.day-p.married+1)+" hari sejak kita mengucap janji. Aku masih ingat tepuk tangan mereka." :
+    partner && p.engaged ? "Kalau kita berdua siap, kita bisa mengucap janji di kencan berikutnya." :
+    partner ? "Aku senang kita punya waktu berdua. Ada yang ingin kamu ceritakan?"
     : p.ex ? "Sudah lama kita nggak bicara seperti ini." : p.dates ? "Aku masih ingat waktu kita pergi berdua." : "Ada yang mau kamu bilang?";
   return { line, choices };
 }

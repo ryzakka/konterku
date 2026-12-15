@@ -27,6 +27,8 @@ const shelfSlots = [
   ...[21, 40].flatMap(y => rackColumns.map(x => ({ x, y, glass: false }))),
   ...[[87, 48.5], [94, 48.5], [87, 58.7], [94, 58.7]].map(([x, y]) => ({ x, y, glass: true })),
 ];
+const originalSlots = shelfSlots.length;
+shelfSlots.push(...[16,23].map(x=>({x,y:58,glass:true,extra:true})));
 const shelfButtons = [];
 const basketButtons = new Map();
 let shelfDrag = null;
@@ -41,7 +43,7 @@ function productImage(id) {
 function initialDisplays(stock) {
   const wall = shelfStock.filter(product => !product.glass);
   const cabinet = shelfStock.filter(product => product.glass);
-  const defaults = [...wall, ...Array(shelfSlots.length - wall.length - cabinet.length - 1).fill(null), ...cabinet, null];
+  const defaults = [...wall, ...Array(originalSlots - wall.length - cabinet.length - 1).fill(null), ...cabinet, null];
   return shelfSlots.map((_, index) => {
     const id = defaults[index]?.id;
     return id && stock[id] ? { id, quantity: stock[id] } : null;
@@ -49,6 +51,7 @@ function initialDisplays(stock) {
 }
 
 function restoreDisplays(saved, stock) {
+  if (Array.isArray(saved) && saved.length===originalSlots) saved=saved.concat(null,null);
   if (!Array.isArray(saved) || saved.length !== shelfSlots.length) return initialDisplays(stock);
   const counts = { ...stock };
   for (const [index, stack] of saved.entries()) {
@@ -79,6 +82,7 @@ function setupShelf() {
     const button = document.createElement("button");
     button.className = glass ? "shelf-spot glass-spot" : "shelf-spot";
     button.type = "button";
+    if (shelfSlots[index].extra) button.classList.add("extra-case");
     button.dataset.slotIndex = index;
     button.style.left = `${x}%`;
     button.style.top = `${y}%`;
@@ -121,6 +125,7 @@ function renderPile(pile, id, quantity) {
 }
 
 function spotAcceptsProduct(index, product) {
+  if (shelfSlots[index].extra && !counterRun.week?.level) return false;
   if (counterRun.pair?.slot===index) return false;
   const stack = counterRun.displays[index];
   return Boolean(product.glass) === shelfSlots[index].glass && (!stack || stack.id === product.id);
@@ -129,6 +134,7 @@ function spotAcceptsProduct(index, product) {
 function updateShelf() {
   const { picked, cash, displays } = counterRun;
   shelfCash.textContent = rupiah(cash);
+  shelfGroups.dataset.level=counterRun.week?.level??0;
   const editable = shelfEditable();
   const held = Boolean(picked && editable);
   shelfView.dataset.holding = String(held);
@@ -141,6 +147,7 @@ function updateShelf() {
   const reserved = reservedSlot();
   for (const [index, { button, pile }] of shelfButtons.entries()) {
     const stack = displays[index];
+    button.hidden = Boolean(shelfSlots[index].extra && !counterRun.week?.level);
     button.disabled = counterRun.pair?.slot === index;
     const quantity = (stack?.quantity ?? 0) - Number(picked?.slot === index || button.disabled);
     const name = stack ? shelfStock.find(item => item.id === stack.id).name : "";
@@ -427,10 +434,11 @@ shelfView.addEventListener("click", event => {
 function renderSupplier() {
   const product = shelfStock.find(item => item.id === supplierProduct.value);
   const count = counterRun.stock[product.id];
+  const price=distributorCost(product,gameClock.day,counterRun.week);
   document.querySelector("#supplier-cash").textContent = `Kas ${rupiah(counterRun.cash)}`;
   document.querySelector("#supplier-price").textContent =
-    `${rupiah(product.cost)} per unit · Stok ${count}`;
-  buyStock.disabled = counterRun.cash < product.cost;
+    `${rupiah(price)} per unit · Stok ${count}${counterRun.week ? " · Harga hari ini" : ""}`;
+  buyStock.disabled = counterRun.cash < price;
   document.querySelector("#supplier-status").textContent = buyStock.disabled ? "Kas belum cukup." : "";
 }
 
@@ -504,9 +512,9 @@ supplierProduct.addEventListener("change", renderSupplier);
 buyStock.addEventListener("click", () => {
   if (!supplier.open || buyStock.disabled) return;
   const product = shelfStock.find(item => item.id === supplierProduct.value);
-  counterRun.cash -= product.cost;
-  counterRun.stock[product.id]++;
-  counterRun.restockSpent += product.cost;
+  const cost=distributorCost(product,gameClock.day,counterRun.week);
+  if (cost>counterRun.cash) return;
+  recordRestock(product,cost);
   updateBalances();
   updateShelf();
   if (counterRun.thirdDay ? !counterRun.thirdDay.stockReady : !counterRun.secondDay?.stockReady) {
