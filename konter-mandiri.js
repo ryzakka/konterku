@@ -160,14 +160,17 @@ const counterNeeds = {
     thanks: "Sudah masuk. Semoga besok semuanya bisa hadir." },
 };
 
-const counterResidents = new Map(residents.map(resident => [resident.id, resident]));
+const counterResidents = new Map([...residents,...travelers].map(resident => [resident.id, resident]));
+expandNeeds(counterNeeds);
+addEncounters(counterNeeds);
 const needKeys = Object.keys(counterNeeds).filter(key => !counterNeeds[key].byRequest);
 
 function independentOrder(day, from, key) {
   const need = counterNeeds[key];
   const resident = counterResidents.get(need.who);
   const minutes = need.minutes ?? (resident.id === "rafi" ? 30 : resident.id === "bu-tatik" ? 60 : 45);
-  return { ...need, id: `mandiri:${day}:${from}:${key}`, portrait: resident.id, name: resident.name,
+  const bargain = need.bargain && (day+from)%4 !== 1 ? need.bargain : 0;
+  return { ...need, bargain, id: `mandiri:${day}:${from}:${key}`, portrait: resident.id, name: resident.name,
     from, until: from + minutes };
 }
 
@@ -201,7 +204,9 @@ function restoreIndependentShift(week, save) {
 
 function independentShift(week, receipts, day) {
   if (!week || day < week.startedOn + businessWeek.length) return null;
+  const guides = guidedOrders(week);
   const lastSale = new Map();
+  const spent = new Map();
   const lastVisit = new Map();
   function remember(who, product, soldOn) {
     const item = `${who}:${product}`;
@@ -215,57 +220,19 @@ function independentShift(week, receipts, day) {
       if (visit.day >= day) continue;
       if (visit.day < day - 30) break;
       const need = counterNeeds[visit.key];
+      if (visit.day >= day-2) spent.set(need.who,(spent.get(need.who)??0)+(receipts[i].price??0));
+      if (need.extra) remember(need.who,need.extra,visit.day);
       // Resolving a request with the second option also satisfies this need.
       remember(need.who, need.product ?? need.agentPhone, visit.day);
       if (receipts[i].item === need.alternative && need.alternative) remember(need.who, need.alternative, visit.day);
     } else {
       const index = businessWeek.findIndex(shift => shift.orders.some(order => order.id === id));
-      const order = weekOrders.find(order => order.id === id);
+      const order = guides.find(order => order.id === id);
       if (order) remember(order.portrait, order.product ?? order.agentPhone, week.startedOn + index);
     }
   }
 
-  const visits = [];
-  const weekday = (day - 1) % 7 + 1;
-  const used = new Set();
-  // The short gap between routes is Rafi's chance to stop on weekends.
-  const periods = [7 * 60 + 20, 9 * 60 + 25, 12 * 60 + 10, 13 * 60 + 30,
-    15 * 60 + 10, 17 * 60, 19 * 60 + 30, 21 * 60 + 20];
-  for (const [index, base] of periods.entries()) {
-    const from = base + (index === 5 ? 0 : (day * 7 + index * 3) % 4 * 5);
-    const candidates = [];
-    for (const [i, key] of needKeys.entries()) {
-      const need = counterNeeds[key];
-      if (need.days && !need.days.includes(weekday)) continue;
-      const who = need.who;
-      if (used.has(who)) continue;
-      if (who === "rafi" && index !== (weekday <= 5 ? 5 : 4)) continue;
-      if (who === "bu-tatik" && index !== 2) continue;
-      if (who === "nara" && index !== day % 2) continue;
-      const sale = lastSale.get(`${who}:${need.product ?? need.agentPhone}`);
-      if (sale && day - sale < need.cooldown) continue;
-      const order = independentOrder(day, from, key);
-      const busy = counterResidents.get(who).visits.some(visit =>
-        visit.days.includes(weekday) && !(who === "rafi" && visit.where === gang) &&
-        from < visit.until + 5 && order.until + 5 > visit.from);
-      if (busy) continue;
-      const regular = ["rafi", "bu-tatik", "nara"].includes(who);
-      const recentlyServed = lastVisit.get(who) === day - 1;
-      // A stable tie-breaker varies the mix without rerolling on every visit to the counter.
-      const variety = ((day * 73 + i * 37 + index * 17) * (i + 13)) % 101;
-      const firstWeekday = weekday <= 5 && day - week.startedOn - businessWeek.length < 3;
-      const kind = order.agentPhone ?? order.product;
-      const repeated = visits.filter(other => (other.agentPhone ?? other.product) === kind).length;
-      const score = variety - repeated * 32 + (regular ? 105 : 0) - (recentlyServed ? 120 : 0) +
-        (who === "rafi" && firstWeekday ? 125 : 0);
-      candidates.push({ score, order });
-    }
-    candidates.sort((a, b) => b.score - a.score);
-    if (!candidates.length) continue;
-    const order = candidates[0].order;
-    visits.push(order);
-    used.add(order.portrait);
-  }
+  const visits = planSales(week,day,lastSale,lastVisit,spent);
   return { title: "Konter mandiri", orders: visits };
 }
 
@@ -280,6 +247,9 @@ function startIndependentDay() {
   const { week, receipts } = counterRun;
   const shift = independentShift(week, receipts, gameClock.day);
   if (!shift) return;
+  planEncounters(week,gameClock.day,receipts,shift.orders);
+  week.encounters = {};
+  week.deals = {};
   week.skipped = week.skipped.filter(id => !readIndependentId(id));
   counterRun.freeShift = shift;
   counterRun.queue.length = week.startIndex + weekOrders.length;
@@ -293,6 +263,8 @@ function tenderFor(order, product) {
 }
 
 function independentItem(order) {
+  if (order.encounter) return encounterLabel(order);
+  if (order.extra) return [order.product,order.extra].map(id=>products.find(p=>p.id===id).name).join(" + ");
   if (order.categoryHint) return order.categoryHint;
   if (order.agentPhone === "data") return "Paket data";
   if (order.wallet) return `${walletNames[order.wallet]} ${rupiah(products.find(p => p.id === order.product).nominal)}`;
@@ -300,7 +272,12 @@ function independentItem(order) {
 }
 
 function independentArrival(order) {
+  if (gameClock.minutes < order.from && counterRun.promises?.booking?.id !== order.id) {
+    return marketDay(gameClock.day,counterRun.week).label + " · " +
+      (order.from < 720 ? "Ada yang akan mampir pagi ini." : order.from < 900 ? "Ada yang akan mampir siang ini." : order.from < 1080 ? "Ada yang akan mampir sore ini." : "Ada yang akan mampir malam ini.");
+  }
   const window = `${formatGameTime(order.from)}–${formatGameTime(order.until)}`;
+  if (order.encounter) return window+" · "+order.name+" · "+encounterLabel(order);
   const options = products.filter(p => p.id === order.product || p.id === order.alternative);
   const product = options.find(p => counterRun.displays.some(stack => stack?.id === p.id)) ??
     options.find(p => counterRun.stock[p.id]) ?? options[0];
@@ -330,8 +307,10 @@ function processIndependentVisits(before, after) {
 function waitingAtCounter(id, time) {
   const shift = counterRun.freeShift;
   if (!shift || counterRun.closedOn === gameClock.day) return;
-  const order = shift.orders.find(item => item.from <= time && time < item.until && item.portrait === id);
-  if (!order || counterRun.week.skipped.includes(order.id) || hasServed(order.id)) return;
+  const order = shift.orders.find(item => item.from <= time && time < item.until && (item.portrait === id || item.companion === id));
+  if (!order || counterRun.week.skipped.includes(order.id) || counterRun.week.encounters?.[order.id] || hasServed(order.id)) return;
+  if (order.encounter || order.companion===id) return { where:gang, x:order.companion===id ? 1810 : 1665,
+    from:order.from,until:order.until,counterStop:true,line:order.companion===id ? "Aku menemani Dimas belanja." : "Sempat buka sebentar? Ada yang mau kutanyakan." };
   return { where: gang, x: 1665, from: order.from, until: order.until, counterStop: true,
     line: `Masih sempat buka konter? Bisa kutunggu sampai pukul ${formatGameTime(order.until)}.`,
     reply: ["Mau cari apa?", order.request] };

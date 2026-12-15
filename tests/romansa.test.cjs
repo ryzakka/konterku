@@ -18,7 +18,7 @@ function sim(character = "alya") {
       setAttribute() {}, addEventListener() {},
     }) }, sideActions: {}, window: { addEventListener() {} },
   });
-  for (const file of ["warga-data","warga-kepribadian","obrolan-konter","giliran-konter","konter-mandiri","relasi-warga","kisah-cinta","romansa","momen-warga","sapaan","kontak","bunga-rafi","hadiah"]) {
+  for (const file of ["warga-data","rutinitas","katalog-rak","pelanggan","warga-kepribadian","obrolan-konter","giliran-konter","konter-mandiri","relasi-warga","kisah-cinta","romansa","momen-warga","sapaan","kontak","bunga-rafi","hadiah"]) {
     if (file === "hadiah") vm.runInContext(`
       function naraAffinity() { return giftAffinity("nara") }
     `,c);

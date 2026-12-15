@@ -1,20 +1,3 @@
-const shelfStock = [
-  { id: "usb-c", name: "Kabel USB-C", cost: 13500, price: 22000, stock: 1, cable: true },
-  { id: "micro-usb", name: "Kabel Micro-USB", cost: 9500, price: 16000, stock: 2, cable: true },
-  { id: "voucher-aplikasi", name: "Voucher aplikasi", cost: 48500, price: 52000, stock: 1, nominal: 50000 },
-  { id: "voucher-gim", name: "Voucher gim", cost: 18500, price: 22000, stock: 1, nominal: 20000 },
-  { id: "voucher-internet", name: "Voucher internet", cost: 12500, price: 17000, stock: 1, nominal: 15000 },
-  { id: "charger-usb-a", name: "Charger USB-A", cost: 22500, price: 32000, stock: 1 },
-  { id: "charger-usb-c", name: "Charger USB-C", cost: 32000, price: 45000, stock: 1 },
-  { id: "adaptor-otg", name: "Adaptor OTG", cost: 8000, price: 14000, stock: 1 },
-  { id: "tempered-glass", name: "Tempered glass", cost: 9000, price: 18000, stock: 1 },
-  { id: "casing", name: "Casing HP", cost: 17500, price: 26000, stock: 1 },
-  { id: "earphone-kabel", name: "Earphone kabel", cost: 27000, price: 40000, stock: 1 },
-  { id: "dudukan-hp", name: "Dudukan HP", cost: 20000, price: 32000, stock: 1, glass: true },
-  { id: "earbuds-tws", name: "Earbuds TWS", cost: 69500, price: 99000, stock: 1, glass: true },
-  { id: "power-bank", name: "Power bank 10.000 mAh", cost: 74000, price: 95000, stock: 3, glass: true, warrantyMonths: 6 },
-];
-
 const counterFront = document.querySelector(".counter-view");
 const shelfView = document.querySelector("#counter-shelf");
 const shelfScroller = document.querySelector(".shelf-scroll");
@@ -138,6 +121,7 @@ function renderPile(pile, id, quantity) {
 }
 
 function spotAcceptsProduct(index, product) {
+  if (counterRun.pair?.slot===index) return false;
   const stack = counterRun.displays[index];
   return Boolean(product.glass) === shelfSlots[index].glass && (!stack || stack.id === product.id);
 }
@@ -157,7 +141,8 @@ function updateShelf() {
   const reserved = reservedSlot();
   for (const [index, { button, pile }] of shelfButtons.entries()) {
     const stack = displays[index];
-    const quantity = (stack?.quantity ?? 0) - Number(picked?.slot === index);
+    button.disabled = counterRun.pair?.slot === index;
+    const quantity = (stack?.quantity ?? 0) - Number(picked?.slot === index || button.disabled);
     const name = stack ? shelfStock.find(item => item.id === stack.id).name : "";
     button.dataset.sku = stack?.id ?? "";
     button.dataset.count = String(quantity);
@@ -185,8 +170,14 @@ function updateShelf() {
   }
   carryButton.hidden = !held || picked.slot === null || !["order", "warranty"].includes(counterRun.stage);
   returnItem.hidden = !held;
-  carryButton.disabled = customerMoment !== "standing";
+  const order = currentOrder();
+  carryButton.disabled = customerMoment !== "standing" || needsReply(order);
   shelfStatus.textContent = "";
+  if (customerMoment==="standing" && order.extra) {
+    const remaining = [order.product,order.extra].filter(id=>id!==counterRun.pair?.id);
+    shelfStatus.textContent = (counterRun.pair ? "Tinggal ambil " : "Ambil ") + remaining.map(id=>shelfStock.find(p=>p.id===id).name).join(" dan ");
+  } else if (customerMoment==="standing" && needsReply(order)) shelfStatus.textContent = "Jawab pelanggan di depan dulu.";
+
 }
 
 function removeDisplayedUnit(index) {
@@ -315,7 +306,7 @@ function dragShelfSource(target) {
   const fromBasket = target.closest("[data-basket-product]");
   if (fromBasket && !fromBasket.hidden) return { id: fromBasket.dataset.basketProduct, slot: null };
   const fromShelf = target.closest("[data-slot-index]");
-  if (!fromShelf) return null;
+  if (!fromShelf || fromShelf.disabled) return null;
   const slot = Number(fromShelf.dataset.slotIndex);
   const stack = counterRun.displays[slot];
   return stack ? { id: stack.id, slot } : null;

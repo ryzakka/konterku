@@ -46,21 +46,21 @@ function schedulePromises() {
   const booked = promisedOrder();
   if (booked?.day === day && booked.state === "held" && !orders.some(o => o.id === booked.id)) {
     // The rescheduled pickup takes priority over incidental shoppers and Rafi's route.
-    replaceDayOrders([...orders.filter(o => o.who !== booked.who &&
+    replaceDayOrders([...orders.filter(o => o.who !== booked.who && o.companion !== booked.who &&
       (o.until <= booked.from || o.from >= booked.until)), independentOrder(day, booked.from, booked.key)]);
   }
   if (story?.day === day - 1 && story.outcome === "done" && !story.postponed &&
-      !orders.some(o => o.who === "dimas")) {
-    replaceDayOrders([...orders, independentOrder(day, 510, "rujukan")]);
+      !orders.some(o => o.id === independentOrder(day,510,"rujukan").id)) {
+    replaceDayOrders([...orders.filter(o=>o.who!=="dimas" && (o.until<=510 || o.from>=535)), independentOrder(day, 510, "rujukan")]);
   }
   if (booked && booked.day >= day) return;
   promises.booking = null;
-  if (!story && minutes < photoTime && orders.some(o => o.who === "rafi" && o.from === photoTime)) {
+  if (!story && minutes < photoTime && orders.some(o => !o.encounter && o.who === "rafi" && o.from === photoTime)) {
     promises.story = { day, outcome: null, photo: null, print: null, postponed: false };
     promises.booking = { id: independentOrder(day, photoTime, "titipan").id, state: "offer" };
   } else if (story && day > story.day + 1) {
     // Later requests come from actual afternoon shoppers. The lampion story plays once.
-    const request = orders.find(o => !o.agentPhone && !o.warranty && !o.alternative && o.from >= 720 && minutes < o.from);
+    const request = orders.find(o => !o.agentPhone && !o.warranty && !o.alternative && !o.encounter && !o.extra && !o.companion && !counterResidents.get(o.who).guest && o.from >= 720 && minutes < o.from);
     if (request) promises.booking = { id: request.id, state: "offer" };
   }
 }
@@ -103,7 +103,10 @@ function finishBooking(status) {
     if (status === "missed") counterRun.rafiMissedOn = gameClock.day;
   }
   if (status === "done") changeFriendship(order.who, .5);
-  if (status === "missed") changeFriendship(order.who, -.5);
+  if (status === "missed") {
+    changeFriendship(order.who, -.5);
+    reviewService(-3);
+  }
 }
 
 function cancelBooking() {

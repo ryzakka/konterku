@@ -62,8 +62,7 @@ function writeLoveMail(id, mail, unread = true) {
 // These gaps sit between the evening sales. Respect the candidate's regular shift.
 function meetingSlot({ id, day }, dropIn = false) {
   const visits = counterResidents.get(id).visits.filter(v => v.days.includes((day - 1) % 7 + 1));
-  const [from, until] = [[1095, 1170], [1140, 1170], [1260, 1280]]
-    .find(([start, end]) => !visits.some(v => v.from < end && v.until > start));
+  const [from, until] = privateHours(visits);
   const place = dropIn ? { where: gang, x: 1560, name: "depan konter" } : loveStories[id].place;
   return { ...place, from, until, day, id, patrol: 0, social: dropIn ? "visit" : "date" };
 }

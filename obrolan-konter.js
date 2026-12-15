@@ -48,6 +48,7 @@ function counterThanks(order, product) {
       `Rekomendasi cocok · ${effect.metric} ${order.name} ${effect.amount}`;
     return order.thanks;
   }
+  if (counterResidents.get(id).guest) return order.thanks;
   const social = giftProgress.social;
   if (social.date?.id === id) return `Makasih! Sampai ketemu di ${loveStories[id].place.name}, ya.`;
   if (social.partner === id && !loveRecord(id).issue) {
@@ -95,10 +96,15 @@ function updateCounterConversation(shopping) {
 
 function greetAtCounter(order) {
   const id = order.portrait ?? order.id;
+  if (needsReply(order)) return renderVisitChoices(order);
+  if (counterResidents.get(id).guest) {
+    customerLine.textContent = "“"+counterOrderText(order)+"”";
+    return;
+  }
   if (id === "rafi" && renderRafiAtCounter(order)) return;
   if (id === "nara" && renderNaraFlowerLine(order)) return;
   const greeting = counterOpening(id);
-  customerLine.textContent = `“${greeting ? greeting + " " : ""}${order.request}”`;
+  customerLine.textContent = `“${greeting ? greeting + " " : ""}${counterOrderText(order)}”`;
   counterChat = { order, id };
   showCounterTopics();
 }
@@ -110,7 +116,7 @@ function showCounterTopics() {
   const topics = {};
   if (order.question && !counterChat.advised) topics.advice = { label: order.question, action: () => {
     counterChat.advised = true;
-    customerLine.textContent = `“${order.clue} ${order.request}”`;
+    customerLine.textContent = `“${order.clue} ${counterOrderText(order)}”`;
     showCounterTopics();
   } };
   if (p?.issue && p.pauseUntil <= gameClock.day) {
@@ -165,7 +171,7 @@ function askAtCounter(question, choices) {
     restoreRequest();
   });
   function restoreRequest() {
-    customerLine.textContent = `“${counterChat.advised ? order.clue + " " : ""}${order.request}”`;
+    customerLine.textContent = `“${counterChat.advised ? order.clue + " " : ""}${counterOrderText(order)}”`;
     counterTalkEffect.hidden = true;
     showCounterTopics();
   }

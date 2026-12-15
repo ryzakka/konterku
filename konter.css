@@ -916,3 +916,19 @@
   #counter-conversation button { animation:counter-answer-in .2s ease-out; }
   @keyframes counter-answer-in { from { opacity:0; translate:5px 0; } }
 }
+
+/* Atlas pendatang memiliki satu kolom per orang. */
+#counter-screen .customer-idle[data-guest="left"] { left:0; width:210%; }
+#counter-screen .customer-idle[data-guest="right"] { left:-95%; width:195%; }
+#counter-friend {
+  position:absolute; z-index:1; top:19%; left:33%; width:min(27vw,340px);
+  aspect-ratio:1/1.83; overflow:hidden; pointer-events:none;
+}
+#counter-friend img { width:204%; max-width:none; margin-left:-2%; }
+#counter-screen[data-customer="thanking"] #counter-friend img { margin-left:-104%; }
+#handoff-item:has(img+img) { width:66%; left:17%; display:flex; }
+#handoff-item:has(img+img) img { width:50%; }
+@media (max-aspect-ratio:4/5) {
+  #counter-friend { width:48vw; left:51%; top:auto; bottom:31%; }
+  #counter-friend:not([hidden]) + .customer-portrait { width:54vw; left:28%; bottom:29%; }
+}

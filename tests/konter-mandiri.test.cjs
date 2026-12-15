@@ -12,10 +12,11 @@ function simulation(startedOn = 4) {
     counterRun: { week: { startedOn, startIndex: 0, skipped: [] }, receipts: [], queue: [] },
     missionProgress: { tracked: "pekan-konter" },
   });
-  for (const file of ["warga-data.js", "giliran-konter.js", "konter-mandiri.js", "rafi.js", "janji.js"]) {
+  for (const file of ["warga-data.js", "rutinitas.js", "katalog-rak.js", "pelanggan.js", "giliran-konter.js", "konter-mandiri.js", "rafi.js", "janji.js", "layanan.js"]) {
     vm.runInContext(fs.readFileSync(path.join(__dirname, "..", file), "utf8"), context, { filename: file });
   }
   vm.runInContext(`
+    this.products = shelfStock;
     this.catalog = counterNeeds;
     this.roster = counterResidents;
     this.hasServed = id => counterRun.receipts.some(r => r.customer === id);
@@ -221,4 +222,118 @@ test("Produk alternatif tetap memenuhi kebutuhan tanpa memicu pembelian ulang be
       assert.ok(!shift.orders.some(o => o.id.endsWith(":" + key)));
     }
   }
+});
+
+test("Giliran 4–7 mengenalkan delapan pengunjung, ID misi dan save lama tetap berlaku", () => {
+  const sim = simulation();
+  const { week } = sim.counterRun;
+  assert.equal(sim.guidedOrders(week),sim.tutorial);
+  for (let start=4; start<=17; start++) {
+    week.startedOn = start;
+    week.seed = start*50;
+    week.guides = sim.planGuides(week);
+    const queue = sim.counterRun.queue = sim.guidedOrders(week);
+    assert.equal(new Set(queue.map(o=>o.who)).size,8);
+    assert.deepEqual(sim.guidedOrders(JSON.parse(JSON.stringify(week))),queue);
+    for (const [i,order] of queue.entries()) {
+      const target = sim.tutorial[i];
+      sim.gameClock.day = start+Math.floor(i/2);
+      assert.equal(order.id,target.id);
+      assert.equal(order.agentPhone ?? order.product,target.agentPhone ?? target.product);
+      assert.ok(sim.shoppingCalendar(sim.gameClock.day)(order.who,order.from,order.until));
+      assert.equal(sim.activeBusinessShift().orders[i%2],order);
+    }
+  }
+});
+
+test("Kunjungan tanpa belanja punya waktu tersendiri dan keluhan selalu merujuk struk kemarin", () => {
+  const sim = simulation();
+  const { week,receipts } = sim.counterRun;
+  week.seed = 4321;
+  const seen = new Set();
+  for (let day=8; day<78; day++) {
+    sim.gameClock.day = day;
+    sim.startIndependentDay();
+    const shift = sim.activeBusinessShift();
+    const free = sim.shoppingCalendar(day);
+    const today = new Set();
+    let end = sim.morning;
+    for (const order of shift.orders) {
+      assert.ok(order.from>=end && !sim.isDrizzling(day,order.from));
+      end = order.until;
+      for (const id of [order.who,order.companion].filter(Boolean)) {
+        assert.ok(!today.has(id) && free(id,order.from,order.until),order.id);
+        today.add(id);
+      }
+      if (order.companion) seen.add("companion");
+      if (!order.encounter) {
+        receipts.push({customer:order.id,price:order.tender,profit:1000});
+        continue;
+      }
+      seen.add(order.encounter);
+      if (order.encounter==="complaint") {
+        const key = sim.readIndependentId(order.id).key;
+        assert.ok(receipts.some(r=>{
+          const prior = sim.readIndependentId(r.customer);
+          return prior.day===day-1 && "keluhan-"+prior.key===key;
+        }));
+      }
+      week.encounters[order.id]="helped";
+      assert.equal(sim.waitingAtCounter(order.who,order.from),undefined);
+    }
+    assert.equal(sim.dailySales(shift,receipts).profit,shift.orders.filter(o=>!o.encounter).length*1000);
+  }
+  assert.deepEqual([...seen].sort(),["chat","companion","complaint","price"]);
+});
+
+test("Cuaca, tanggal, reputasi dan pengeluaran mengubah peluang belanja", () => {
+  const sim = simulation();
+  const { week } = sim.counterRun;
+  assert.ok(sim.marketDay(12,week).rain);
+  assert.ok(sim.marketDay(13,week).weekend);
+  assert.ok(sim.marketDay(25,week).payday);
+  assert.ok(sim.marketDay(29,week).festive);
+  const visits = reputation=>sim.independentShift({...week,reputation},[],10).orders.length;
+  assert.ok(visits(90)>visits(10));
+  const limit = spent=>sim.spendingLimit(sim.roster.get("bayu"),25,sim.marketDay(25,week),spent);
+  assert.ok(limit(30000)<limit(0));
+  assert.equal(sim.shoppingCalendar(8)("dio",540,600),false);
+});
+
+test("Harga tawar khusus untuk satu pesanan dan titipan tidak ditawar lagi", () => {
+  const sim = simulation();
+  const run = sim.counterRun;
+  const order = sim.independentOrder(12,640,"layar");
+  const item = sim.products.find(p=>p.id===order.product);
+  assert.ok(sim.needsReply(order));
+  run.promises = {booking:{id:order.id,state:"held"}};
+  assert.ok(!sim.needsReply(order));
+  run.promises.booking = null;
+  run.week.deals = {[order.id]:"cut"};
+  assert.ok(!sim.needsReply(order));
+  assert.equal(sim.saleOffer(order,item).price,16000);
+  assert.equal(sim.saleOffer(sim.independentOrder(20,640,"layar"),item).price,18000);
+});
+
+test("Kedua barang dibayar bersama, tidak bisa mengambil unit terakhir titipan", () => {
+  const sim = simulation();
+  const run = sim.counterRun;
+  const order = sim.independentOrder(12,740,"paket-foto");
+  const item = sim.products.find(p=>p.id===order.product);
+  run.pair = {slot:0,id:order.extra};
+  run.picked = {slot:1,id:order.product};
+  run.displays = [run.pair,run.picked].map(p=>({id:p.id,quantity:1}));
+  run.stock = {[order.product]:1,[order.extra]:1};
+  const basket = sim.saleOffer(order,item);
+  assert.equal(basket.price,44000);
+  assert.equal(basket.cost,26500);
+  assert.ok(sim.basketReady(basket));
+  run.promises = {booking:{id:sim.independentOrder(12,940,"layar").id,state:"held"}};
+  assert.ok(!sim.basketReady(basket));
+  assert.equal(run.stock[order.extra],1);
+  run.promises.booking = null;
+  sim.removeDisplayedUnit = slot=>run.displays[slot]=null;
+  sim.consumeBasket();
+  assert.deepEqual(Object.values(run.stock),[0,0]);
+  assert.deepEqual(run.displays,[null,null]);
 });

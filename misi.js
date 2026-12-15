@@ -96,7 +96,7 @@ const missions = [
       const { freeShift, receipts } = counterRun;
       if (!freeShift) return [];
       const { sales, profit } = dailySales(freeShift, receipts);
-      const target = Math.min(3, freeShift.orders.length);
+      const target = Math.min(3, freeShift.orders.filter(o=>!o.encounter).length);
       return [[`Hari ini · ${sales.length} transaksi · Target ${target} · Laba ${rupiah(profit)}`, sales.length >= target]];
     },
   },
@@ -230,7 +230,7 @@ function missionCard(mission) {
         : receipts.filter(receipt => readIndependentId(receipt.customer)?.day === yesterday);
       const profit = sales.reduce((sum, receipt) => sum + receipt.profit, 0);
       const recap = document.createElement("p");
-      recap.textContent = `Kemarin · ${sales.length} transaksi, laba ${rupiah(profit)}. Hari ini kamu bisa tutup dan buka lagi. Warga pergi jika konter tutup saat mereka tiba.`;
+      recap.textContent = `${marketDay(gameClock.day,week).label} · Reputasi ${shopReputation()}/100. Kemarin · ${sales.length} transaksi, laba ${rupiah(profit)}. Hari ini kamu bisa tutup dan buka lagi. Warga pergi jika konter tutup saat mereka tiba.`;
       card.append(recap);
       const reminder = promiseReminder();
       if (reminder) {
@@ -241,17 +241,19 @@ function missionCard(mission) {
       }
       list.classList.add("counter-visits");
       for (const order of freeShift.orders) {
+        if (gameClock.minutes<order.from && counterRun.promises?.booking?.id!==order.id) continue;
         const sold = hasServed(order.id);
+        const result = week.encounters?.[order.id];
         const missed = week.skipped.includes(order.id) || gameClock.minutes >= order.until;
         const item = document.createElement("li");
-        const status = sold ? "Terjual" : missed ? "Terlewat" : gameClock.minutes >= order.from ? "Menunggu" : "Direncanakan";
+        const status = sold ? "Terjual" : result ? "Pamit" : missed ? "Terlewat" : gameClock.minutes >= order.from ? "Menunggu" : "Direncanakan";
         const time = document.createElement("time");
         time.textContent = formatGameTime(order.from);
         const label = document.createElement("span");
         label.textContent = `${order.name} · ${independentItem(order)}`;
         const state = document.createElement("small");
         state.textContent = status;
-        item.dataset.visit = sold ? "sold" : missed ? "missed" : "upcoming";
+        item.dataset.visit = sold || result ? "sold" : missed ? "missed" : "upcoming";
         item.append(time, label, state);
         list.append(item);
       }

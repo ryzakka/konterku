@@ -75,6 +75,45 @@ const businessWeek = [
 ];
 const weekOrders = businessWeek.flatMap(shift => shift.orders);
 
+// Jenis latihan dan ID misi tetap sama. Simpan pilihan warga agar tidak diundi ulang.
+function planGuides(week) {
+  const rand = marketRandom(week.startedOn,week.seed);
+  const used = new Set(["nara","rafi","bu-tatik"]);
+  return weekOrders.map((target,index) => {
+    const day = week.startedOn + Math.floor(index/2);
+    const weekday = (day-1)%7+1;
+    const free = shoppingCalendar(day);
+    const matches = needKeys.filter(key => {
+      const need = counterNeeds[key];
+      // Reza bisa membeli voucher sebelum sekolah anak-anak selesai.
+      if (need.who === "reza" && target.product !== "voucher-gim") return false;
+      if (used.has(need.who) || need.extra || need.companion || need.alternative ||
+          (need.days && !need.days.includes(weekday))) return false;
+      return target.agentPhone ? need.agentPhone === target.agentPhone : need.product === target.product;
+    });
+    const start = index%2 ? 780 : 450;
+    const offset = rand(24);
+    for (let i=0; i<24; i++) {
+      const from = start + (offset+i)%24*5;
+      const choices = matches.filter(key => free(counterNeeds[key].who,from,from+120));
+      if (!choices.length) continue;
+      const key = choices[rand(choices.length)];
+      used.add(counterNeeds[key].who);
+      return independentOrder(day,from,key).id;
+    }
+    return null;
+  });
+}
+
+function guidedOrders(week) {
+  if (!week.guides) return weekOrders;
+  return weekOrders.map((target,i) => {
+    const visit = readIndependentId(week.guides[i]);
+    if (!visit || visit.day !== week.startedOn+Math.floor(i/2) || counterNeeds[visit.key].byRequest) return target;
+    return {...independentOrder(visit.day,visit.from,visit.key),id:target.id,until:visit.from+120,bargain:0};
+  });
+}
+
 function thirdShiftComplete(receipts, thirdDay) {
   return Boolean(thirdDay && thirdDayOrders.every((order, index) =>
     receipts[thirdDay.startIndex + index]?.customer === order.id));
@@ -90,15 +129,23 @@ function restoreBusinessWeek(saved, receipts, day, thirdDay, queue) {
     ? weekOrders.filter(order => saved.skipped.includes(order.id) &&
         !receipts.some(receipt => receipt?.customer === order.id)).map(order => order.id)
     : [];
-  return { startedOn, startIndex, skipped };
+  const seed = Number.isSafeInteger(saved.seed) ? saved.seed : 0;
+  const reputation = Number.isInteger(saved.reputation) ? Math.min(100,Math.max(0,saved.reputation)) : 50;
+  const guides = Array.isArray(saved.guides) && saved.guides.length === weekOrders.length ? saved.guides : null;
+  return { startedOn, startIndex, skipped, seed, reputation, guides, encounters:{}, deals:{} };
 }
 
 function activeBusinessShift() {
   const { week } = counterRun;
-  return counterRun.freeShift ?? (week ? businessWeek[gameClock.day - week.startedOn] : undefined);
+  if (!week || counterRun.freeShift) return counterRun.freeShift;
+  const index = gameClock.day - week.startedOn;
+  const shift = businessWeek[index];
+  if (!shift || !week.guides) return shift;
+  const first = week.startIndex + index*2;
+  return {...shift,orders:counterRun.queue.slice(first,first+shift.orders.length)};
 }
 
 function nextBusinessCustomer() {
   return activeBusinessShift()?.orders.find(order => gameClock.minutes < order.until &&
-    !counterRun.week.skipped.includes(order.id) && !counterRun.receipts.some(receipt => receipt.customer === order.id));
+    !counterRun.week.encounters?.[order.id] && !counterRun.week.skipped.includes(order.id) && !counterRun.receipts.some(receipt => receipt.customer === order.id));
 }

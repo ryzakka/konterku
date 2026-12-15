@@ -1,9 +1,3 @@
-// Cuaca tetap sama saat memuat ulang hari yang sama.
-function isDrizzling(day, minutes) {
-  const start = day % 2 ? 14 * 60 : 16 * 60;
-  return (day % 5 === 2 || day % 7 === 5) && minutes >= start && minutes < start + 48;
-}
-
 function drawRain(ctx, cameraX, width, time) {
   if (!scene.sky.aset.startsWith("langit-") || !isDrizzling(gameClock.day,gameClock.minutes)) return;
   ctx.save();

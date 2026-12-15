@@ -152,3 +152,15 @@ const gatherings = [
 function neighborhoodGathering(day) {
   return gatherings[(day + 2) % gatherings.length];
 }
+// Cuaca tetap sama saat memuat ulang hari yang sama.
+function isDrizzling(day, minutes) {
+  const start = day % 2 ? 14 * 60 : 16 * 60;
+  return (day % 5 === 2 || day % 7 === 5) && minutes >= start && minutes < start + 48;
+}
+
+
+// Jendela yang sama dipakai untuk merencanakan kencan dan kunjungan belanja.
+function privateHours(visits) {
+  return [[1095,1170],[1140,1170],[1260,1280]]
+    .find(([start,end])=>!visits.some(v=>v.from<end && v.until>start));
+}
