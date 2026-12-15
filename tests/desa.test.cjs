@@ -68,3 +68,15 @@ test("Ketiga pertemuan sore mempertemukan dua warga berdekatan sepanjang siklus 
     assert.ok(Math.abs(pair[0].x - pair[1].x) <= 150, hint);
   }
 });
+
+test("Ridwan bisa ditemui setiap pagi dan di balai hanya pada Jumat dan Minggu sore", () => {
+  const c = neighborhood();
+  for (let day = 1; day <= 7; day++) {
+    const atKost = c.find("ustaz-ridwan",day,390);
+    assert.equal(atKost.where,"depan-konter");
+    assert.equal(c.find("ustaz-ridwan",day,509).x,atKost.x);
+    assert.equal(c.list.filter(r=>c.find(r.id,day,425)?.x===atKost.x).length,1);
+    const balai = c.find("ustaz-ridwan",day,975);
+    assert.equal(balai?.where === "jalan-melati" && !balai.travel,[5,7].includes(day));
+  }
+});

@@ -368,3 +368,31 @@
     top:calc(72dvh - min(110vw,68dvh));
   }
 }
+
+/* Kartu Ridwan tetap menyatu dengan bidang percakapan. */
+#cinematic-answers:has(.letter-card), .letter-samples {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:clamp(6px,2vw,16px);
+}
+#cinematic-answers:has(.letter-card) button:not(.letter-card) {grid-column:1/-1}
+#cinematic-answers .letter-card, .letter-samples span {
+  display:grid;
+  place-items:center;
+  align-content:center;
+  background:linear-gradient(165deg,#fffae7,#ecd8b4);
+  color:#193d35;
+  border:1px solid #e6bc73;
+  border-radius:6px;
+  padding:4px 2px 7px;
+  box-shadow:inset 0 0 0 3px #fff6d7, inset 0 0 0 4px #c5995866;
+}
+#cinematic-answers button.letter-card, .letter-samples b {
+  font:400 clamp(2.35rem,7dvh,3.5rem)/1.65 "Noto Naskh Arabic","Geeza Pro","Times New Roman",serif;
+  letter-spacing:0;
+}
+#cinematic-answers button.letter-card::before { content:none }
+#cinematic-answers button.letter-card:is(:hover,:focus-visible) {
+  color:#1e4537; background:#fff7da; outline:2px solid #ebc677; outline-offset:2px;
+}
+.letter-samples { margin:4px 0; font:600 1rem/1.5 system-ui; }

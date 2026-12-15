@@ -207,6 +207,10 @@ function renderDialogueAnswers(group, choices, onSelect) {
     button.className = "hud-button";
     button.type = "button";
     button.textContent = choice.label;
+    if (choice.glyph) {
+      button.lang = "ar";
+      button.classList.add("letter-card");
+    }
     button.addEventListener("click", () => onSelect(id, choice));
     return button;
   }));
@@ -228,6 +232,10 @@ function openResidentDialog() {
   }
   if (resident.id === "nara" && scene.id === field && !visit.social && photoInvitation()) {
     openPhotoScene();
+    return;
+  }
+  if (resident.id === "ustaz-ridwan") {
+    openResidentCinematic(target, ridwanConversation());
     return;
   }
   const event = personalEncounter(resident.id, visit);

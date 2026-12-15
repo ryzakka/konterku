@@ -16,6 +16,8 @@ function enterVillage(save) {
   const data = save?.village;
   const past = value => Number.isSafeInteger(value) && value > 0 && value <= gameClock.day ? value : 0;
   village = {
+    study: restoreStudy(data?.study),
+    garden: restoreGarden(data?.garden),
     actions: Object.fromEntries(Object.entries(data?.actions ?? {}).filter(([,day]) => past(day))),
     pots: ["player","gilang"].includes(data?.pots) ? data.pots : null,
     potDay: past(data?.potDay), outing: restoreOuting(data?.outing),
@@ -47,6 +49,9 @@ function morningNote() {
   const social = giftProgress.social;
   const plan = social.date ?? social.visit;
   if (plan) return "Janji dengan " + personName(plan.id) + " · " + meetingLabel(meetingSlot(plan, plan === social.visit));
+  if (village.actions.bookParcel && [3,6].includes((gameClock.day-1)%7+1)) return "Hari ini Maryam di balai Jalan Melati pukul 14.00–17.00. Jangan lupa buku titipan Ustaz Ridwan.";
+  if (village.garden.stage > 1 && village.garden.stage < 4 && village.garden.watered !== gameClock.day && gameClock.minutes < 720) return "Cek melati di bawah jendela kost. Kata Bu Ratmi, siram sebelum tengah hari.";
+  if (village.study.step && gameClock.minutes < 510) return "Masih ada kartu hijaiyah yang belum selesai. Ustaz Ridwan ada di antara kost dan konter sampai pukul 08.30.";
   if (!missionProgress.counterOpened) return "Kunci konter sudah di tas. Keluar lewat pintu kiri, lalu jalan ke kanan sampai ketemu papan Konter Pulsa.";
   if (missionProgress.breadRequest === "accepted") return "Roti mentega untuk Bu Tatik. Salsa biasanya menutup toko rotinya jam empat sore.";
   return ["Pak Harun menyapu dekat gang pagi-pagi. Katanya Rafi juga sering lewat sana.",
@@ -134,7 +139,7 @@ sideActions.desa = activity => activity.run();
 
 function villageExit() {
   const where = scene.id;
-  const shared = walkAction() || potAction();
+  const shared = walkAction() || potAction() || neighborhoodActivity(where);
   if (shared) return shared;
   if (where === "rumah-pemain" && guestWaiting(giftProgress.social.partner) && player.x >= 94 && player.x < 175) {
     const id = giftProgress.social.partner;
@@ -236,12 +241,15 @@ function standAction(stand) {
 function carriedGoods() {
   const goods = { belanjaBag: "Air mineral", pasarBag: "Pisang", kadoBag: "Pita kado" };
   return Object.keys(goods).filter(key => village.actions?.[key]).map(key => goods[key])
+    .concat(activityGoods())
     .concat(village.ticket === gameClock.day ? ["Tiket film malam ini"] : []);
 }
 
 function localConversation({ resident, visit }) {
   const { id } = resident;
   if (visit.travel || visit.counterStop) return;
+  const activity = neighborConversation(id);
+  if (activity) return activity;
   if (id === "bu-tatik" && scene.id === melati) return breadConversation();
   if (visit.meet) return meetNeighbors(id, visit);
   if (id === "salsa" && missionProgress.breadRequest === "accepted") return {
@@ -416,6 +424,10 @@ function helloOnStreet(id, visit) {
   if (id === "bu-tatik" && scene.id === melati && breadConversation()) return hasRequestBread() ? "Wangi roti, ya?" : "Nak, bisa titip sesuatu?";
   if (id === "nara" && scene.id === flowerPorch && !village.pots && gameClock.minutes < 490 && village.actions.carryPot !== gameClock.day) return "Aduh, berat juga…";
   if (id === "nara" && scene.id === field && lanternStory === "invited") return "Bisa bantu sebentar?";
+  if (id === "ustaz-ridwan") return village.study?.route === "letters" ? "Masih ingat kartu kita?" : "Selamat datang, tetangga!";
+  if (id === "bu-ratmi" && !village.garden?.stage) return "Mau bibit melati?";
+  if (id === "maryam") return village.actions?.bookParcel ? "Buku dari Pak Ridwan, ya?" : "Ada cerita baru!";
+  if (id === "nenek-sari" && !village.actions?.spices) return "Bantu Nenek sebentar, Nak.";
   if (id === "pak-harun" && gameClock.minutes < 420) return "Sudah bangun, Nak?";
   if (id === "salsa" && hasServed("bu-tatik") && missionProgress.breadRequest === "available") return "Bu Tatik titip roti lagi?";
   if (id === "bu-tatik" && scene.id === warung && hasServed(id) && missionProgress.breadRequest === "available") return "Nanti sore mampir ke balai, ya.";

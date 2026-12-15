@@ -78,7 +78,7 @@ const residents = [
     visits: [visit(ronda, 890, 19, 23)] },
   { id: "ustaz-ridwan", name: "Ustaz Ridwan", portrait: 37, line: "Agenda warga sudah saya tempel di balai. Nanti sore boleh mampir.",
     reply: ["Agendanya mulai jam berapa?", "Sehabis Asar. Kalau datang sedikit lebih awal, kursinya masih banyak."],
-    visits: [visit(melati, 4620, 15, 18, { days: [5, 7] })] },
+    visits: [visit(gang, 963, 6.5, 8.5, { fixed:true, left:true }), visit(melati, 4620, 15, 18, { days: [5, 7] })] },
   { id: "nenek-sari", name: "Nenek Sari", portrait: 13, line: "Bumbu segarnya baru datang. Yang sebelah sini untuk Bu Tatik.",
     reply: ["Bumbu apa yang baru datang, Nek?", "Kunyit dan daun jeruk. Aromanya masih tajam."],
     visits: [visit(mainStreet, 4140, 7, 11)] },

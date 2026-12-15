@@ -167,6 +167,19 @@ function showCinematicAnswers() {
     });
   }
   cinematicLine.parentElement.scrollTop = 0;
+  if (conversation.examples) {
+    const row = document.createElement("div");
+    row.className = "letter-samples";
+    for (const [glyph,name] of conversation.examples) {
+      const card = document.createElement("span");
+      const symbol = document.createElement("b");
+      symbol.lang = "ar";
+      symbol.textContent = glyph;
+      card.append(symbol,name);
+      row.append(card);
+    }
+    cinematicAnswers.prepend(row);
+  }
   cinematicAnswers.querySelector("button").focus({ preventScroll: true });
 }
 
