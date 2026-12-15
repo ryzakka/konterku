@@ -56,6 +56,7 @@
   <script src="kalender.js" defer></script>
   <script src="harian.js" defer></script>
   <script src="suasana.js" defer></script>
+  <script src="uji-coba.js" defer></script>
 </head>
 <body class="play-page">
   <div hidden>
@@ -92,7 +93,7 @@
             Mulai
           </button>
         </div>
-        <small class="game-version">Versi 0.1.1</small>
+        <button class="game-version" type="button" id="game-version" aria-haspopup="dialog">Versi 0.1.2</button>
       </section>
       <section id="save-menu" aria-labelledby="save-title" hidden>
         <h2 id="save-title" tabindex="-1">Pilih simpanan</h2>
@@ -147,6 +148,32 @@
       <p id="load-status" role="status">Memuat lingkungan…</p>
     </div>
   </section>
+
+  <dialog id="trial-menu" aria-labelledby="trial-title" aria-describedby="trial-note">
+    <form id="trial-form">
+      <header>
+        <h2 id="trial-title">Uji coba</h2>
+        <p id="trial-note">Setiap adegan dimulai dari awal. Slot 1 dan 2 tetap aman.</p>
+      </header>
+      <fieldset>
+        <legend class="visually-hidden">Karakter</legend>
+        <label><input type="radio" name="hero" value="alya" checked><span class="selection-portrait"><img src="assets/warga/potret/78.webp" alt=""></span>Alya</label>
+        <label><input type="radio" name="hero" value="arga"><span class="selection-portrait"><img src="assets/warga/potret/77.webp" alt=""></span>Arga</label>
+      </fieldset>
+      <label>Adegan<select id="trial-scene" autofocus></select></label>
+      <label hidden>Bersama<select id="trial-person"></select></label>
+      <label>Lokasi<select id="trial-place"></select></label>
+      <div class="trial-clock">
+        <label>Hari ke<input id="trial-day" type="number" inputmode="numeric" min="1" max="360" value="1" required></label>
+        <label>Jam<input id="trial-time" type="time" min="06:30" max="23:00" value="08:00" required></label>
+      </div>
+      <p id="trial-preview" role="status"></p>
+      <footer>
+        <button type="button" id="trial-cancel">Batal</button>
+        <button type="submit" class="primary" id="trial-start" disabled>Masuk adegan</button>
+      </footer>
+    </form>
+  </dialog>
 
   <dialog id="erase-dialog" aria-labelledby="erase-title" aria-describedby="erase-description">
     <h2 id="erase-title"></h2>
@@ -562,6 +589,7 @@
     <h2 id="pause-title">Jeda</h2>
     <button type="button" class="primary" id="resume" autofocus>Lanjut jalan</button>
     <button type="button" class="hud-button" id="resident-wait">Tunggu 1 jam</button>
+    <button type="button" class="hud-button" id="change-trial" aria-haspopup="dialog">Pilih ulang adegan</button>
     <button type="button" class="hud-button" id="return-title">Kembali ke judul</button>
     <label class="pause-motion"><input type="checkbox" id="suara-desa" checked> Suara lingkungan</label>
     <label class="pause-motion"><img class="ui-icon" src="assets/ui/icons/24/pengaturan.png" alt=""><input id="ambient" type="checkbox" checked> Animasi lingkungan</label>

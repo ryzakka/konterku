@@ -1157,9 +1157,10 @@ function parseShiftSave(value) {
 }
 
 function saveShift() {
-  if (!playing || activeSaveSlot === null) return;
+  if (!playing) return;
   refreshGlance();
   updateMissionTracker();
+  if (activeSaveSlot === null) return;
   const { cash, float, stock, receipts, warrantyIndex, restockSpent, displays, drawer, secondDay, thirdDay,
     week, closedOn, rafiMissedOn, rafiMemory } = counterRun;
   try {

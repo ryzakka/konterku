@@ -141,7 +141,7 @@ document.querySelector("#confirm-erase").addEventListener("click", () => {
 window.addEventListener("storage", event => {
   if (event.key !== null && ![shiftSaveKey, slotKey(1), slotKey(2)].includes(event.key)) return;
   if (!saveMenu.hidden && !eraseDialog.open) renderSaveSlots();
-  if (playing && inspectSlot(activeSaveSlot) !== lastSlotValue) {
+  if (playing && activeSaveSlot !== null && inspectSlot(activeSaveSlot) !== lastSlotValue) {
     villageNotice("Slot berubah di tab lain. Penyimpanan dijeda. Buka ulang slot dari beranda.");
   }
 });
@@ -154,10 +154,31 @@ function enterNeighborhood() {
   reset();
   portrait.src = portraits[player.character];
   playing = true;
+  document.body.classList.toggle("trial-mode", activeSaveSlot === null);
   titleScreen.hidden = true;
   gameScreen.hidden = false;
   pauseSideWalk(false);
   world.focus();
+}
+
+function startFreshGame(day = 1) {
+  setGameTime(day);
+  enterNeighborhood();
+  resetCounter();
+  restoreLanternProgress();
+  restoreGiftProgress();
+  restoreMissionProgress();
+  enterVillage();
+}
+
+function startTrial(character, day) {
+  // Lepas slot sebelum reset, termasuk jika pemain batal membuat simpanan baru.
+  pauseMenu.close();
+  playing = false;
+  activeSaveSlot = null;
+  lastSlotValue = null;
+  characterButtons.find(button => button.dataset.character === character).click();
+  startFreshGame(day);
 }
 
 startButton.addEventListener("click", () => {
@@ -166,13 +187,7 @@ startButton.addEventListener("click", () => {
     openSaveMenu();
     return;
   }
-  setGameTime(1);
-  enterNeighborhood();
-  resetCounter();
-  restoreLanternProgress();
-  restoreGiftProgress();
-  restoreMissionProgress();
-  enterVillage();
+  startFreshGame();
   saveShift();
 });
 
@@ -241,6 +256,7 @@ document.querySelector("#map-close").addEventListener("click", () => resumeWalk(
 document.querySelector("#return-title").addEventListener("click", () => {
   saveShift();
   playing = false;
+  document.body.classList.remove("trial-mode");
   pauseMenu.close();
   gameScreen.hidden = true;
   activeSaveSlot = null;

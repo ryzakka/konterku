@@ -251,6 +251,8 @@
   font-size:clamp(1.1rem,1.65vw,1.5rem); letter-spacing:.035em;
 }
 .game-version {
+  min-height:44px; padding:0 6px; border:0; background:none;
+  touch-action:manipulation; -webkit-touch-callout:none; -webkit-user-select:none; user-select:none;
   position:absolute; right:var(--ui-right); bottom:var(--ui-bottom);
   font-size:.8rem; letter-spacing:.07em; color:#fff1cd; text-shadow:0 1px 4px #051715;
 }
@@ -417,4 +419,53 @@
 @media (prefers-reduced-motion:no-preference) {
   #passing-greeting { animation:street-hello .2s ease-out; }
   @keyframes street-hello { from { opacity:0; translate:0 5px; } }
+}
+
+/* Uji coba */
+.game-version.waking { color:#fff; text-shadow:0 0 9px #ffc776; }
+.play-page:not(.trial-mode) #change-trial { display:none; }
+.trial-mode [data-game-day]::before { content:"Uji · "; color:var(--gold); }
+#trial-menu {
+  width:min(440px,100% - 24px); padding:clamp(16px,3vw,26px);
+  background:linear-gradient(155deg,#294b40,#102921); border-color:#efd29099;
+}
+#trial-form { margin:0; display:grid; gap:15px; grid-template-columns:minmax(0,1fr); }
+#trial-title { font:500 1.85rem Georgia,serif; margin:0 0 4px; color:#ffdfa1; }
+#trial-form p { margin:0; font-size:.87rem; line-height:1.4; }
+#trial-note { color:#d2dfd3; }
+#trial-form :is(fieldset,footer,.trial-clock) {
+  display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin:0; padding:0; border:0; min-width:0;
+}
+#trial-form label { display:grid; gap:5px; font-size:.86rem; color:var(--sage); min-width:0; }
+#trial-form :is(select,input:not([type=radio])), #trial-form fieldset label {
+  font:inherit; font-size:1rem; color:#fff4de; background:#102821;
+  border:1px solid #9ebba477; border-radius:8px; padding:0 10px; width:100%; min-width:0; height:44px;
+}
+#trial-form fieldset label {
+  position:relative; display:flex; align-items:center; justify-content:center;
+  gap:10px; cursor:pointer; height:52px; overflow:hidden;
+}
+#trial-form fieldset input { position:absolute; opacity:0; }
+#trial-form .selection-portrait { height:100%; width:44px; background:none; }
+#trial-form fieldset label:has(:checked) { background:#466145; border-color:var(--gold); color:#ffdfa1; }
+#trial-form fieldset label:has(:focus-visible) { outline:2px solid var(--gold); outline-offset:2px; }
+#trial-form :checked + span img { transform:translateX(-75%); }
+#trial-preview { color:var(--gold); }
+#trial-cancel { background:none; border:1px solid var(--edge); color:var(--cream); }
+@media (min-width:540px) and (max-height:540px) {
+  #trial-menu { width:min(700px,100% - 24px); padding:14px 18px; }
+  #trial-form { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px 18px; align-items:center; }
+  #trial-form header, #trial-preview { grid-column:1; }
+  #trial-form fieldset, #trial-form footer { grid-column:2; }
+  #trial-form .trial-clock { grid-column:1; }
+  #trial-form:has(.trial-clock:not([hidden])) #trial-preview { grid-row:4; }
+  #trial-form:has(.trial-clock:not([hidden])) footer { grid-row:3; align-self:end; }
+  #trial-title { font-size:1.4rem; }
+}
+@media (min-width:540px) and (max-height:350px) {
+  #trial-menu { padding:8px 12px; }
+  #trial-form { gap:6px 12px; }
+  #trial-form p { font-size:.8rem; }
+  #trial-form footer { grid-template-columns:2fr 3fr; }
+  #trial-form button { padding:8px; font-size:.9rem; }
 }

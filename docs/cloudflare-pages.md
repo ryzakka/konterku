@@ -36,3 +36,13 @@ Beranda langsung memuat gim. Halaman lama `mainkan.html`, `denah.html` dan
 Gunakan alamat produksi yang sama saat melanjutkan permainan. Simpanan tersimpan
 di peramban untuk masing-masing alamat situs. Localhost dan URL pratinjau memiliki
 simpanan terpisah dari https://konterku.pages.dev/.
+
+## Masuk ke adegan untuk pengujian
+
+Di beranda, ketuk atau klik tulisan **Versi** di kanan bawah lima kali dalam empat detik. Pilih Alya atau Arga lalu pilih adegan. **Jelajah bebas** menerima lokasi, hari 1–360 dan jam 06:30–23:00. Hari menentukan kalender dan jadwal warga. Progres usaha dimulai dari awal, tanpa menyimulasikan hari sebelumnya.
+
+Adegan khusus menyiapkan kondisi cerita sementara. Misalnya, **Janji kencan** menempatkan pemain di dekat pasangan yang dipilih. Sapa dia untuk memulai. **Nara cemburu soal bunga** langsung membuka percakapan di lapangan.
+
+Penanda **Uji** muncul di dekat jam. Gunakan **Jeda → Pilih ulang adegan** untuk memulai sesi baru atau **Jeda → Kembali ke judul** untuk keluar. Dari konter, kembali ke gang dahulu. Mengganti adegan lewat Jeda, keluar atau memuat ulang halaman menghapus progres uji. Kedua slot permainan tetap terpisah.
+
+Untuk memeriksa pemisahan slot secara otomatis, jalankan `node scripts/cek-uji-coba.cjs` saat hasil build tersedia di port 3000. Pemeriksaan opsional ini memakai Playwright dan Chromium dalam profil sementara. Variabel `CHROMIUM_PATH` dapat menunjuk ke Chromium lokal.
