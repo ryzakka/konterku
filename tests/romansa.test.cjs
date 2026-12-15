@@ -353,7 +353,7 @@ test("Momen jalan tidak membuka pose privat, termasuk pada simpanan versi lama",
 });
 
 test("Undangan kost hanya untuk pasangan lima hati yang sedang bebas", () => {
-  for (const id of ["bayu", "gilang", "yusuf"]) {
+  for (const id of ["bayu", "gilang", "yusuf", "bima", "mas-fikri"]) {
     const c = sim();
     c.gameClock.minutes = 1170;
     c.changeRomance(id, 5);
@@ -385,7 +385,7 @@ test("Undangan kost hanya untuk pasangan lima hati yang sedang bebas", () => {
 });
 
 test("Menunda bebas penalti, ingatan besok mengikuti pilihan dan bertahan setelah reload", () => {
-  for (const id of ["bayu", "gilang", "yusuf"]) for (const choice of [0,1]) {
+  for (const id of ["bayu", "gilang", "yusuf", "bima", "mas-fikri"]) for (const choice of [0,1]) {
     const c = sim(choice ? "arga" : "alya");
     c.gameClock.minutes = 1190;
     c.social().partner = id;
@@ -562,4 +562,124 @@ test("Memilih genggaman langsung menyimpan pesan Bayu yang berbeda tanpa mengura
   c.reload();
   assert.match(c.eveningMemory("bayu"), /gemetar/);
   assert.equal(c.romanceLevel("bayu"), 5);
+});
+
+test("Mas Fikri mengingat pilihan di gang, termasuk saat langsung pulang", () => {
+  const c = sim();
+  const id = "mas-fikri";
+  c.gameClock.minutes = 1175;
+  c.social().partner = id;
+  c.changeRomance(id, 5);
+  const { encore, recall } = c.eveningInvitation(id);
+  const outcomes = [];
+  assert.equal(encore[0].art, "sudut");
+  for (const [index, part] of encore.entries()) {
+    assert.ok(fs.statSync(path.join(__dirname, "../assets/cerita", id, part.art + ".webp")).size);
+    if (part.alternate) {
+      const target = encore.findIndex(next => (next.id ?? next.art) === part.alternate);
+      assert.ok(target > index);
+      assert.equal(encore[target].art, "pulang");
+      assert.equal(target, encore.length - 1);
+    }
+    if (part.no) {
+      assert.ok(part.alternate || part.reply);
+      outcomes.push(part.alternateOutcome);
+    }
+    if (part.outcome != null) outcomes.push(part.outcome);
+  }
+  assert.deepEqual(outcomes, [0, 1, 2, 3, 4, 5]);
+  assert.equal(new Set(recall).size, outcomes.length);
+  for (const choice of outcomes) {
+    c.recordEvening(id, choice);
+    c.reload();
+    c.gameClock.day++;
+    assert.equal(c.eveningMemory(id), recall[choice]);
+    assert.equal(c.romanceLevel(id), 5);
+  }
+});
+
+test("Bima datang dengan seragam latihan dan mengingat setiap akhir kunjungan", () => {
+  const c = sim("arga");
+  c.gameClock.minutes = 1175;
+  c.social().partner = "bima";
+  c.changeRomance("bima", 5);
+  const { portrait, encore, recall } = c.eveningInvitation("bima");
+  assert.equal(portrait, 62);
+  assert.equal(encore[0].art, "jersey");
+  const folder = path.join(__dirname, "../assets/cerita/bima");
+  const outcomes = new Set([0]);
+  for (const [index, part] of encore.entries()) {
+    assert.ok(fs.statSync(path.join(folder, part.art + ".webp")).size);
+    if (part.alternate) assert.ok(encore.findIndex(next => next.art === part.alternate) > index);
+    if (part.outcome != null) outcomes.add(part.outcome);
+    if (part.alternateOutcome != null) outcomes.add(part.alternateOutcome);
+  }
+  assert.deepEqual(outcomes, new Set([0, 1, 2, 3, 4, 5]));
+  assert.equal(new Set(recall).size, outcomes.size);
+  for (const choice of outcomes) {
+    c.recordEvening("bima", choice);
+    c.reload();
+    assert.equal(c.eveningInvitation("bima"), null);
+    c.gameClock.day++;
+    assert.equal(c.eveningMemory("bima"), recall[choice]);
+    assert.equal(c.romanceLevel("bima"), 5);
+  }
+});
+
+test("Surat Yusuf bercabang ke ilustrasi dan ingatan pagi sesuai pilihan", () => {
+  const c = sim("arga");
+  c.gameClock.minutes = 1175;
+  c.social().partner = "yusuf";
+  c.changeRomance("yusuf", 5);
+  const { askAt, encoreAt, encore, recall } = c.eveningInvitation("yusuf");
+  assert.equal(encoreAt, askAt + 1);
+  assert.equal(encore[0].art, "seragam");
+  const outcomes = new Set([0, 1]);
+  for (const [index, part] of encore.entries()) {
+    assert.ok(fs.statSync(path.join(__dirname, "../assets/cerita/yusuf", part.art + ".webp")).size);
+    if (part.alternate) {
+      const target = encore.findIndex(beat => (beat.id ?? beat.art) === part.alternate);
+      assert.ok(target > index, part.alternate);
+      assert.ok(encore[target].end || target === encore.length - 1);
+      outcomes.add(part.alternateOutcome);
+    }
+    if (part.outcome != null) outcomes.add(part.outcome);
+  }
+  assert.deepEqual(outcomes, new Set([0, 1, 2, 3, 4, 5]));
+  assert.equal(new Set(recall).size, outcomes.size);
+  for (const choice of outcomes) {
+    c.recordEvening("yusuf", choice);
+    c.gameClock.day++;
+    c.reload();
+    assert.equal(c.eveningMemory("yusuf"), recall[choice]);
+    assert.equal(c.romanceLevel("yusuf"), 5);
+  }
+});
+
+test("Pilihan malam Gilang memiliki ilustrasi dan pesan pagi yang bertahan setelah dimuat ulang", () => {
+  const c = sim("alya");
+  c.gameClock.minutes = 1175;
+  c.social().partner = "gilang";
+  c.changeRomance("gilang", 5);
+  const { encore, recall } = c.eveningInvitation("gilang");
+  const outcomes = new Set([1]); // Genggaman tangan sebelum masuk ke ilustrasi penuh.
+  for (const [index, part] of encore.entries()) {
+    assert.ok(fs.statSync(path.join(__dirname, "../assets/cerita/gilang", part.art + ".webp")).size);
+    if (part.alternate) assert.ok(encore.findIndex(next => next.art === part.alternate) > index);
+    if (part.outcome != null) outcomes.add(part.outcome);
+    if (part.alternateOutcome != null) outcomes.add(part.alternateOutcome);
+  }
+  assert.equal(encore.find(part => part.lightsOff).art, "redup");
+  assert.deepEqual(outcomes, new Set([0, 1, 2, 3, 4, 5]));
+  assert.equal(new Set(recall).size, outcomes.size);
+  assert.match(recall[2], /kecupan semalam/);
+  for (const choice of outcomes) {
+    c.recordEvening("gilang", choice);
+    c.reload();
+    assert.equal(c.eveningInvitation("gilang"), null);
+    c.gameClock.day++;
+    c.reload();
+    assert.equal(c.eveningMemory("gilang"), recall[choice]);
+    assert.equal(c.romanceLevel("gilang"), 5);
+  }
 });

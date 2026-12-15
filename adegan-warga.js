@@ -204,6 +204,7 @@ residentCinematic.addEventListener("close", () => {
   const afterClose = cinematic.afterClose;
   cinematic.moment?.music?.pause();
   delete residentCinematic.dataset.still;
+  delete residentCinematic.dataset.stillDimmed;
   residentCinematic.querySelector(".cinematic-still")?.remove();
   delete residentCinematic.dataset.moment;
   cinematicSheet.parentElement.querySelector(".moment-sheet")?.remove();
@@ -221,6 +222,11 @@ function startResidentMoment(story) {
     closeCinematic();
     return;
   }
+  cinematicGift.hidden = true;
+  if (privateVisit && !story.beats) {
+    cinematic.moment = { story, choice: 0 };
+    return showEveningStill(cinematic, 0);
+  }
   const sheets = new Map();
   for (const [name] of story.beats) {
     if (sheets.has(name)) continue;
@@ -235,7 +241,6 @@ function startResidentMoment(story) {
     music.volume = .42;
     music.play().catch(() => {}); // Dialog tetap berjalan jika suara diblokir.
   }
-  cinematicGift.hidden = true;
   advanceResidentMoment();
 }
 
@@ -243,7 +248,9 @@ async function advanceResidentMoment() {
   const active = cinematic;
   const state = active.moment;
   const { step, story, sheets } = state;
-  if (step === story.beats.length && story.encore) return showEveningStill(active, 0);
+  if (story.encore && state.choice === 0 && step === (story.encoreAt ?? story.beats.length)) {
+    return showEveningStill(active, 0);
+  }
   const [name, frame, text] = story.beats[step];
   residentCinematic.dataset.beat = "loading";
   cinematicAnswers.hidden = true;
@@ -310,7 +317,7 @@ async function showEveningStill(active, index) {
   image.src = `assets/cerita/${active.resident}/${part.art}.webp`;
   const ready = await image.decode().then(() => true, () => false);
   if (!current()) return;
-  const last = index === story.encore.length - 1;
+  const last = part.end || index === story.encore.length - 1;
   if (part.lightsOff && active.moment.music) {
     const music = active.moment.music;
     const start = performance.now();
@@ -333,6 +340,7 @@ async function showEveningStill(active, index) {
     stage.querySelector(".cinematic-still")?.remove();
     stage.append(image);
     residentCinematic.dataset.still = part.art;
+    if (part.lightsOff) residentCinematic.dataset.stillDimmed = "";
     if (!motionPreference.matches) {
       (part.lightsOff ? stage : image).animate([{opacity:0}, {opacity:1}], part.lightsOff ? 780 : 420);
     }
@@ -366,8 +374,9 @@ async function showEveningStill(active, index) {
       showEveningStill(active, index + 1);
     } else if (part.alternate) {
       active.moment.outcome = part.alternateOutcome;
-      showEveningStill(active, story.encore.findIndex(beat => beat.art === part.alternate));
-    } else finish(choice, part.reply);
+      const target = story.encore.findIndex(beat => (beat.id ?? beat.art) === part.alternate);
+      showEveningStill(active, target);
+    } else finish(part.alternateOutcome ?? choice, part.reply);
   });
   cinematicAnswers.querySelector("button").focus({ preventScroll:true });
 }

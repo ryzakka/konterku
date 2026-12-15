@@ -248,7 +248,7 @@ function welcomeGuest(id, x) {
   const story = eveningInvitation(id);
   if (!story || !guestWaiting(id) || scene.id !== "rumah-pemain") return;
   openResidentCinematic({
-    resident: counterResidents.get(id), visit: { social: "evening", name: "Kost pemain" }, x,
+    resident: counterResidents.get(id), visit: { social: "evening", name: "Kost pemain", portrait: story.portrait }, x,
   }, {
     line: story.greeting, showRelationship: true,
     choices: {

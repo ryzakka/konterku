@@ -13,12 +13,16 @@ Alya dan Arga bisa mendekati 26 kandidat yang sama. Saat memulai permainan, kont
 
 ## Waktu berdua di kost
 
-Untuk versi uji, undangan malam tersedia untuk **Bayu, Gilang, dan Yusuf**. Pilih pasangan resmi dan capai romansa **5/5**. Saat hubungan sedang baik dan tidak ada janji kencan atau kunjungan aktif hari itu, buka **Pesan → Pribadi → nama pasangan** mulai **19.30** hingga sebelum **23.00**.
+Untuk versi uji, undangan malam tersedia untuk **Bayu, Gilang, Yusuf, Bima, dan Mas Fikri**. Pilih pasangan resmi dan capai romansa **5/5**. Saat hubungan sedang baik dan tidak ada janji kencan atau kunjungan aktif hari itu, buka **Pesan → Pribadi → nama pasangan** mulai **19.30** hingga sebelum **23.00**.
 
 - Terima undangan lewat pesan, pulang ke kost, lalu buka pintu dari dalam ketika terdengar ketukan. Kamu bisa melanjutkan percakapan atau memilih istirahat.
 - Memilih **Lain kali, ya** menunda undangan malam itu tanpa mengurangi hati. Tombol **×** menutup adegan yang sedang berlangsung. Kamu bisa mencoba lagi jika belum mencapai kalimat terakhir.
 - Setelah selesai, tidur dan buka kontak pasangan keesokan harinya untuk membaca pesan sesuai jawabanmu. Pilihan tersimpan di slot permainan.
 - Untuk melihat ilustrasi Bayu, pilih **Mau. Duduk dekat aku, ya.** lalu **Boleh aku bersandar di bahumu?** Sesudah Bayu memakai kemeja, tekan **Lanjut**. Kamu bisa memilih berpelukan, menerima kecupan, atau meredupkan lampu. Sesudah lampu padam, pilih mengusap rambut Bayu atau langsung menggenggam tangannya. Baca pesannya besok pagi untuk melihat perbedaannya. Berhenti di tengah tidak mengurangi hati. Musik mengikuti pengaturan **Suara lingkungan**.
+- Untuk membuka adegan tepi kasur Gilang, pilih **Sini, peluk aku sebentar.** Redupkan lampu untuk mendengar bisikannya. Setelah kecupan pertama, kamu bisa mengajaknya berbagi bantal, mengusap rambutnya, atau membalas ciumannya. Kamu juga bisa mengakhiri malam dengan pelukan. Untuk mencoba langsung, ketuk **Versi** lima kali di halaman judul, pilih **Kunjungan pasangan ke kost** dan **Gilang**, lalu buka pintu kost.
+- Untuk membuka ilustrasi Yusuf, pilih **Sini, aku mau dengar.** lalu **Bacakan pelan-pelan, ya.** Kamu bisa menuntaskan surat bersama, menggenggam tangan Yusuf, atau melanjutkan malam berdua. Di akhir jalur terpanjang, tebak arti dua remasan tangan atau minta Yusuf menuliskannya di struk. Di menu Uji Coba, pilih **Kunjungan pasangan ke kost → Yusuf**.
+- Bima datang sepulang latihan membawa raket bergagang biru. Pilih **Boleh. Sini, aku ambilkan handuk.** untuk memulai adegan. Kamu bisa menggoda Bima soal hitunganmu, merasakan detak jantungnya, atau meminta pelukan. Untuk langsung mencoba, pilih **Kunjungan pasangan ke kost → Bima** di menu Uji Coba, lalu buka pintu dari dalam.
+- Mas Fikri menjemputmu sepulang lembur. Pilih **Ayo, Mas. Lewat gang belakang, ya.** untuk menemaninya mengambil helm di tikungan. Kamu bisa menarik kausnya, membalas tantangannya di dekat dinding, meminta pelukan, atau mengajaknya pulang. Untuk mencoba langsung, ketuk **Versi** lima kali di halaman judul, pilih **Kunjungan pasangan ke kost → Mas Fikri**, lalu buka pintu dari dalam.
 - Di luar kost, insiden selang Bayu tersedia saat romansa minimal 3/5 dan kamu masih bisa mendekatinya. Insiden kopi Rangga tetap tersedia sejak awal. Keduanya mengikuti jadwal kerja.
 
 ## Saat hubungan renggang
