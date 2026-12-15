@@ -188,10 +188,10 @@ function press(source, direction) {
   queuedFacing = direction;
 }
 
-window.addEventListener("blur", () => {
+bindWalkControls(directionButtons, input, press, () => {
   releaseInput();
   queuedFacing = null;
-});
+}, () => walkingPaused);
 window.addEventListener("keydown", event => {
   if (walkingPaused) return;
   if (event.key.toLowerCase() === "e" && !event.repeat && !event.ctrlKey && !event.metaKey && !event.altKey) {
@@ -207,19 +207,6 @@ window.addEventListener("keyup", event => input.delete(event.code));
 
 for (const button of directionButtons) {
   const direction = button.dataset.move;
-  button.addEventListener("pointerdown", event => {
-    if (walkingPaused || event.button !== 0) return;
-    button.setPointerCapture(event.pointerId);
-    press(event.pointerId, direction);
-    button.dataset.active = "true";
-  });
-  const release = event => {
-    input.delete(event.pointerId);
-    button.removeAttribute("data-active");
-  };
-  button.addEventListener("pointerup", release);
-  button.addEventListener("pointercancel", release);
-  button.addEventListener("lostpointercapture", release);
   button.addEventListener("click", event => {
     if (!walkingPaused && event.detail === 0) queuedFacing = direction;
   });
@@ -378,8 +365,9 @@ function animate(time) {
   const groundY = scene.garisPijak ?? environment.garisPijak;
   ellipse(context, "#241e1d70", x, groundY + 1, characterHeight * .126, characterHeight * .032);
   drawSprite(context, player.character, facing, pose, x, groundY, characterHeight);
-  drawSideForeground(context, environment, scene, ambientTime);
+  drawSideForeground(context, environment, scene, ambientTime, cameraX, viewWidth);
   context.restore();
+  for (const props of sideSceneProps) props.overlay?.(time, cameraX, cameraY, viewWidth, viewHeight);
   const fade = fadeStarted ? Math.max(0, 1 - (time - fadeStarted) / 230) : 0;
   if (!motionPreference.matches && fade) {
     context.fillStyle = `rgba(16,25,20,${fade * .72})`;

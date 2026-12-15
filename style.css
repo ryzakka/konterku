@@ -11,6 +11,15 @@
 * { box-sizing: border-box; }
 body { margin: 0; }
 button, a, input { touch-action: manipulation; }
+button[data-move], button[data-move] * {
+  touch-action:none;
+  -webkit-touch-callout:none;
+  -webkit-user-select:none;
+  user-select:none;
+  -webkit-user-drag:none;
+  -webkit-tap-highlight-color:transparent;
+}
+button[data-move] * { pointer-events:none; }
 button { font: inherit; color: inherit; cursor: pointer; }
 button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .header, main { width: min(1240px, calc(100% - 48px)); margin-inline: auto; }

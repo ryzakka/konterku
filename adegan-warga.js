@@ -44,7 +44,7 @@ function drawCinematicLocation() {
   ctx.scale(cinematicLocation.width / viewWidth, cinematicLocation.height / viewHeight);
   ctx.translate(-cameraX, -cameraY);
   drawSideBackground(ctx, environment, location, cameraX, viewWidth, 0);
-  drawSideForeground(ctx, environment, location, 0);
+  drawSideForeground(ctx, environment, location, 0, cameraX, viewWidth);
 }
 
 new ResizeObserver(drawCinematicLocation).observe(residentCinematic);

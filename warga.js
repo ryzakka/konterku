@@ -126,8 +126,41 @@ function nearestResident(location, x) {
   return closest;
 }
 
+const passingLabel = document.querySelector("#passing-greeting");
+let nearbySpeaker;
+let lastGreeting;
+const greetedResidents = new Map();
+
+function drawPassingGreeting(time, cameraX, cameraY, viewWidth, viewHeight) {
+  const actor = nearbySpeaker;
+  const x = actor && (actor.x - cameraX) / viewWidth;
+  if (!actor || x < .04 || x > .96 || !playing || gameScreen.hidden) {
+    passingLabel.hidden = true;
+    lastGreeting = null;
+    return;
+  }
+  const { id } = actor.resident;
+  const encounter = streetEncounter(actor.visit);
+  if (lastGreeting?.id !== id || lastGreeting.encounter !== encounter || lastGreeting.progress !== giftProgress) {
+    const previous = greetedResidents.get(id);
+    const seen = previous?.encounter === encounter && previous.record === giftProgress.residents[id];
+    const text = seen ? "" : passingGreeting(id, actor.visit);
+    lastGreeting = { id, encounter, progress: giftProgress, until: text ? time + 3300 : 0 };
+    if (text) {
+      greetedResidents.set(id, { encounter, record: giftProgress.residents[id] });
+      passingLabel.textContent = text;
+    }
+  }
+  passingLabel.hidden = time >= lastGreeting.until;
+  if (passingLabel.hidden) return;
+  const top = (scene.garisPijak ?? environment.garisPijak) - actor.height;
+  passingLabel.style.setProperty("--speaker-x", (x * 100) + "%");
+  passingLabel.style.setProperty("--speaker-y", ((top - cameraY) / viewHeight * 100) + "%");
+}
+
 function updateResidentAction(location, x) {
   const target = nearestResident(location, x);
+  nearbySpeaker = target;
   residentButton.hidden = !target;
   if (!target) delete residentButton.dataset.resident;
   if (target && residentButton.dataset.resident !== target.resident.id) {
@@ -182,7 +215,9 @@ function openResidentDialog() {
   }
   const missedVisit = isRafi && visit.counterStop && counterRun.rafiMissedOn === gameClock.day;
   const { moment, recall } = streetMomentFor(resident.id, visit);
-  const greeting = missedVisit ? "Oh, konternya sudah tutup. Besok deh aku mampir lagi." : recall ?? visit.line ?? resident.line;
+  const memory = !topic && !visit.counterStop && isCandidate(resident.id) && eveningMemory(resident.id);
+  const news = topic || visit.counterStop || memory || recall ? null : recentNews(resident.id);
+  const greeting = missedVisit ? "Oh, konternya sudah tutup. Besok deh aku mampir lagi." : news?.[1] ?? (memory || recall || visit.line || resident.line);
   const [label, line] = (missedVisit || topic ? null : visit.reply ?? resident.reply)
     ?? ["Makasih sudah cerita.", "Sama-sama. Sampai ketemu lagi, ya!"];
   const romance = missedVisit || topic ? null : romanceChoice(resident.id);
@@ -204,6 +239,7 @@ function openResidentDialog() {
     showRelationship: true,
     line: topic?.line ?? greeting,
     choices: topic?.choices ?? {
+      ...(news ? { news: { label: news[2], action: () => discussNews(resident.id, news[3]) } } : {}),
       ...(moment ? { moment: { label: moment.label, moment } } : {}),
       reply,
       ...(personalReply ? { personal: personalReply } : {}),
@@ -271,5 +307,5 @@ function drawResidents(ctx, location) {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
-  sideSceneProps.push({ update: updateResidentAction, draw: drawResidents });
+  sideSceneProps.push({ update: updateResidentAction, draw: drawResidents, overlay: drawPassingGreeting });
 });

@@ -66,7 +66,13 @@ async function loadSideEnvironment() {
       for (const layer of staticLayers) drawEnvironmentLayer(surface, layer, assets[layer.aset]);
       chunks.push({ x, canvas });
     }
-    return [scene.id, { ...scene, lebar, sky, chunks, moving, foreground, animals }];
+    const lamps = scene.lapisan.filter(layer => layer.aset === "lampu-jalan.png").map(layer => ({
+      // Titik bohlam pada gambar tiang, relatif terhadap kaki tiang.
+      x: layer.x + (layer.balik ? -1 : 1) * layer.tinggi * .41,
+      y: layer.y - layer.tinggi * .72,
+      height: layer.tinggi,
+    }));
+    return [scene.id, { ...scene, lebar, sky, chunks, moving, foreground, animals, lamps }];
   }));
   return { ...manifest, scenes, assets };
 }
@@ -118,12 +124,54 @@ function drawSideBackground(ctx, environment, scene, cameraX, viewWidth, time) {
   for (const layer of scene.moving) drawEnvironmentLayer(ctx, layer, environment.assets[layer.aset], time);
 }
 
-function drawSideForeground(ctx, environment, scene, time) {
+function outdoorLight(minutes) {
+  const ramp = (from, to) => Math.min(1, Math.max(0, (minutes - from) / (to - from)));
+  return {
+    warm: .32 * (1 - ramp(420, 570)) + ramp(930, 1050) * (1 - ramp(1050, 1140)),
+    night: ramp(1040, 1155),
+    lamps: ramp(1060, 1100),
+  };
+}
+
+function lightStreet(ctx, location, height, cameraX, viewWidth) {
+  if (!location.sky.aset.startsWith("langit-")) return;
+  const { warm, night, lamps } = outdoorLight(gameClock.minutes);
+  if (!warm && !night) return;
+  ctx.save();
+  for (const [amount, sky, horizon, road] of [
+    [warm, "#bd578f82", "#ffac444f", "#64242d54"],
+    [night, "#0b1538ed", "#202359a6", "#0a1b3c99"],
+  ]) {
+    if (!amount) continue;
+    const tint = ctx.createLinearGradient(0, 0, 0, height);
+    tint.addColorStop(0, sky);
+    tint.addColorStop(.55, horizon);
+    tint.addColorStop(1, road);
+    ctx.globalAlpha = amount;
+    ctx.fillStyle = tint;
+    ctx.fillRect(cameraX, 0, viewWidth, height);
+  }
+  ctx.globalAlpha = lamps;
+  if (lamps) for (const lamp of location.lamps) {
+    if (lamp.x < cameraX - 240 || lamp.x > cameraX + viewWidth + 240) continue;
+    environmentLight(ctx, lamp.x, lamp.y, lamp.height * .47, 1.8);
+    environmentLight(ctx, lamp.x, lamp.y, lamp.height * .125, 2.5);
+    ctx.save();
+    ctx.translate(lamp.x, lamp.y + lamp.height * .84);
+    ctx.scale(1, .24);
+    environmentLight(ctx, 0, 0, lamp.height * .55, .94);
+    ctx.restore();
+  }
+  ctx.restore();
+}
+
+function drawSideForeground(ctx, environment, scene, time, cameraX, viewWidth) {
   for (const layer of scene.foreground) drawEnvironmentLayer(ctx, layer, environment.assets[layer.aset], time);
   if (scene.rona) {
     ctx.fillStyle = scene.rona;
     ctx.fillRect(0, 0, scene.lebar, environment.tinggi);
   }
+  lightStreet(ctx, scene, environment.tinggi, cameraX, viewWidth);
   if (scene.lampu) environmentLight(ctx, ...scene.lampu, time ? .94 + .07 * Math.sin(time / 740) : 1);
   drawDriftingDetails(ctx, scene, time);
 }

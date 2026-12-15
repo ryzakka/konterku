@@ -75,6 +75,8 @@ function restoreGiftProgress(saved) {
       // Roti saves awarded one half-heart per gift, stored as a count.
       return [id, {
         lastDay: storedDay(record?.lastDay),
+        news: storedDay(record?.news?.day) && Object.hasOwn(streetNews, record.news.key)
+          ? { key: record.news.key, day: record.news.day, readyAt: storedDay(record.news.readyAt) } : null,
         chatDay: storedDay(record?.chatDay),
         momentDay: storedDay(record?.momentDay),
         momentChoice: record?.momentChoice === 1 ? 1 : 0,
@@ -215,6 +217,12 @@ function giveGift(product, id) {
   giftProgress.bag[product.id]--;
   const effect = changeFriendship(id, bonus);
   record.lastDay = gameClock.day;
+  if (bonus > 0) {
+    record.news = {
+      key: product.shop === "florist" ? "bunga" : "roti",
+      day: gameClock.day, readyAt: Math.ceil(gameClock.minutes + 30),
+    };
+  }
   const witnessed = witnessRafiFlower(product, id);
   const noticed = seeGift(product, id);
   saveShift();

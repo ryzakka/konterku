@@ -178,21 +178,9 @@ window.addEventListener("keydown", event => {
   }
 });
 window.addEventListener("keyup", event => activeInputs.delete(event.code));
-window.addEventListener("blur", releaseInputs);
+bindWalkControls(directionButtons, activeInputs,
+  (source, direction) => activeInputs.set(source, direction), releaseInputs, () => dialog.open);
 for (const button of directionButtons) {
-  button.addEventListener("pointerdown", event => {
-    if (event.button !== 0) return;
-    button.setPointerCapture(event.pointerId);
-    activeInputs.set(event.pointerId, button.dataset.move);
-    button.dataset.active = "true";
-  });
-  const release = event => {
-    activeInputs.delete(event.pointerId);
-    button.removeAttribute("data-active");
-  };
-  button.addEventListener("pointerup", release);
-  button.addEventListener("pointercancel", release);
-  button.addEventListener("lostpointercapture", release);
   button.addEventListener("click", event => {
     if (event.detail === 0) {
       setFacing(button.dataset.move);

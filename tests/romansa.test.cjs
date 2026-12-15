@@ -18,7 +18,7 @@ function sim(character = "alya") {
       setAttribute() {}, addEventListener() {},
     }) }, sideActions: {}, window: { addEventListener() {} },
   });
-  for (const file of ["warga-data","warga-kepribadian","obrolan-konter","giliran-konter","konter-mandiri","relasi-warga","kisah-cinta","romansa","momen-warga","bunga-rafi","hadiah"]) {
+  for (const file of ["warga-data","warga-kepribadian","obrolan-konter","giliran-konter","konter-mandiri","relasi-warga","kisah-cinta","romansa","momen-warga","sapaan","bunga-rafi","hadiah"]) {
     if (file === "hadiah") vm.runInContext(`
       function naraAffinity() { return giftAffinity("nara") }
     `,c);
@@ -408,4 +408,48 @@ test("Menunda bebas penalti, ingatan besok mengikuti pilihan dan bertahan setela
     c.separateChoice(id).next().choices.end.action();
     assert.equal(c.eveningMemory(id), "");
   }
+});
+
+test("Cerita belanja mengikuti pelanggan dan hanya memberi keakraban sekali sehari", () => {
+  const c = sim();
+  c.counterRun = { rafiMissedOn: null };
+  c.rememberPurchase({ id: "rafi" }, { id: "data-8", category: "data" });
+  c.reload();
+  assert.equal(c.passingGreeting("rafi", {}), "Paketnya pas!");
+  assert.equal(c.recentNews("nara"), null);
+  c.gameClock.day++;
+  c.counterRun.rafiMissedOn = 1;
+  assert.equal(c.passingGreeting("rafi", {}), "Kemarin kok tutup?");
+  c.counterRun.rafiMissedOn = null;
+  const story = c.recentNews("rafi");
+  assert.match(c.discussNews("rafi", story[3]).line, /pancong/);
+  c.reload();
+  assert.equal(c.recentNews("rafi"), null);
+  assert.equal(c.recipientAffinity("rafi"), .5);
+  c.rememberPurchase({ id: "rafi-power-bank", portrait: "rafi" }, { id: "power-bank", category: "aksesori" });
+  assert.match(c.recentNews("rafi")[2], /garansi/);
+  c.discussNews("rafi", c.recentNews("rafi")[3]);
+  c.reload();
+  assert.equal(c.recipientAffinity("rafi"), .5);
+  assert.equal(c.recentNews("rafi"), null);
+});
+
+test("Cerita hadiah menunggu 30 menit gim, mengalah pada konflik dan kedaluwarsa setelah besok", () => {
+  const c = sim();
+  c.present("gilang");
+  c.present("bayu");
+  c.reload();
+  c.gameClock.minutes += 29;
+  assert.equal(c.recentNews("gilang"), null);
+  c.gameClock.minutes++;
+  assert.match(c.recentNews("gilang")[0], /Bunga/);
+  assert.match(c.recentNews("bayu")[0], /Roti/);
+  c.loveRecord("gilang").issue = "hurt";
+  assert.equal(c.recentNews("gilang"), null);
+  assert.equal(c.passingGreeting("gilang", {}), "Bisa bicara sebentar?");
+  c.gameClock.day++;
+  c.gameClock.minutes = 420;
+  assert.match(c.recentNews("bayu")[0], /Roti/);
+  c.gameClock.day++;
+  assert.equal(c.recentNews("bayu"), null);
 });

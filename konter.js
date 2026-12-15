@@ -1746,6 +1746,7 @@ paymentForm.addEventListener("submit", event => {
     document.querySelector("#receipt-warranty-period").textContent = `${receipt.warrantyMonths} bulan`;
   }
   counterRun.receipts.push(receipt);
+  rememberPurchase(order, product);
   if (counterRun.promises?.booking?.id === order.id && counterRun.promises.booking.state === "held") finishBooking("done");
   advanceGameTime(10);
   counterRun.picked = null;

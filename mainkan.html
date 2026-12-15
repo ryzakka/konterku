@@ -13,6 +13,7 @@
   <link rel="stylesheet" href="misi.css">
   <link rel="stylesheet" href="adegan-warga.css">
   <link rel="stylesheet" href="pesan.css">
+  <script src="kontrol-jalan.js" defer></script>
   <script src="sprites.js" defer></script>
   <script src="side-environment.js" defer></script>
   <script src="waktu.js" defer></script>
@@ -25,6 +26,7 @@
   <script src="rafi.js" defer></script>
   <script src="bunga-rafi.js" defer></script>
   <script src="momen-warga.js" defer></script>
+  <script src="sapaan.js" defer></script>
   <script src="warga.js" defer></script>
   <script src="adegan-warga.js" defer></script>
   <script src="mainkan.js" defer></script>
@@ -107,6 +109,7 @@
     <section class="game-view" aria-label="Jelajah Komplek">
       <div class="game-viewport">
         <canvas id="world" width="960" height="540" tabindex="-1" aria-label="Area jalan tampak samping"></canvas>
+        <span id="passing-greeting" hidden></span>
         <header class="game-hud">
           <div class="game-location">
             <img class="location-icon" src="assets/ui/icons/48/peta.png" alt="">
@@ -148,10 +151,10 @@
         </div>
         <div class="walk-buttons" role="group" aria-label="Kontrol jalan">
           <button class="hud-button walk-button" type="button" data-move="left" aria-label="Jalan ke kiri">
-            <img class="ui-icon" src="assets/ui/icons/24/panah-kiri.png" alt=""><small data-destination></small>
+            <img class="ui-icon" src="assets/ui/icons/24/panah-kiri.png" draggable="false" alt=""><small data-destination></small>
           </button>
           <button class="hud-button walk-button" type="button" data-move="right" aria-label="Jalan ke kanan">
-            <small data-destination></small><img class="ui-icon" src="assets/ui/icons/24/panah-kanan.png" alt="">
+            <small data-destination></small><img class="ui-icon" src="assets/ui/icons/24/panah-kanan.png" draggable="false" alt="">
           </button>
         </div>
       </div>
