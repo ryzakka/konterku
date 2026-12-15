@@ -55,7 +55,12 @@ const giftBagButton = document.querySelector("#open-gift-bag");
 const giftBagCount = document.querySelector("#gift-bag-count");
 const giftClose = giftDialog.querySelector("form button");
 const giftImages = Object.fromEntries([...document.querySelector("#gift-art").content.querySelectorAll("img")]
-  .map(img => [img.dataset.gift, img]));
+  .map(img => {
+    const art = new Image();
+    art.src = img.getAttribute("src");
+    art.alt = "";
+    return [img.dataset.gift, art];
+  }));
 
 let giftProgress;
 let giftView;
@@ -75,6 +80,10 @@ function restoreGiftProgress(saved) {
       // Roti saves awarded one half-heart per gift, stored as a count.
       return [id, {
         lastDay: storedDay(record?.lastDay),
+        number: record?.number === true || (record?.number === undefined && Boolean(
+          record?.romanceUnits || saved?.social?.partner === id || saved?.social?.people?.[id]?.mail ||
+          saved?.social?.date?.id === id || saved?.social?.visit?.id === id)),
+        ping: restorePing(record?.ping),
         news: storedDay(record?.news?.day) && Object.hasOwn(streetNews, record.news.key)
           ? { key: record.news.key, day: record.news.day, readyAt: storedDay(record.news.readyAt) } : null,
         chatDay: storedDay(record?.chatDay),
@@ -100,7 +109,8 @@ function giftAffinity(id) {
 }
 
 function updateGiftBag() {
-  const count = Object.values(giftProgress.bag).reduce((total, amount) => total + amount, 0);
+  const count = Object.values(giftProgress.bag).reduce((total, amount) => total + amount, 0) +
+    (typeof carriedGoods === "function" ? carriedGoods().length : 0);
   giftBagCount.hidden = !count;
   giftBagCount.textContent = count;
   giftBagButton.setAttribute("aria-label", count ? `Tas, ${count} barang` : "Tas");
@@ -117,7 +127,7 @@ function giftCard(product, mode, canGive) {
   const name = document.createElement("h3");
   const details = document.createElement("p");
   name.textContent = product.name;
-  details.textContent = mode === "shop" ? `${rupiah(product.price)} · Di tas ${count}` : `Di tas ${count}`;
+  details.textContent = `Di tas ${count}`;
   card.append(giftImages[product.id].cloneNode(), name, details);
   if (mode === "bag") return card;
 
@@ -125,9 +135,9 @@ function giftCard(product, mode, canGive) {
   action.type = "button";
   action.className = "primary";
   action.dataset.giftProduct = product.id;
-  action.textContent = mode === "shop" ? "Beli" : "Berikan";
+  action.textContent = "Berikan";
   action.setAttribute("aria-label", `${action.textContent} ${product.name.toLowerCase()}`);
-  action.disabled = mode === "shop" ? counterRun.cash < product.price : !canGive;
+  action.disabled = !canGive;
   card.append(action);
   return card;
 }
@@ -143,12 +153,10 @@ function renderGiftProducts(products, mode, canGive) {
   for (const [shop, data] of Object.entries(giftShops)) {
     const group = products.filter(product => product.shop === shop);
     if (!group.length) continue;
-    if (mode !== "shop") {
-      const label = document.createElement("h3");
-      label.className = "gift-category";
-      label.textContent = data.label;
-      giftSelection.append(label);
-    }
+    const label = document.createElement("h3");
+    label.className = "gift-category";
+    label.textContent = data.label;
+    giftSelection.append(label);
     const row = document.createElement("div");
     row.className = "gift-products";
     row.append(...group.map(product => giftCard(product, mode, canGive)));
@@ -157,13 +165,11 @@ function renderGiftProducts(products, mode, canGive) {
 }
 
 function renderGiftDialog(message = "", focusProduct) {
-  const { mode, residentId, shop } = giftView;
+  const { mode, residentId } = giftView;
   const resident = giftResidents[residentId];
   const alreadyGifted = resident && giftProgress.residents[residentId].lastDay === gameClock.day;
-  giftTitle.textContent = resident ? `Hadiah untuk ${resident.name}` : mode === "shop" ? giftShops[shop].title : "Tas";
-  giftInfo.textContent = mode === "shop" ? `Uang tersedia · ${rupiah(counterRun.cash)}`
-    : resident ? describeRelationship(residentId)
-      : "Sapa warga lalu pilih Beri hadiah. Setiap orang bisa menerima satu hadiah per hari.";
+  giftTitle.textContent = resident ? `Hadiah untuk ${resident.name}` : "Tas";
+  giftInfo.textContent = resident ? describeRelationship(residentId) : "Uang di tangan · " + rupiah(counterRun.cash);
   giftResident.hidden = !resident;
   giftResident.replaceChildren();
   if (resident) {
@@ -178,20 +184,28 @@ function renderGiftDialog(message = "", focusProduct) {
     line.textContent = alreadyGifted ? "Sudah menerima hadiah hari ini." : "Pilih satu hadiah dari tas.";
     giftResident.append(frame, line);
   }
-  const products = giftCatalog.filter(({ id, shop: itemShop }) =>
-    mode === "shop" ? itemShop === shop : giftProgress.bag[id] > 0);
+  const products = giftCatalog.filter(({ id }) => giftProgress.bag[id] > 0);
   renderGiftProducts(products, mode, !alreadyGifted);
-  giftFeedback.textContent = message || (mode === "shop" && !products.some(product => counterRun.cash >= product.price)
-    ? "Uang belum cukup untuk membeli barang di sini." : "");
+  if (mode === "bag") {
+    const goods = carriedGoods();
+    if (goods.length && !products.length) giftSelection.replaceChildren();
+    for (const name of goods) {
+      const row = document.createElement("p");
+      row.textContent = name;
+      giftSelection.append(row);
+    }
+  }
+  giftFeedback.textContent = message;
   if (focusProduct) {
     const action = giftSelection.querySelector(`[data-gift-product="${focusProduct}"]:enabled`);
     (action ?? giftClose).focus();
   }
 }
 
-function openGiftDialog(mode, { residentId, shop } = {}) {
+function openGiftDialog(mode, { residentId } = {}) {
   if (!playing || gameScreen.hidden || document.querySelector("dialog[open]")) return;
-  giftView = { mode, residentId, shop };
+  if (mode === "gift" && !canHandOver(residentId)) return;
+  giftView = { mode, residentId };
   renderGiftDialog();
   openWalkMenu(giftDialog);
 }
@@ -200,6 +214,7 @@ function buyGift(product) {
   if (counterRun.cash < product.price) return "Uang belum cukup.";
   counterRun.cash -= product.price;
   giftProgress.bag[product.id]++;
+  updateGiftBag();
   updateBalances();
   saveShift();
   return `${product.name} masuk ke tas.`;
@@ -215,7 +230,7 @@ function giveGift(product, id) {
   giftView.happy = bonus === 1;
   if (isCandidate(id) && product.id === loveStories[id].favorite) loveRecord(id).favoriteKnown = true;
   giftProgress.bag[product.id]--;
-  const effect = changeFriendship(id, bonus);
+  changeFriendship(id, bonus);
   record.lastDay = gameClock.day;
   if (bonus > 0) {
     record.news = {
@@ -226,13 +241,10 @@ function giveGift(product, id) {
   const witnessed = witnessRafiFlower(product, id);
   const noticed = seeGift(product, id);
   saveShift();
-  return `${resident.name} · “${response}” ${effect.metric} ${effect.amount}.${witnessed ? " Bu Tatik melirik ke arah kalian." : noticed}`;
+  return `${resident.name} · “${response}”${witnessed ? " Bu Tatik melirik ke arah kalian." : noticed}`;
 }
 
 restoreGiftProgress();
-sideActions["beli-roti"] = () => openGiftDialog("shop", { shop: "bakery" });
-sideActions["beli-bunga"] = () => openGiftDialog("shop", { shop: "florist" });
-sideActions["beri-hadiah"] = ({ resident }) => openGiftDialog("gift", { residentId: resident });
 giftBagButton.addEventListener("click", () => openGiftDialog("bag"));
 window.addEventListener("keydown", event => {
   if (event.key.toLowerCase() === "b" && !event.repeat && !event.ctrlKey && !event.metaKey && !event.altKey) {
@@ -250,7 +262,11 @@ giftSelection.addEventListener("click", event => {
   const button = event.target.closest("[data-gift-product]");
   if (!button || !giftDialog.open || !playing) return;
   const product = giftCatalog.find(item => item.id === button.dataset.giftProduct);
-  const message = giftView.mode === "shop" ? buyGift(product) : giveGift(product, giftView.residentId);
+  if (giftView.mode !== "gift" || !canHandOver(giftView.residentId)) return;
+  const ribbon = product.shop === "florist" && village.actions.kadoBag &&
+    giftProgress.residents[giftView.residentId].lastDay !== gameClock.day && giftProgress.bag[product.id] > 0;
+  if (ribbon) delete village.actions.kadoBag;
+  const message = giveGift(product, giftView.residentId) + (ribbon ? " “Pita kecilnya manis sekali!”" : "");
   updateGiftBag();
   renderGiftDialog(message, product.id);
 });

@@ -135,7 +135,7 @@ const residents = [
     visits: [visit(mainStreet, 3015, 7, 9, { days: weekdays }), visit(field, 850, 15, 19, { days: [2, 6], portrait: 6, line: "Lapangan bulu tangkisnya sudah siap. Bima sebentar lagi datang.", reply: ["Bisa lihat latihannya dari mana?", "Dekat bangku, di luar garis. Nanti Bima juga latihan di sini."] })] },
   { id: "alif", name: "Alif", portrait: 41, line: "Aku tunggu jemputan di sini. Habis ini mau ke lapangan.",
     reply: ["Latihan mulai jam berapa?", "Jam empat. Biasanya yang datang duluan bantu siapin bola."],
-    visits: [visit(mainStreet, 3240, 16, 18, { days: weekdays }), visit(field, 1150, 15, 19, { days: [3, 7], portrait: 40, line: "Aku bawa satu bola cadangan buat latihan basket.", reply: ["Bolanya boleh kupakai pemanasan?", "Boleh. Nanti kembalikan ke tas di pinggir lapangan, ya."] })] },
+    visits: [visit(mainStreet, 3240, 16, 18, { days: [1, 2, 4, 5] }), visit(field, 1150, 15, 19, { days: [3, 7], portrait: 40, line: "Aku bawa satu bola cadangan buat latihan basket.", reply: ["Bolanya boleh kupakai pemanasan?", "Boleh. Nanti kembalikan ke tas di pinggir lapangan, ya."] })] },
   { id: "riris", name: "Riris", portrait: 49, line: "Toko kado di koridor ini. Kalau ke bioskop, terus saja ke ujung.",
     reply: ["Toko kadonya dekat sini?", "Dekat. Belok sedikit setelah bangku, tokonya ada di kiri."],
     visits: [visit(plaza, 540, 10, 17)] },

@@ -81,10 +81,14 @@ function showScene(id, from = 0, time = 0, entryX) {
 }
 
 function nearbyExit() {
+  if (fullGameClock && typeof villageExit === "function" && playing) {
+    const activity = villageExit();
+    if (activity) return activity;
+  }
   if (scene?.pintu) {
     const stageX = player.x * environment.lebar / worldWidth;
     return scene.pintu.find(door =>
-      (!door.action || sideActions[door.action]) && Math.abs(stageX - door.x) <= door.radius) ?? null;
+      (fullGameClock || door.id !== "rumah-rina") && (!door.action || sideActions[door.action]) && Math.abs(stageX - door.x) <= door.radius) ?? null;
   }
   if (scene?.id === "rumah-pemain") {
     if (player.x < 143) return { id: "depan-konter", direction: 1, label: "Keluar ke gang" };
@@ -108,7 +112,13 @@ function nearbyExit() {
 function updateExitButton() {
   const exit = nearbyExit();
   shortcut.hidden = !exit;
-  if (exit && shortcutLabel.textContent !== exit.label) shortcutLabel.textContent = exit.label;
+  if (exit && shortcutLabel.textContent !== exit.label) {
+    shortcutLabel.textContent = exit.label;
+    if (fullGameClock) {
+      const icon = exit.price || exit.label.includes("Rp") ? "belanja" : exit.action === "desa" ? "dialog" : "keluar";
+      shortcut.querySelector("img").src = "assets/ui/icons/24/" + icon + ".png";
+    }
+  }
   if (counterEntry) {
     const counter = scene?.konter;
     counterEntry.hidden = !counter || Math.abs(player.x - worldX(counter.x)) > worldX(counter.radius);
@@ -119,9 +129,10 @@ function takeExit() {
   if (walkingPaused) return;
   const exit = nearbyExit();
   if (!exit) return;
+  if (exit.id === "rumah-rina" && (!fullGameClock || !invitedInside())) return;
   if (exit.action === "catatan") {
     homeTitle.textContent = "Catatan di meja";
-    homeText.textContent = "Periksa stok, rapikan etalase, dan ingat tutup konter sebelum pulang.";
+    homeText.textContent = fullGameClock ? morningNote() : "Periksa stok, rapikan etalase, dan ingat tutup konter sebelum pulang.";
     pauseSideWalk(true);
     homeDialog.showModal();
     return;
@@ -138,6 +149,7 @@ function takeExit() {
   turn = null;
   queuedFacing = null;
   releaseInput();
+  if (fullGameClock) saveShift();
 }
 
 function neighboringScene(step) {
@@ -228,7 +240,7 @@ for (const button of turnButtons) {
     for (const choice of turnButtons) choice.setAttribute("aria-pressed", choice === button);
   });
 }
-document.querySelector("#reset").addEventListener("click", reset);
+document.querySelector("#reset")?.addEventListener("click", reset);
 shortcut.addEventListener("click", takeExit);
 function finishHomeInteraction() {
   homeDialog.close();
@@ -266,6 +278,10 @@ async function playHomeTransition(action) {
     homeTitle.textContent = `Hari ${gameClock.day}`;
     homeText.textContent = formatGameTime(gameClock.minutes);
   } else {
+    if (fullGameClock) {
+      advanceGameTime(10);
+      saveShift();
+    }
     homeTitle.textContent = "Selesai mandi";
   }
 
@@ -305,6 +321,7 @@ function updateTurn(time, requested) {
 let previousTime;
 function animate(time) {
   tickGameClock(time);
+  if (fullGameClock && playing) villageAmbience(time);
   if (walkingPaused) {
     requestAnimationFrame(animate);
     return;
@@ -364,8 +381,12 @@ function animate(time) {
   const characterHeight = heightInScene(scene, player.character);
   const groundY = scene.garisPijak ?? environment.garisPijak;
   ellipse(context, "#241e1d70", x, groundY + 1, characterHeight * .126, characterHeight * .032);
-  drawSprite(context, player.character, facing, pose, x, groundY, characterHeight);
+  const shop = fullGameClock && shopInfo[scene.id];
+  if (!shop) drawSprite(context, player.character, facing, pose, x, groundY, characterHeight);
   drawSideForeground(context, environment, scene, ambientTime, cameraX, viewWidth);
+  for (const props of sideSceneProps) props.front?.(context, scene.id, ambientTime);
+  if (shop) drawSprite(context, player.character, facing, pose, x, groundY + 35, characterHeight * 1.12);
+  if (fullGameClock) drawRain(context, cameraX, viewWidth, ambientTime);
   context.restore();
   for (const props of sideSceneProps) props.overlay?.(time, cameraX, cameraY, viewWidth, viewHeight);
   const fade = fadeStarted ? Math.max(0, 1 - (time - fadeStarted) / 230) : 0;

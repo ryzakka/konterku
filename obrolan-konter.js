@@ -125,6 +125,8 @@ function showCounterTopics() {
       for (const { label, reply, memory } of counterSmallTalk(id)) {
         choices[memory] = { label, action: () => answerSmallTalk(id, reply) };
       }
+      const exchange = numberChoice(id);
+      if (exchange) choices.exchange = exchange;
       const flirt = romanceChoice(id);
       if (flirt) choices.flirt = flirt;
       askAtCounter("Ada yang mau kamu tanyakan sebelum aku pergi?", choices);
@@ -151,7 +153,7 @@ function askAtCounter(question, choices) {
       const result = choice.action();
       customerLine.textContent = `“${result.line}”`;
       if (result.effect) {
-        counterTalkEffect.textContent = `${result.effect.metric} ${result.effect.amount}`;
+        counterTalkEffect.textContent = result.effect.metric + (result.effect.delta > 0 ? " ↑" : result.effect.delta < 0 ? " ↓" : "");
         counterTalkEffect.hidden = false;
       }
       counterScreen.dataset.naraExpression = result.expression === "merona" ? "bright" : result.expression;

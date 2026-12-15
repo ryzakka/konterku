@@ -162,7 +162,7 @@ function photoInvitation() {
 
 function promiseReminder() {
   const order = promisedOrder();
-  if (photoInvitation()) return "Nara · Foto di lapangan pukul 17.00. Buka Pesan sebelum 16.50.";
+  if (photoInvitation()) return "Nara · Foto di lapangan pukul 17.00. Datang sebelum 16.50.";
   if (order?.state === "held") return `Titipan ${pickupLabel(order)} · ${independentItem(order)}`;
   if (order?.state === "offer") return `Pesan dari ${order.name} · Titip ${independentItem(order)}`;
   const story = counterRun.promises?.story;

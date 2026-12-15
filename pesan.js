@@ -48,31 +48,6 @@ function updatePromise(action) {
   renderMessages();
 }
 
-function moveFromMessages(destination, targetTime) {
-  inbox.close();
-  if (!counterScreen.hidden) leaveCounter();
-  pauseSideWalk(false);
-  if (destination === "photo") {
-    showScene(field, 0, performance.now(), worldX(nrStandingX - 88));
-    openPhotoScene();
-  } else {
-    if (targetTime > gameClock.minutes) {
-      counterRun.closedOn = null;
-      renderCounterHours();
-      advanceGameTime(targetTime - gameClock.minutes);
-      saveShift();
-    }
-    showScene(gang, 0, performance.now(), worldX(environment.scenes.get(gang).konter.x));
-    openCounter();
-    if (destination === "shelf") {
-      const { product } = promisedOrder();
-      showShelfFace(true);
-      if (counterRun.stock[product] === 0) openSupplier(product);
-      else if (basketTray.hidden) basket.click();
-    }
-  }
-}
-
 function renderBooking(order) {
   const { key, state, name, product, day, from } = order;
   const item = independentItem(order);
@@ -89,7 +64,7 @@ function renderBooking(order) {
       messageAction("Sisihkan satu di rak", () => updatePromise(acceptBooking), true);
     } else {
       const stock = counterRun.stock[product];
-      messageAction(stock ? "Pajang dari keranjang dulu" : "Beli stok di rak kanan", () => moveFromMessages("shelf"), true);
+      contactNote(stock ? "Barang masih di keranjang. Pajang dulu di konter." : "Stok habis. Cek pemasok di rak konter.");
     }
     messageAction("Belum bisa janji", () => updatePromise(() => finishBooking("declined")));
     return;
@@ -120,32 +95,17 @@ function renderBooking(order) {
     messageAction("Kabari dan batalkan titipan", () => updatePromise(cancelBooking));
     return;
   }
-  if (day === gameClock.day && gameClock.minutes < from) {
-    messageAction(`Jaga konter untuk ${name} · ${time}`, () => {
-      moveFromMessages("counter", from);
-    });
-  } else if (day === gameClock.day) {
-    messageAction(`Layani ${name} di konter`, () => moveFromMessages("counter"));
-  }
+  if (day === gameClock.day) contactNote("Tunggu di konter saat pelanggan datang.");
   messageAction("Kabari dan batalkan titipan", () => updatePromise(cancelBooking));
 }
 
 function renderPhotoMail(story) {
   const today = story.day === gameClock.day;
   if (!story.photo) {
-    if (today && gameClock.minutes < inviteTime) {
-      if (counterRun.promises.booking?.state !== "offer") {
-        if (nextBusinessCustomer()?.from < inviteTime) {
-          const warning = document.createElement("p");
-          warning.textContent = "Menunggu hingga sore akan melewatkan pelanggan sebelum pukul 16.20.";
-          messageList.append(warning);
-        }
-        messageAction("Tunggu sampai 16.20", () => updatePromise(() => advanceGameTime(inviteTime - gameClock.minutes)), true);
-      }
-    } else if (photoInvitation()) {
-      const clash = promisedOrder()?.state === "held" && !story.postponed;
-      addMessage("nara", "Aku mau foto lampion buat Nenek. Bisa bantu pegang tali di lapangan jam lima? Berangkat paling lambat 16.50, ya.");
-      messageAction(clash ? "Ke lapangan tanpa mengabari Rafi" : "Temui Nara di lapangan", () => moveFromMessages("photo"), !clash);
+    if (today && gameClock.minutes < inviteTime) return;
+    if (photoInvitation()) {
+      addMessage("nara", "Aku mau foto lampion buat Nenek. Ketemu di lapangan sebelum 16.50, ya? Aku di dekat tali lampion.");
+      if (promisedOrder()?.state === "held" && !story.postponed) contactNote("Waktunya bertepatan dengan titipan Rafi.");
     } else if (today) {
       addMessage("nara", "Cahayanya sudah mulai berubah. Aku minta tolong Hana saja, ya.");
     }
@@ -242,10 +202,11 @@ for (const tab of inbox.querySelectorAll("[data-channel]")) {
 
 function socialReminder() {
   const s = giftProgress.social;
+  if (guestWaiting(s.partner)) return "Ada yang mengetuk pintu kost";
   if (eveningInvitation(s.partner)) return `Undangan malam dari ${personName(s.partner)}`;
   const plan = s.date ?? s.visit;
   if (plan) return `${personName(plan.id)} · ${meetingLabel(meetingSlot(plan, !s.date))}`;
-  const sender = candidates.find(id => loveRecord(id).unread);
+  const sender = residents.find(({id}) => hasNumber(id) && (loveRecord(id)?.unread || giftProgress.residents[id].ping?.unread))?.id;
   return sender ? `Pesan dari ${personName(sender)}` : "";
 }
 
@@ -276,47 +237,16 @@ function contactNote(text) {
   messageList.append(note);
 }
 
-// The same walking schedule drives both the guide and the on-street encounter.
-function nextContactVisit(id) {
-  const resident = counterResidents.get(id);
-  for (let offset = 0; offset <= 7; offset++) {
-    const day = gameClock.day + offset;
-    const visit = resident.visits.filter(v => v.days.includes((day - 1) % 7 + 1) &&
-      (offset || v.until > gameClock.minutes)).sort((a, b) => a.from - b.from)[0];
-    if (visit) return { ...visit, day, name: environment.scenes.get(visit.where).nama };
-  }
-}
-
-function meetFromInbox(id, plan) {
-  const slot = plan && meetingSlot(plan, plan === giftProgress.social.visit);
-  if (slot && slot.from > gameClock.minutes) {
-    if (!counterScreen.hidden) leaveCounter();
-    advanceGameTime(slot.from - gameClock.minutes);
-    saveShift();
-  }
-  const resident = counterResidents.get(id);
-  const visit = effectiveResidentVisit(resident);
-  if (!visit || (slot && visit.social !== slot.social)) {
-    renderMessages();
-    return;
-  }
-  const { x } = residentPose(resident, visit);
-  inbox.close();
-  if (!counterScreen.hidden) leaveCounter();
-  pauseSideWalk(false);
-  showScene(visit.where, 0, performance.now(), worldX(x - 60));
-  residentButton.dataset.resident = id;
-  residentButtonLabel.textContent = `Sapa ${resident.name}`;
-  openResidentDialog();
-}
-
 function acceptEvening(id) {
+  if (!eveningInvitation(id)) return;
+  giftProgress.social.guest = { id, day: gameClock.day };
+  saveShift();
+  renderMessages();
+}
+
+function welcomeGuest(id, x) {
   const story = eveningInvitation(id);
-  if (!story) return renderMessages();
-  inbox.close();
-  if (!counterScreen.hidden) leaveCounter();
-  const x = 480;
-  showScene("rumah-pemain", 0, performance.now(), worldX(x));
+  if (!story || !guestWaiting(id) || scene.id !== "rumah-pemain") return;
   openResidentCinematic({
     resident: counterResidents.get(id), visit: { social: "evening", name: "Kost pemain" }, x,
   }, {
@@ -334,11 +264,11 @@ function acceptEvening(id) {
 function renderContacts() {
   const s = giftProgress.social;
   if (!openContact) {
-    const rank = id => eveningInvitation(id) ? 7 : s.date?.id === id ? 6 : s.visit?.id === id ? 5 : loveRecord(id).unread ? 4 :
-      s.partner === id ? 3 : loveRecord(id).issue ? 2 : romanceLevel(id) ? 1 : 0;
-    const list = [...candidates].sort((a, b) => rank(b) - rank(a) || loveRecord(b).sent - loveRecord(a).sent ||
-      recipientAffinity(b) - recipientAffinity(a) || personName(a).localeCompare(personName(b)));
-    contactNote("Pilih nama untuk melihat jadwal dan perkembangan hubungan.");
+    const rank = id => guestWaiting(id) || eveningInvitation(id) ? 5 : s.date?.id === id || s.visit?.id === id ? 4 :
+      giftProgress.residents[id].ping?.unread || loveRecord(id)?.unread ? 3 : s.partner === id ? 2 : 0;
+    const list = residents.map(r => r.id).filter(hasNumber).sort((a,b) => rank(b) - rank(a) ||
+      personName(a).localeCompare(personName(b), "id"));
+    if (!list.length) contactNote("Belum ada kontak pribadi. Coba kenalan dan bertukar nomor saat mengobrol di jalan atau di konter.");
     for (const id of list) {
       const row = document.createElement("button");
       row.className = "message-row contact";
@@ -352,18 +282,21 @@ function renderContacts() {
       const name = document.createElement("strong");
       name.textContent = personName(id);
       const status = document.createElement("small");
-      status.textContent = loveStage(id);
+      status.textContent = isCandidate(id) ? loveStage(id) : "Kenalan";
       name.append(status);
       const text = document.createElement("p");
       const invitation = eveningInvitation(id);
-      text.textContent = invitation?.invitation || (s.date?.id === id ? meetingLabel(meetingSlot(s.date)) :
-        eveningMemory(id) || personalText(id) || meetingLabel(nextContactVisit(id)));
+      const ping = giftProgress.residents[id].ping;
+      const recent = isCandidate(id) && (eveningMemory(id) || personalText(id));
+      text.textContent = guestWaiting(id) ? "Ketuk pintu kost kalau sudah siap, ya." :
+        invitation?.invitation || (ping?.unread && ping.text) || recent || ping?.text || "Nomor tersimpan";
       body.append(name, text);
       row.append(avatar, body);
-      row.classList.toggle("unread", Boolean(invitation || loveRecord(id).unread));
+      row.classList.toggle("unread", Boolean(invitation || ping?.unread || loveRecord(id)?.unread));
       row.addEventListener("click", () => {
         openContact = id;
-        loveRecord(id).unread = false;
+        if (loveRecord(id)) loveRecord(id).unread = false;
+        if (ping) ping.unread = false;
         saveShift();
         renderMessages();
       });
@@ -376,25 +309,34 @@ function renderContacts() {
   const plan = s.date?.id === id ? s.date : s.visit?.id === id ? s.visit : null;
   const backToContacts = () => { openContact = null; renderMessages(); };
   const invitation = eveningInvitation(id);
-  const memory = eveningMemory(id);
+  const memory = p && eveningMemory(id);
   if (memory) addMessage(id, memory);
+  if (guestWaiting(id)) {
+    addMessage(id, "Aku tunggu di depan pintu kostmu. Buka dari dalam kalau sudah siap, ya.");
+    messageAction("Maaf, malam ini aku perlu istirahat", () => { recordEvening(id, null); renderMessages(); });
+    messageAction("Kembali ke kontak", backToContacts);
+    return;
+  }
   if (invitation) {
     addMessage(id, invitation.invitation);
-    contactNote(describeRelationship(id));
-    contactNote("Kost pemain · Malam ini hingga sebelum 23.00");
-    messageAction("Terima dan ke kost sekarang", () => acceptEvening(id), true);
+    messageAction("Boleh, ketuk pintu kostku nanti, ya.", () => acceptEvening(id), true);
     messageAction("Lain kali, ya", () => { recordEvening(id, null); renderMessages(); });
     messageAction("Kembali ke kontak", backToContacts);
     return;
   }
-  if (plan || p.mail === "invite" || !memory) {
-    addMessage(id, personalText(id) || counterResidents.get(id).line);
-  }
-  contactNote(describeRelationship(id));
-  if (!plan) contactNote(relationshipHint(id));
-  if (p.favoriteKnown) {
-    const favorite = giftCatalog.find(g => g.id === loveStories[id].favorite);
-    contactNote(`Hadiah favorit · ${favorite.name}`);
+  const text = p && personalText(id);
+  if (text && (!memory || plan || p.mail === "invite")) addMessage(id, text);
+  const ping = giftProgress.residents[id].ping;
+  if (ping) {
+    contactNote("Kamu · Lagi di mana?");
+    if (ping.text) addMessage(id, ping.text + " · " + formatGameTime(ping.at));
+    else contactNote("Terkirim. Tutup HP sambil menunggu balasan.");
+  } else if (!text && !memory) contactNote("Belum ada percakapan.");
+  if (!plan && (!ping || (ping.text && gameClock.minutes >= ping.at + 45))) {
+    messageAction("Lagi di mana?", () => {
+      askWhere(id);
+      renderMessages();
+    });
   }
   const saveReply = act => {
     act();
@@ -404,27 +346,9 @@ function renderContacts() {
   if (plan) {
     const slot = meetingSlot(plan, plan === s.visit);
     contactNote(meetingLabel(slot));
-    if (plan.day === gameClock.day) {
-      const wait = gameClock.minutes < slot.from;
-      if (wait) {
-        const order = promisedOrder();
-        const clash = order?.day === gameClock.day && order.state === "held" && order.until <= slot.from;
-        if (clash) contactNote(`Titipan ${order.name} pukul ${formatGameTime(order.from)} akan terlewat. Buka tab Konter untuk mengurusnya dulu.`);
-        else contactNote("Menunggu akan memajukan jam. Pelanggan dan acara lain bisa terlewat.");
-      }
-      messageAction(wait ? `Tunggu sampai ${formatGameTime(slot.from)} dan temui ${personName(id)}` :
-        `Temui ${personName(id)} sekarang`, () => meetFromInbox(id, plan), true);
-    }
     if (plan === s.date) messageAction("Kabari dan batalkan kencan", () => saveReply(cancelDate));
   } else {
-    const current = effectiveResidentVisit(counterResidents.get(id));
-    if (current) {
-      contactNote(`Sekarang di ${environment.scenes.get(current.where).nama}`);
-      messageAction(`Temui ${personName(id)} sekarang`, () => meetFromInbox(id), true);
-    } else {
-      contactNote(meetingLabel(nextContactVisit(id)));
-    }
-    if (canCourt(id) && recipientAffinity(id) >= 2 && !s.date && (romanceLevel(id) || p.mail === "invite")) {
+    if (p && canCourt(id) && recipientAffinity(id) >= 2 && !s.date && (romanceLevel(id) || p.mail === "invite")) {
       const today = meetingSlot({ id, day: gameClock.day });
       const day = p.mail === "invite" && gameClock.minutes < today.from ? gameClock.day : gameClock.day + 1;
       const slot = meetingSlot({ id, day });

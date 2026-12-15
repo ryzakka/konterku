@@ -1,4 +1,4 @@
-const morning = 7 * 60;
+const morning = 6 * 60 + 30;
 const latestHour = 23 * 60;
 const gameMinutesPerSecond = 1.2;
 const gameClock = { day: 1, minutes: morning };
@@ -52,8 +52,10 @@ function advanceGameTime(minutes) {
   const promiseChanged = settlePromiseTime(before, after);
   const rumorPassed = passFlowerRumor(before, after);
   const socialChanged = advanceSocialTime(before, after);
+  const replies = deliverPings(after);
+  const villageChanged = advanceVillage(before, after);
   refreshWaitingBusinessCustomer();
-  return socialChanged || rafiVisited || visitsChanged || promiseChanged || rumorPassed || Math.floor(before / 15) !== Math.floor(after / 15);
+  return villageChanged || replies || socialChanged || rafiVisited || visitsChanged || promiseChanged || rumorPassed || Math.floor(before / 15) !== Math.floor(after / 15);
 }
 
 function tickGameClock(frame) {
@@ -73,7 +75,9 @@ function sleepUntilMorning() {
   setGameTime(yesterday + 1);
   if (fullGameClock) {
     startCounterMorning(yesterday);
+    for (const record of Object.values(giftProgress.residents)) record.ping = null;
     morningLetters();
+    updateGiftBag();
     saveShift();
   }
 }

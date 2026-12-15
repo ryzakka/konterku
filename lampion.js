@@ -16,15 +16,7 @@ function positionNear(x, artX, reach) {
 }
 
 function availableStoryAction(location, x) {
-  if (location === field && photoInvitation() && positionNear(x, nrStandingX, 125)) return "photo";
-  if (location !== "lapangan" || lanternStory === "inactive") return null;
-  if (waitingAtCounter("nara", gameClock.minutes)) return null;
-  if (lanternStory === "invited") {
-    return positionNear(x, nrStandingX, 125) ? "meet" : null;
-  }
-  if (lanternStory === "finished") {
-    return naraAtLanternField() && positionNear(x, nrStandingX, 125) ? "profile" : null;
-  }
+  if (location !== field || lanternStory !== "hanging") return null;
   const slot = lanternPositions.findIndex((point, index) =>
     !hungLanterns.has(index) && positionNear(x, point, 53));
   return slot === -1 ? null : slot;
@@ -33,26 +25,19 @@ function availableStoryAction(location, x) {
 function updateLanternStory(location, x) {
   const action = availableStoryAction(location, x);
   storyAction.hidden = action === null;
-  const label = action === "photo" ? "Foto lampion bersama Nara" : action === "meet" ? "Temui Nara" : action === "profile" ? "Profil Nara" : "Pasang lampion";
+  const label = "Pasang lampion";
   if (storyActionLabel.textContent !== label) storyActionLabel.textContent = label;
 }
 
-function openLanternDialog(done) {
-  const conversation = done ? {
-    line: "Makasih sudah bantu. Besok aku mau lihat lampionnya pas dinyalakan lagi. Kalau sempat, mampir ya.",
-    expression: "bright",
-    choices: {
-      profile: { label: "Lihat profil", close: true, action: showLanternProfile },
-      leave: { label: "Lanjut jalan", close: true },
-    },
-  } : {
-    line: "Pas sekali kamu datang! Bisa bantu pasang tiga lampion di tali itu? Aku sudah siapkan tempatnya.",
-    choices: {
-      help: { label: "Bantu pasang", close: true, action: startHangingLanterns },
-      later: { label: "Nanti dulu", close: true },
-    },
+function lanternConversation() {
+  if (lanternStory === "invited") return { priority:true,
+    line: "Tali sudah terpasang, tapi tanganku penuh. Bisa bantu pasang tiga lampion di tali itu?",
+    choices: { help: { label: "Sini, aku bantu pasang.", close: true, action: startHangingLanterns } },
   };
-  openResidentCinematic({ resident: lanternResident, x: nrStandingX }, conversation);
+  if (lanternStory === "finished") return {
+    line: "Kalau kena angin, cahayanya seperti kunang-kunang. Makasih sudah bantu, ya!",
+    choices: { profile: { label: "Lihat kenangan bersama Nara", close: true, action: showLanternProfile } },
+  };
 }
 
 function startHangingLanterns() {
@@ -70,21 +55,13 @@ function playLanternAction() {
   if (!playing || walkingPaused || gameScreen.hidden) return;
   const action = availableStoryAction(scene.id, player.x);
   if (action === null) return;
-  if (action === "photo") {
-    openPhotoScene();
-  } else if (action === "meet") {
-    openLanternDialog(false);
-  } else if (action === "profile") {
-    showLanternProfile();
-  } else {
-    hungLanterns.add(action);
-    if (hungLanterns.size === lanternPositions.length) {
-      lanternStory = "finished";
-      openLanternDialog(true);
-    }
-    updateLanternStory(scene.id, player.x);
-    saveShift();
+  hungLanterns.add(action);
+  if (hungLanterns.size === lanternPositions.length) {
+    lanternStory = "finished";
+    villageNotice("Tiga lampion menyala. Angin menggerakkan pita di ujung tali.");
   }
+  updateLanternStory(scene.id, player.x);
+  saveShift();
 }
 
 naraDialog.addEventListener("close", () => {

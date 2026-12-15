@@ -132,6 +132,7 @@ function eveningMemory(id) {
 function recordEvening(id, choice) {
   if (!eveningInvitation(id)) return;
   const p = loveRecord(id);
+  giftProgress.social.guest = null;
   p.evening = { day: gameClock.day, choice };
   if (choice !== null) p.contact = gameClock.day;
   saveShift();

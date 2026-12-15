@@ -110,7 +110,7 @@ ${visit.name}`;
   cinematicAffinity.hidden = true;
   cinematicRelationship.hidden = !conversation.showRelationship;
   if (conversation.showRelationship) cinematicRelationship.textContent = describeRelationship(resident.id);
-  cinematicGift.hidden = !isGiftRecipient(resident.id) || Boolean(visit?.social || conversation.awaitingAnswer ||
+  cinematicGift.hidden = !isGiftRecipient(resident.id) || Boolean(visit?.social || visit?.travel || conversation.awaitingAnswer ||
     (isCandidate(resident.id) && loveRecord(resident.id).issue));
   cinematicNext.hidden = !hasOpening;
 
@@ -139,7 +139,7 @@ function showCinematicReaction(answer) {
     cinematicAffinity.dataset.direction = delta > 0 ? "up" : delta < 0 ? "down" : "steady";
     cinematicAffinity.dataset.metric = metric;
     cinematicAffinityLabel.textContent = metric;
-    cinematicAffinityValue.textContent = amount;
+    cinematicAffinityValue.textContent = delta > 0 ? "↑" : delta < 0 ? "↓" : "·";
     cinematicAffinity.hidden = false;
   }
   cinematicNextLabel.textContent = "Selesai";

@@ -13,6 +13,7 @@
   <link rel="stylesheet" href="misi.css">
   <link rel="stylesheet" href="adegan-warga.css">
   <link rel="stylesheet" href="pesan.css">
+  <link rel="stylesheet" href="desa.css">
   <script src="kontrol-jalan.js" defer></script>
   <script src="sprites.js" defer></script>
   <script src="side-environment.js" defer></script>
@@ -27,6 +28,8 @@
   <script src="bunga-rafi.js" defer></script>
   <script src="momen-warga.js" defer></script>
   <script src="sapaan.js" defer></script>
+  <script src="kontak.js" defer></script>
+  <script src="rutinitas.js" defer></script>
   <script src="warga.js" defer></script>
   <script src="adegan-warga.js" defer></script>
   <script src="mainkan.js" defer></script>
@@ -40,6 +43,8 @@
   <script src="lampion.js" defer></script>
   <script src="hadiah.js" defer></script>
   <script src="misi.js" defer></script>
+  <script src="desa.js" defer></script>
+  <script src="suasana.js" defer></script>
 </head>
 <body class="play-page">
   <div hidden>
@@ -110,12 +115,15 @@
       <div class="game-viewport">
         <canvas id="world" width="960" height="540" tabindex="-1" aria-label="Area jalan tampak samping"></canvas>
         <span id="passing-greeting" hidden></span>
+        <button id="resident-action" type="button" aria-keyshortcuts="Q" aria-haspopup="dialog" hidden><img class="ui-icon" src="assets/ui/icons/24/dialog.png" alt=""><kbd>Q</kbd><span>Sapa warga</span></button>
+        <output id="village-note" hidden></output>
+        <canvas id="village-film" width="960" height="540" hidden aria-label="Film pendek di bioskop"></canvas>
         <header class="game-hud">
           <div class="game-location">
             <img class="location-icon" src="assets/ui/icons/48/peta.png" alt="">
             <div class="location-copy">
               <span id="scene-name" aria-live="polite">Gang Konter</span>
-              <div class="scene-day"><span id="game-day" data-game-day role="status">Hari 1</span><time id="resident-clock" data-game-time>07:00</time></div>
+              <div class="scene-day"><span id="game-day" data-game-day role="status">Hari 1</span><time id="resident-clock" data-game-time>06:30</time></div>
               <span id="scene-intro" class="visually-hidden"></span>
             </div>
           </div>
@@ -132,9 +140,7 @@
           </div>
         </header>
         <div class="game-actions">
-          <button id="story-action" class="hud-button portal-button icon-label" type="button" aria-keyshortcuts="G" hidden><img class="ui-icon" src="assets/ui/icons/24/dialog.png" alt=""> <kbd>G</kbd> <span>Temui Nara</span></button>
-          <button id="bread-mission-action" class="hud-button portal-button icon-label" type="button" aria-keyshortcuts="T" hidden><img class="ui-icon" src="assets/ui/icons/24/dialog.png" alt=""> <kbd>T</kbd> <span>Titipan roti</span></button>
-          <button id="resident-action" class="hud-button portal-button icon-label" type="button" aria-keyshortcuts="Q" aria-haspopup="dialog" hidden><img class="ui-icon" src="assets/ui/icons/24/dialog.png" alt=""> <kbd>Q</kbd> <span>Sapa warga</span></button>
+          <button id="story-action" class="hud-button portal-button icon-label" type="button" aria-keyshortcuts="G" hidden><img class="ui-icon" src="assets/ui/icons/24/dialog.png" alt=""> <kbd>G</kbd> <span>Pasang lampion</span></button>
           <button id="counter-entry" class="hud-button portal-button" type="button" aria-keyshortcuts="F" hidden><img class="ui-icon" src="assets/ui/icons/24/konter.png" alt=""> <kbd>F</kbd> <span>Jaga konter</span></button>
           <button id="shortcut" class="hud-button portal-button" type="button" aria-keyshortcuts="E" hidden>
             <img class="ui-icon" src="assets/ui/icons/24/keluar.png" alt=""> <kbd>E</kbd> <span>Lewat gang pintas</span>
@@ -165,6 +171,7 @@
     <div class="counter-view">
       <div class="counter-scene">
         <img class="counter-art" src="assets/konter/interior.webp" alt="">
+        <canvas id="counter-street" width="960" height="540" aria-hidden="true"></canvas>
         <div class="customer-portrait" aria-hidden="true" hidden>
           <img class="customer-idle" src="assets/warga/potret/24.webp" alt="">
           <canvas id="customer-walk" width="656" height="1199" hidden></canvas>
@@ -189,7 +196,7 @@
       <header class="counter-header">
         <div class="counter-heading">
           <h2 id="counter-title" tabindex="-1">Jaga Konter</h2>
-          <p class="counter-time"><span data-game-day>Hari 1</span> · <time data-game-time>07:00</time></p>
+          <p class="counter-time"><span data-game-day>Hari 1</span> · <time data-game-time>06:30</time></p>
           <span id="counter-queue" class="counter-queue" role="status"></span>
         </div>
         <dl class="counter-balances">
@@ -504,9 +511,9 @@
   <dialog class="pause-menu" id="pause-menu" aria-labelledby="pause-title">
     <h2 id="pause-title">Jeda</h2>
     <button type="button" class="primary" id="resume" autofocus>Lanjut jalan</button>
-    <button type="button" class="hud-button" id="reset">Kembali ke konter</button>
     <button type="button" class="hud-button" id="resident-wait">Tunggu 1 jam</button>
     <button type="button" class="hud-button" id="return-title">Kembali ke judul</button>
+    <label class="pause-motion"><input type="checkbox" id="suara-desa" checked> Suara lingkungan</label>
     <label class="pause-motion"><img class="ui-icon" src="assets/ui/icons/24/pengaturan.png" alt=""><input id="ambient" type="checkbox" checked> Animasi lingkungan</label>
   </dialog>
 
@@ -523,7 +530,7 @@
       <div class="map-routes">
         <section class="map-route" data-route="gang">
           <h3>Gang Konter</h3>
-          <p>Kost, konter, warung kelontong, gang sempit, bengkel sepeda, Taman RT, dan pos ronda.</p>
+          <p>Dari kost, jalan ke kanan ke konter, kelontong, rumah Bu Rina dan gang sempit. Teruskan ke bengkel, taman dan pos ronda.</p>
         </section>
         <section class="map-route" data-route="besar">
           <h3>Jalan Besar</h3>
@@ -535,7 +542,7 @@
         </section>
         <section class="map-route" data-route="komplek">
           <h3>Sekitar lapangan</h3>
-          <p>Temukan Kios Bunga Nara dan Warung Bu Tatik. Gang pintas menghubungkan lapangan dengan gang.</p>
+          <p>Di gang sempit, pilih kiri ke warung dan kios bunga, atau kanan ke lapangan. Temui warga dengan mendekat dan mengetuk sosoknya.</p>
         </section>
       </div>
     </div>
@@ -576,7 +583,7 @@
   <dialog class="agent-phone" id="agent-phone" aria-label="HP agen">
     <div class="agent-screen">
       <div class="agent-system">
-        <time id="agent-clock" data-game-time aria-label="Jam">07:00</time>
+        <time id="agent-clock" data-game-time aria-label="Jam">06:30</time>
         <span class="agent-camera" aria-hidden="true"></span>
         <span class="agent-signal" aria-label="Sinyal 4G dan baterai">4G <i aria-hidden="true"></i></span>
       </div>

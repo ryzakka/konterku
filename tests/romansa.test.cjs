@@ -18,7 +18,7 @@ function sim(character = "alya") {
       setAttribute() {}, addEventListener() {},
     }) }, sideActions: {}, window: { addEventListener() {} },
   });
-  for (const file of ["warga-data","warga-kepribadian","obrolan-konter","giliran-konter","konter-mandiri","relasi-warga","kisah-cinta","romansa","momen-warga","sapaan","bunga-rafi","hadiah"]) {
+  for (const file of ["warga-data","warga-kepribadian","obrolan-konter","giliran-konter","konter-mandiri","relasi-warga","kisah-cinta","romansa","momen-warga","sapaan","kontak","bunga-rafi","hadiah"]) {
     if (file === "hadiah") vm.runInContext(`
       function naraAffinity() { return giftAffinity("nara") }
     `,c);
@@ -30,7 +30,7 @@ function sim(character = "alya") {
     this.routes = romanceRoutes;
     this.social = () => giftProgress.social;
     this.reload = () => restoreGiftProgress(JSON.parse(JSON.stringify(giftProgress)));
-    this.start = id => { changeFriendship(id, 2); romanceChoice(id).action() };
+    this.start = id => { numberChoice(id)?.action(); changeFriendship(id, 2); romanceChoice(id).action() };
     this.present = id => {
       const product = giftCatalog.find(g => g.id === loveStories[id].favorite);
       giftView = {};
@@ -173,6 +173,7 @@ test("Simpanan lama mempertahankan hati tanpa otomatis berpacaran",()=>{
 
 test("Ajakan dan pernyataan cinta dari warga tetap menunggu persetujuan", () => {
   const c = sim();
+  c.numberChoice("selina").action();
   c.changeFriendship("selina", 3);
   c.gameClock.day++;
   c.morningLetters();
@@ -452,4 +453,39 @@ test("Cerita hadiah menunggu 30 menit gim, mengalah pada konflik dan kedaluwarsa
   assert.match(c.recentNews("bayu")[0], /Roti/);
   c.gameClock.day++;
   assert.equal(c.recentNews("bayu"), null);
+});
+
+test("Tukar nomor terjadi dengan persetujuan, balasan menyebut tempat saat membalas dan bertahan setelah reload",()=>{
+  const c = sim();
+  assert.ok(ids.every(id=>!c.hasNumber(id)));
+  c.rememberPurchase({id:"nara"}, {category:"pulsa"});
+  assert.equal(c.hasNumber("nara"), false);
+  c.numberChoice("nara").action();
+  c.reload();
+  assert.equal(c.hasNumber("nara"), true);
+  assert.equal(c.numberChoice("nara"), undefined);
+  c.askWhere("nara");
+  c.reload();
+  c.effectiveResidentVisit = () => ({job:"Kios Bunga"});
+  assert.equal(c.deliverPings(421),false);
+  assert.equal(c.deliverPings(435),true);
+  c.reload();
+  assert.equal(c.deliverPings(445),false);
+  assert.match(vm.runInContext("giftProgress.residents.nara.ping.text",c),/Kios Bunga/);
+  c.gameClock.day++;
+  c.reload();
+  assert.equal(vm.runInContext("giftProgress.residents.nara.ping",c),null);
+  assert.equal(c.hasNumber("nara"),true);
+});
+
+test("Save lama mempertahankan nomor pasangan, orang asing tidak mengirim pesan pribadi", () => {
+  const c = sim();
+  c.restoreGiftProgress({social:{ partner:"gilang" },residents:{gilang:{romanceUnits:10}}});
+  assert.equal(c.hasNumber("gilang"),true);
+  assert.equal(c.hasNumber("bayu"),false);
+  c.restoreGiftProgress();
+  c.changeFriendship("bayu",4);
+  c.gameClock.day++;
+  c.morningLetters();
+  assert.equal(c.loveRecord("bayu").mail,null);
 });

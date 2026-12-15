@@ -33,7 +33,9 @@ function restoreSocial(saved) {
   const rumors = Array.isArray(saved?.rumors) ? saved.rumors.filter(r =>
     isCandidate(r?.to) && counterResidents.has(r.by) && isGiftRecipient(r.about) &&
     count(r.day) && r.day >= gameClock.day - 6 && Number.isFinite(r.at)).slice(-26) : [];
-  return { people, partner, date: restoreSlot(saved?.date), visit: restoreSlot(saved?.visit), rumors };
+  const guest = partner && saved?.guest?.id === partner && saved.guest.day === gameClock.day
+    ? { id: partner, day: gameClock.day } : null;
+  return { people, partner, guest, date: restoreSlot(saved?.date), visit: restoreSlot(saved?.visit), rumors };
 }
 
 function loveStage(id) {
@@ -84,6 +86,7 @@ function bookDate(id, day) {
   if (!isCandidate(id) || s.date || !canCourt(id) || recipientAffinity(id) < 2 ||
       ![gameClock.day, gameClock.day + 1].includes(day) ||
       (day === gameClock.day && gameClock.minutes >= meetingSlot({ id, day }).until)) return false;
+  giftProgress.residents[id].number = true;
   s.date = { id, day };
   if (s.visit?.id === id || s.visit?.day === day) s.visit = null;
   const p = loveRecord(id);
@@ -104,12 +107,13 @@ function cancelDate() {
 function morningLetters() {
   const s = giftProgress.social;
   s.visit = null;
+  s.guest = null;
   if (s.date?.day === gameClock.day) return;
   // Rotate interested senders, keeping at most one unsolicited visit per day.
   const possible = candidates.filter(id => {
     const p = loveRecord(id);
     const threshold = romanceLevel(id) ? 2 : 1.5 + loveStories[id].datesNeeded * .5;
-    return canCourt(id) && recipientAffinity(id) >= threshold &&
+    return hasNumber(id) && canCourt(id) && recipientAffinity(id) >= threshold &&
       (!p.sent || p.sent <= gameClock.day - 2) && (!p.unread || gameClock.day - p.sent >= 4);
   }).sort((a, b) => loveRecord(a).sent - loveRecord(b).sent ||
     romanceLevel(b) - romanceLevel(a) || recipientAffinity(b) - recipientAffinity(a));
@@ -357,28 +361,6 @@ function personalEncounter(id, visit) {
   }
 }
 
-function relationshipHint(id) {
-  const p = loveRecord(id);
-  const s = giftProgress.social;
-  if (p.pauseUntil > gameClock.day) return `Beri waktu sampai hari ${p.pauseUntil}.`;
-  if (p.issue) return "Sapa untuk membicarakan masalah kalian.";
-  if (s.partner && s.partner !== id) return `Kamu berpacaran dengan ${personName(s.partner)}.`;
-  if (s.date && s.date.id !== id) return `Kamu sudah punya janji dengan ${personName(s.date.id)}.`;
-  if (p.ex) return "Sapa untuk membicarakan kemungkinan balikan.";
-  if (s.date?.id === id) return meetingLabel(meetingSlot(s.date));
-  if (recipientAffinity(id) < 2) return "Ngobrol atau beri hadiah hingga keakraban 2.";
-  if (!romanceLevel(id)) return "Sampaikan ketertarikan saat menyapa.";
-  if (s.partner && eveningStories[id]) {
-    if (romanceLevel(id) < 5) return "Capai romansa 5 untuk membuka waktu berdua di kost.";
-    if (p.evening?.day !== gameClock.day) return "Cek Pesan mulai pukul 19.30 saat kalian bebas untuk bertemu di kost.";
-  }
-  if (s.partner) return "Kalian bisa membuat janji kencan lagi.";
-  const remaining = loveStories[id].datesNeeded - p.dates;
-  if (remaining > 0) return `Sebelum menyatakan cinta, jalani ${remaining} kencan lagi dan capai romansa 3.`;
-  if (romanceLevel(id) < 3) return "Capai romansa 3 untuk menyatakan cinta.";
-  return "Kamu bisa menyatakan cinta lewat Tentang kita.";
-}
-
 function relationshipMenu(id) {
   const s = giftProgress.social;
   const p = loveRecord(id);
@@ -396,9 +378,9 @@ function relationshipMenu(id) {
     if (!s.date) {
       const tomorrow = gameClock.day + 1;
       const slot = meetingSlot({ id, day: tomorrow });
-      choices.date = { label: `Ajak ${slot.plan} besok · ${formatGameTime(slot.from)}`, action: () => {
+      choices.date = { label: `Besok mau ${slot.plan} bareng?`, action: () => {
         bookDate(id, tomorrow);
-        return loveReply(id, `Mau! Aku tunggu, ya. ${meetingLabel(slot)}. Lihat janji kita di Pesan.`);
+        return loveReply(id, `Mau! Aku tunggu di ${slot.name} jam ${formatGameTime(slot.from)}. Kita tukar nomor, ya, biar bisa saling kabari.`);
       } };
     }
     const talk = romanceDiscussion(id);
@@ -415,5 +397,7 @@ function relationshipMenu(id) {
   }
   if (partner) choices.separate = separateChoice(id);
   choices.exit = { label: "Kita ngobrol lagi nanti.", close: true };
-  return { line: relationshipHint(id), choices };
+  const line = partner ? "Aku senang kita punya waktu berdua. Ada yang ingin kamu ceritakan?"
+    : p.ex ? "Sudah lama kita nggak bicara seperti ini." : p.dates ? "Aku masih ingat waktu kita pergi berdua." : "Ada yang mau kamu bilang?";
+  return { line, choices };
 }

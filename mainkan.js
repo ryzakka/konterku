@@ -12,7 +12,7 @@ const pauseMenu = document.querySelector("#pause-menu");
 const mapMenu = document.querySelector("#map-menu");
 const mapRoutes = [...mapMenu.querySelectorAll("[data-route]")];
 const routesByScene = {
-  "depan-konter": "gang", "rumah-pemain": "gang", "pos-ronda": "gang",
+  "rumah-rina": "gang", "depan-konter": "gang", "rumah-pemain": "gang", "pos-ronda": "gang",
   "jalan-besar": "besar", "mall-koridor": "besar", "mall-bioskop": "besar",
   "jalan-melati": "melati", "roti-kenanga": "melati",
 };
@@ -107,6 +107,7 @@ startButton.addEventListener("click", () => {
   restoreLanternProgress();
   restoreGiftProgress();
   restoreMissionProgress();
+  enterVillage();
   saveShift();
 });
 
@@ -126,6 +127,7 @@ for (const button of saveSlots) {
     restoreLanternProgress(save.lanterns, save.receipts.some(receipt => receipt.customer === "nara"));
     restoreGiftProgress(save.gifts ?? save.bread);
     restoreMissionProgress(save.missions);
+    enterVillage(save);
   });
 }
 
@@ -164,10 +166,6 @@ for (const menu of [pauseMenu, mapMenu]) {
   });
 }
 document.querySelector("#resume").addEventListener("click", () => resumeWalk(pauseMenu));
-document.querySelector("#reset").addEventListener("click", () => {
-  reset();
-  resumeWalk(pauseMenu);
-});
 document.querySelector("#map-close").addEventListener("click", () => resumeWalk(mapMenu));
 document.querySelector("#return-title").addEventListener("click", () => {
   saveShift();

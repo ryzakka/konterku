@@ -1,0 +1,154 @@
+// Koordinat menggunakan piksel lukisan yang sama dengan pintu pemain.
+const flowerPorch = "kios-bunga-nara";
+const passage = "gang-pintas";
+const cinema = "mall-bioskop";
+const neighborsHome = "rumah-rina";
+const junctions = [
+  [gang, 3948, passage, 712], [gang, 7735, ronda, 150],
+  [passage, 65, warung, 710], [passage, 1375, field, 710],
+  [ronda, 1375, field, 65], [field, 1375, flowerPorch, 65],
+  [flowerPorch, 1375, warung, 65], [flowerPorch, 1257, flowerShop, 232],
+  [gang, 8220, mainStreet, 187], [mainStreet, 7059, melati, 160],
+  [mainStreet, 6350, plaza, 141], [plaza, 1181, cinema, 141],
+  [melati, 2807, bakery, 189], [gang, 3340, neighborsHome, 195],
+];
+
+function walkingRoute(start, end) {
+  const todo = [{ where: start.where, x: start.x, legs: [] }];
+  const seen = new Set();
+  for (const { where, x, legs } of todo) {
+    if (where === end.where) return [...legs, { where, x, end: end.x }];
+    if (seen.has(where)) continue;
+    seen.add(where);
+    for (const [a, ax, b, bx] of junctions) {
+      if (where !== a && where !== b) continue;
+      todo.push({ where: where === a ? b : a, x: where === a ? bx : ax,
+        legs: [...legs, { where, x, end: where === a ? ax : bx }] });
+    }
+  }
+  return [];
+}
+
+const shifts = {
+  "bu-tatik": [visit(warung, 710, 6.5, 7), visit(mainStreet, 4350, 12.75, 13.25, { line:"Baru beli cabai. Nanti Ibu lanjut ke balai." })],
+  "bu-yuni": [visit(warung, 770, 16, 21, { line:"Bu Tatik ke balai. Malam ini aku yang jaga warung." })],
+  "pak-harun": [visit(gang, 1160, 6.5, 6.76, { line:"Kalau pagi begini, daun mangga sudah menutup jalan lagi." })],
+  "bu-rina": [visit(neighborsHome, 860, 18.25, 21.5, { line:"Masuk, Nak. Ibu baru bikin teh. Si Oyen sudah ambil kursi favoritmu." })],
+  "pak-hendra": [visit(ronda, 1030, 6.5, 8)],
+  nara: [visit(flowerPorch, 890, 7, 10.75, {line:"Pelan-pelan, ya. Lantainya masih basah, aku baru menyiram."})],
+  gilang: [visit(flowerPorch, 1080, 8, 8.5, { days: weekdays, line:"Mau bantu Nara bereskan pot dulu sebelum latihan." })],
+  bayu: [visit(gang, 5840, 8, 9.5, { days: weekdays, line:"Aku istirahat sebentar. Tadi rantai sepedaku lepas lagi." })],
+  leon: [visit(cinema, 895, 16.5, 22, { line:"Aku jaga loket sore. Film pendeknya sebentar lagi mulai." })],
+  "bang-doni": [visit(gang, 2590, 7, 12, {line:"Mau titip belanjaan? Aku lagi jaga kelontong."})],
+};
+
+const workplaces = {
+  [bakery]: { salsa: "Roti Kenanga" },
+  [flowerShop]: { hana: "Kios Bunga", nara: "Kios Bunga" },
+  [warung]: { "bu-tatik": "warung", "bu-yuni": "warung" },
+  [cinema]: { leon: "loket bioskop" },
+  [mainStreet]: { rangga: "Kafe Sore", mira: "Kafe Sore", vina: "swalayan", yusuf: "swalayan",
+    "pak-seno": "pasar", "bu-yuni": "pasar", "mas-iwan": "pasar" },
+  [gang]: { "bang-doni": "kelontong" },
+  [plaza]: { riris: "toko kado" },
+};
+const homeDoors = [
+  {where:gang,x:3340}, {where:gang,x:4640}, {where:melati,x:3230},
+  {where:passage,x:640}, {where:warung,x:1185}, {where:melati,x:5580},
+];
+
+function itinerary(resident, day) {
+  const weekday = (day - 1) % 7 + 1;
+  const { id, portrait } = resident;
+  const stops = [];
+  const gathering = neighborhoodGathering(day);
+  const group = gathering.people.indexOf(id);
+  const extras = group < 0 ? [] : [{ where:gathering.where, x:gathering.x + group*133, days:everyday,
+    from:gathering.from, until:gathering.from+40, meet:gathering, fixed:true, left:group===1 }];
+  for (const v of [...resident.visits, ...(shifts[id] ?? []), ...extras]) {
+    if (!v.days.includes(weekday)) continue;
+    const stop = { ...v, job: v.meet ? null : workplaces[v.where]?.[id] };
+    // Pada hari Minggu Nara jaga lebih lama. Dahulukan giliran yang pertama.
+    for (const other of stops) if (other.from <= stop.from && other.until > stop.from) stop.from = other.until;
+    if (stop.until <= stop.from) continue;
+    if (id === "pak-harun" || v.where === flowerPorch || v.where === neighborsHome || id === "gilang" ||
+        (id === "bayu" && stop.x > 5000)) stop.fixed = true;
+    if (id === "gilang" && v.where === flowerPorch) stop.left = true;
+    if (id === "salsa" && v.where === bakery) stop.x = 1090;
+    if (id === "bu-tatik" && v.where === warung) stop.x = 780;
+    if (id === "rafi" && v.where === warung) stop.x = 640;
+    if (v.where === field && !v.meet) {
+      const offset = { "bu-tatik":960, farel:380, reza:520, ilham:660, nisa:260, nara:810 };
+      stop.x = offset[id] ?? v.x;
+      stop.patrol = 52;
+    }
+    stops.push(stop);
+  }
+  if (!stops.length) return [];
+  stops.sort((a,b) => a.from - b.from);
+  const home = id === "bu-rina" ? homeDoors[0] : id === "rafi" ? {where:gang, x:410} : homeDoors[portrait % homeDoors.length];
+  const trips = [];
+  let prev = { ...home, until: morning };
+  for (const next of [...stops, { ...home, from: latestHour, home: true }]) {
+    const route = walkingRoute(prev, next);
+    const distance = route.reduce((total, leg) => total + Math.abs(leg.end - leg.x), 0);
+    const speed = id === "rafi" ? 320 : 113 + portrait % 17;
+    const duration = distance / speed;
+    const gap = next.from - prev.until;
+    // Jalan kaki memakan waktu. Jika dua giliran bersambung, berangkat sedikit lebih awal.
+    const spare = !next.home && prev.from && !prev.counterStop && !prev.job ? Math.min(24, (prev.until - prev.from) / 3) : 0;
+    const arriveLater = prev.from && !gap && !spare && !next.home && !next.job && !next.counterStop ?
+      Math.min(duration, 12, (next.until-next.from)/4) : 0;
+    next.from += arriveLater;
+    const travel = Math.min(duration, gap + spare + arriveLater, !prev.from && id === "rafi" ? 24 : Infinity);
+    if (travel > 0) {
+      let from = next.home ? prev.until : next.from - travel;
+      prev.until = Math.min(prev.until, from);
+      for (const leg of route) {
+        const until = from + travel * Math.abs(leg.end - leg.x) / distance;
+        if (until > from) trips.push({ ...leg, from, until, travel: true, to: next.where,
+          line: next.home ? "Aku mau pulang dulu. Sampai besok, ya!" : "Aku lagi di jalan. Ada apa?",
+          reply: ["Hati-hati di jalan!", "Makasih, kamu juga, ya."] });
+        from = until;
+      }
+    }
+    prev = next;
+  }
+  return [...stops,...trips];
+}
+
+let timetableDay;
+const timetables = new Map();
+function villageVisit(resident, day, time) {
+  if (timetableDay !== day) {
+    timetableDay = day;
+    timetables.clear();
+  }
+  if (!timetables.has(resident.id)) timetables.set(resident.id, itinerary(resident, day));
+  return timetables.get(resident.id).find(v => time >= v.from && time < v.until);
+}
+
+// Pertemuan kecil di luar giliran kerja. Semua slot selesai sebelum waktu kencan.
+const gatherings = [
+  { key:"pita", people:["hana","salsa"], where:field, x:91, from:1035,
+    lines:["Pitanya cukup untuk semua kotak?", "Cukup, asal simpulnya kecil."],
+    offer:"Bantu ikat kotak roti, yuk. Sebentar lagi anak-anak latihan selesai.",
+    help:"Aku pegang talinya.", response:"Pas sekali! Yang terakhir buat pelatih.",
+    together:"Simpul yang kamu ajarkan kemarin akhirnya bisa kubuat sendiri.",
+    apart:"Kemarin aku dan temanku membungkus roti sampai tangan pegal." },
+  { key:"sepeda", people:["bayu","dimas"], where:gang, x:5870, from:978,
+    lines:["Belnya sudah bunyi?", "Sudah, tapi sadelnya masih miring."],
+    offer:"Bisa pegang setangnya sebentar? Aku ingin memastikan sadelnya lurus.",
+    help:"Biar aku pegang.", response:"Nah, pas! Besok sepeda ini bisa dipakai antar buku lagi.",
+    together:"Sepeda yang kemarin kita bereskan sudah dipakai mengantar buku.",
+    apart:"Kemarin kami berdua sibuk dengan satu sepeda sampai sore." },
+  { key:"kopi", people:["rangga","arman"], where:mainStreet, x:3070, from:1008,
+    lines:["Kalau ditambah kayu manis?", "Coba dulu, jangan satu teko!"],
+    offer:"Kami sedang coba resep kopi untuk acara warga. Mau jadi pencicip?",
+    help:"Boleh, sedikit saja.", response:"Kamu senyum! Berarti resepnya boleh kusimpan.",
+    together:"Kopi yang kamu cicipi kemarin jadi pilihan untuk rapat warga.",
+    apart:"Kemarin kami coba tiga resep kopi. Alhasil semalam susah tidur." },
+];
+function neighborhoodGathering(day) {
+  return gatherings[(day + 2) % gatherings.length];
+}

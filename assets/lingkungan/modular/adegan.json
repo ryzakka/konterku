@@ -34,6 +34,14 @@
           "label": "Masuk kost"
         },
         {
+          "id": "rumah-rina",
+          "x": 3340,
+          "radius": 95,
+          "direction": 1,
+          "entryX": 138,
+          "label": "Ketuk pintu Bu Rina"
+        },
+        {
           "id": "gang-pintas",
           "x": 3948,
           "radius": 109,
@@ -755,13 +763,6 @@
       },
       "pintu": [
         {
-          "action": "beri-hadiah",
-          "resident": "nara",
-          "x": 966,
-          "radius": 116,
-          "label": "Beri hadiah ke Nara"
-        },
-        {
           "id": "kios-bunga-interior",
           "x": 1257,
           "radius": 94,
@@ -796,19 +797,6 @@
           "radius": 104,
           "direction": -1,
           "label": "Keluar ke teras"
-        },
-        {
-          "action": "beli-bunga",
-          "x": 748,
-          "radius": 171,
-          "label": "Pilih bunga"
-        },
-        {
-          "action": "beri-hadiah",
-          "resident": "nara",
-          "x": 1175,
-          "radius": 124,
-          "label": "Beri hadiah ke Nara"
         }
       ],
       "lapisan": [
@@ -1605,13 +1593,6 @@
           "radius": 110,
           "direction": 1,
           "label": "Masuk Roti Kenanga"
-        },
-        {
-          "action": "beri-hadiah",
-          "resident": "bu-tatik",
-          "x": 5069,
-          "radius": 133,
-          "label": "Beri hadiah ke Bu Tatik"
         }
       ],
       "lapisan": [
@@ -1886,12 +1867,6 @@
           "radius": 96,
           "direction": -1,
           "label": "Keluar ke Jalan Melati"
-        },
-        {
-          "action": "beli-roti",
-          "x": 784,
-          "radius": 171,
-          "label": "Lihat etalase roti"
         }
       ],
       "lapisan": [
@@ -2195,6 +2170,40 @@
       "batasJalan": [
         65,
         896
+      ]
+    },
+    {
+      "id": "rumah-rina",
+      "nama": "Rumah Bu Rina",
+      "suasana": "Ruang tamu Bu Rina. Pintu ada di kiri.",
+      "skalaKarakter": {
+        "piksel": 483,
+        "meter": 2.1
+      },
+      "zoom": 1,
+      "garisPijak": 699,
+      "batasJalan": [
+        80,
+        878
+      ],
+      "pintu": [
+        {
+          "id": "depan-konter",
+          "x": 161,
+          "radius": 108,
+          "direction": -1,
+          "label": "Pamit ke gang"
+        }
+      ],
+      "lapisan": [
+        {
+          "aset": "rumah/ruang-bu-rina.png",
+          "kategori": "latar",
+          "x": 0,
+          "y": 0,
+          "lebar": 1440,
+          "tinggi": 810
+        }
       ]
     }
   ]

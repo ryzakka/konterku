@@ -1149,7 +1149,7 @@ function saveShift({ background = false } = {}) {
       warrantyIndex, restockSpent, displays, drawer, secondDay, thirdDay, closedOn, rafiMissedOn, rafiMemory,
       week: counterRun.freeShift ? { ...week, plan: counterRun.freeShift.orders.map(order => order.id) } : week,
       lanterns: { state: lanternStory, hung: [...hungLanterns] },
-      gifts: giftProgress,
+      gifts: giftProgress, village: villageSnapshot(),
       missions: missionProgress, promises: counterRun.promises,
     });
     localStorage.setItem(key, value);

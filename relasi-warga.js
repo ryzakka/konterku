@@ -218,9 +218,8 @@ function relationshipScore(value) {
 }
 
 function describeRelationship(id) {
-  const friendship = `Keakraban ${relationshipScore(recipientAffinity(id))}`;
-  return Object.hasOwn(romanceRoutes, id)
-    ? `${loveStage(id)} · ${friendship} · Romansa ${relationshipScore(romanceLevel(id))}` : friendship;
+  if (isCandidate(id)) return loveStage(id);
+  return recipientAffinity(id) >= 2 ? "Akrab" : "Kenalan";
 }
 
 function relationshipEffect(metric, delta) {
