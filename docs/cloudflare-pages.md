@@ -56,6 +56,18 @@ Dengan pengaturan yang sama, jalankan `node scripts/rekam-aksi.cjs` untuk mereka
 
 Saat bermain, ketuk petak atau sasaran dan tunggu petani mendekat. Perubahan tersimpan segera saat aksi berhasil. Petak dan batuan di layar berubah saat alat menyentuh sasaran. Pemain bisa langsung bergerak lagi untuk memotong animasi. Di kandang atau padang, pilih hewan dan gunakan tombol perawatan.
 
+### Kehidupan sosial dan keluarga
+
+Buka **Kalender → Relasi warga** untuk melihat hadiah favorit, tanggal lahir dan hati enam warga. Pilih potret untuk menemui mereka. Obrolan menambah 1 hati dan hadiah favorit menambah 2 hati. Masing-masing bisa dilakukan sekali sehari. Bunga dan buket memakai jatah hadiah yang sama. Saat ulang tahun, hadiah memberi 2 hati tambahan dan meniup lilin bersama menambah 1 hati. Tahun berikutnya dimulai setelah 28 hari.
+
+Pilih **Cerita & hati** saat mengobrol. Adegan pribadi terbuka pada 3 dan 8 hati. Pilihan di adegan pertama memengaruhi dialog berikutnya. Keduanya bisa dimainkan sebagai sahabat.
+
+- Setelah cerita pertama dan 5 hati, pilih **Ungkapkan perasaan** untuk berpacaran dengan satu warga. Kencan di kebun bunga, dermaga atau malam lampion memakan satu jam dan menambah 2 hati. Mulai paling lambat pukul 20.00, sekali sehari.
+- Setelah dua kencan, kedua cerita dan 10 hati, siapkan cincin kecubung atau rubi lewat resep atau beli saat melamar. Cincin terpakai dan pilihan pasangan terkunci saat **Berikan cincin** ditekan. Mulai esok harinya, temui pasangan dan pilih **Hadiri pernikahan**.
+- Pasangan berada di rumah sebelum pukul 07.00 dan mulai pukul 19.00 (Sari mulai 20.00). Ketuk pasangan atau buka **Perabot → Keluarga** untuk menyapa dan makan bersama. Dua hari setelah menikah, kalian bisa mengadopsi dan menamai satu anak. Gendong bayi setiap hari. Setelah tiga hari ia tumbuh menjadi balita dan bisa diajak bermain.
+
+Jalankan `node --test tests/hubungan.test.cjs` untuk memeriksa aturan hubungan dan `node scripts/cek-hati.cjs` untuk menguji layar sentuh serta muat ulang. Dengan konfigurasi Playwright dan FFmpeg di atas, `node scripts/rekam-hati.cjs` merekam [perjalanan bersama Nara](../pratinjau/Kenanga-Hati.mp4). Rekaman dimulai dengan satu hati, satu tomat dan satu cincin rubi pada hari ulang tahun Nara. Semua perubahan hubungan dan pergantian hari selanjutnya memakai kontrol gim.
+
 ### Profil, keahlian dan mutu hasil
 
 Ketuk bar EXP atau potret di kiri atas, pilih **Profil petani** dari menu, atau tekan **P** di kebun. Profil memakai nama dan penampilan petani di slot aktif. Simpanan lama dimulai dari level 1 tanpa mengubah barang, koin, atau lahan. Pengalaman sebelum pembaruan tidak dihitung surut.

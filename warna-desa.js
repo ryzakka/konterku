@@ -133,7 +133,7 @@ export function drawCrowd(ctx, art, s, people, t) {
       box(-8, -29, 8, 9, hair);
       box(8, -23, 3, 4, skin);
     }
-    if (!walking && !p.room) {
+    if (!walking && !p.room && !p.scene) {
       const food =
         p.action === "Makan siang" || p.action === "Piknik hari libur";
       const held = food
@@ -147,7 +147,7 @@ export function drawCrowd(ctx, art, s, people, t) {
       );
     }
     if (working) ctx.scale(-1, 1);
-    if (s.friends[i].talk !== s.day && !walking) {
+    if (!p.scene && s.friends[i].talk !== s.day && !walking) {
       oval(15, -41, 8, 6, "x");
       oval(15, -41, 7, 5, "w");
       box(10, -37, 3, 3, "w");

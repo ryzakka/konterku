@@ -107,13 +107,17 @@ export function schedule(s, i) {
     x: point?.[0],
     y: point?.[1],
   });
+  const household = (from, action) =>
+    s.bond?.married && s.bond.i === i
+      ? { from, room: "farmhouse", place: "Rumah kebun", action }
+      : row(from, home, action);
   const shift = [8, 8, 8, 8, 8.5, 8.5][i],
     lunch = [12, 12, 12.5, 12.5, 12, 14][i],
     end = [17, 17.5, 16, 18, 17, 19][i];
   const picnic = (s.day - 1) % 7 === 6;
   return [
-    row(0, home, "Tidur"),
-    row(6, home, "Sarapan"),
+    household(0, "Tidur"),
+    household(6, "Sarapan"),
     s.rain
       ? row(7, work, "Menyiapkan tempat kerja")
       : row(
@@ -157,8 +161,8 @@ export function schedule(s, i) {
             "Jalan timur",
           ][i],
         ),
-    row(i === 5 ? 20 : 19, home, "Makan malam"),
-    row(21, home, "Tidur"),
+    household(i === 5 ? 20 : 19, "Makan malam"),
+    household(21, "Tidur"),
   ];
 }
 export const currentTask = (s, i) =>

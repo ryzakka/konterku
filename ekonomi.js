@@ -1,3 +1,4 @@
+import { birthdayBonus, addHearts } from "./hubungan.js";
 import {
   gain,
   quality,
@@ -190,9 +191,7 @@ export function flowerGift(s, x, i) {
     return "Hadiah tidak tersedia";
   take(s, x);
   f.gift = s.day;
-  const before = f.points;
-  f.points = Math.min(10, before + (x.id.startsWith("buket-") ? 2 : 1));
-  if (before < 5 && f.points >= 5) s.stock.tomato += 3;
+  addHearts(s, i, (x.id.startsWith("buket-") ? 2 : 1) + birthdayBonus(s, i));
   return "Diberikan · " + f.points + "/10 hati";
 }
 export const flower = (x) =>

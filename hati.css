@@ -1,0 +1,285 @@
+#calendar.special-day {
+  background: #ffbd99;
+  box-shadow:
+    inset 0 3px #ffe8ba,
+    inset 0 -4px #df6850;
+}
+#menu-panel.bond-story {
+  width: min(99vw, 46em);
+  font-size: clamp(15px, min(1.64vw, 2.56dvh), 22px);
+}
+#menu-panel.bond-story section {
+  padding: 0.43em;
+}
+#bond-stage {
+  width: 100%;
+  height: auto;
+  border: 3px solid #572632;
+}
+.bond-dialogue,
+.bond-card,
+.bond-row,
+.birth-list > div,
+.bond-row small,
+.bond-card small,
+.little-one {
+  display: flex;
+  align-items: center;
+  gap: 0.75em;
+}
+.bond-dialogue,
+.bond-card,
+.bond-row,
+.birth-list > div,
+.little-one {
+  border: 2px solid #853b28;
+  background: #ffebb9;
+  box-shadow:
+    inset 0 3px #fff7d9,
+    inset 0 -3px #e5a664;
+  padding: 0.48em 0.58em;
+}
+.bond-dialogue {
+  margin-top: 0.38em;
+  min-height: 6.1em;
+}
+.bond-dialogue > canvas,
+.bond-card > canvas,
+.bond-row > canvas,
+.birth-list canvas {
+  width: 4.6em;
+  height: 4.6em;
+  flex: none;
+  border: 2px solid #592637;
+  box-shadow: 0 2px #dc9051;
+}
+.bond-dialogue strong,
+.bond-card strong {
+  color: #912d37;
+  font-size: 1.1em;
+}
+.bond-dialogue small {
+  float: right;
+  color: #a45c39;
+}
+#menu-panel.bond-story .choices,
+#menu-panel.birthday-calendar .choices {
+  margin-top: 0.45em;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+}
+#menu-panel.bond-story .choices button {
+  padding: 0.37em;
+}
+#menu-panel.bond-profile {
+  width: min(98vw, 30em);
+}
+.bond-card {
+  margin-bottom: 0.55em;
+}
+.bond-card > canvas {
+  width: 6em;
+  height: 6em;
+}
+.bond-card small,
+.bond-row small {
+  gap: 0.35em;
+}
+.bond-card small canvas,
+.bond-row small canvas {
+  width: 1.5em;
+  height: 1.5em;
+}
+.bond-details,
+.memory-note {
+  display: block;
+  text-align: center;
+  font-size: 0.88em;
+  margin: 0.5em 0;
+}
+.bond-note,
+.little-one {
+  background: #ffe9af;
+  border: 2px dashed #b86b39;
+  padding: 0.62em;
+}
+.little-one {
+  flex-direction: column;
+  gap: 0.23em;
+}
+.bond-note {
+  font-size: 0.95em;
+  color: #782e39;
+}
+#menu-panel.bond-book {
+  width: min(99vw, 41em);
+}
+.bond-grid,
+.birth-list {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.5em;
+  margin: 0.6em auto;
+}
+.bond-row {
+  justify-content: flex-start;
+  text-align: left;
+  gap: 0.56em;
+  font-size: 0.96em;
+}
+.bond-row:is(:hover, :focus-visible) {
+  background: #cfe689;
+}
+.bond-row strong {
+  display: block;
+  color: #6a2f2c;
+}
+.bond-row > canvas {
+  width: 3.64em;
+  height: 3.64em;
+}
+.bond-row .hearts,
+.bond-card .hearts {
+  font-size: 0.93em;
+}
+.birth-list {
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.32em;
+}
+.birth-list > div {
+  gap: 0.35em;
+  padding: 0.38em 0.24em;
+  font-size: 0.9em;
+}
+.birth-list canvas {
+  width: 2.6em;
+  height: 2.6em;
+}
+.birth-list small {
+  display: block;
+}
+.birth-list .today {
+  background: #ffb491;
+  border-color: #af3a2e;
+}
+.child-label {
+  display: block;
+  text-align: center;
+}
+.child-label input {
+  display: block;
+  user-select: text;
+  width: 100%;
+  margin: 0.65em auto;
+  padding: 0.6em;
+  font: inherit;
+  color: var(--edge);
+  background: #fff2d1;
+  border: 3px solid #80372c;
+}
+.bond-profile .choices button:disabled {
+  opacity: 0.55;
+}
+@media (max-width: 650px) {
+  .bond-grid {
+    grid-template-columns: 1fr;
+  }
+  .bond-row {
+    font-size: 0.93em;
+  }
+  .bond-row > canvas {
+    width: 3.9em;
+    height: 3.9em;
+  }
+  .bond-card {
+    gap: 0.54em;
+    padding: 0.43em;
+    font-size: 0.92em;
+  }
+  .bond-card > canvas {
+    width: 4.2em;
+    height: 4.2em;
+  }
+  .bond-dialogue {
+    font-size: 0.95em;
+    gap: 0.48em;
+  }
+  .bond-dialogue > canvas {
+    width: 3.6em;
+    height: 3.6em;
+  }
+  #menu-panel.bond-story .plaque {
+    font-size: 0.85em;
+  }
+  .birth-list {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@media (max-height: 490px) and (orientation: landscape) {
+  #menu-panel.bond-story {
+    width: min(99vw, 49em);
+    font-size: 14px;
+  }
+  #menu-panel.bond-story section {
+    display: grid;
+    grid-template-columns: 1.36fr 1fr;
+    align-items: center;
+    gap: 0.36em;
+  }
+  #bond-stage {
+    grid-row: 1/3;
+  }
+  .bond-dialogue {
+    display: block;
+    margin: 0;
+    font-size: 0.92em;
+  }
+  .bond-dialogue > canvas {
+    float: left;
+    margin-right: 0.4em;
+    width: 3em;
+    height: 3em;
+  }
+  #menu-panel.bond-story .choices {
+    grid-auto-flow: row;
+    gap: 0.25em;
+    margin: 0;
+  }
+}
+#menu-panel.birthday-calendar {
+  width: min(98vw, 39em);
+}
+.season-list {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.22em;
+  font-size: 0.9em;
+}
+.season-list .season-row {
+  margin: 0;
+  padding: 0.32em;
+  gap: 0.33em;
+}
+@media (max-width: 530px) {
+  .season-list .season-row {
+    display: grid;
+    grid-template-columns: auto 1fr;
+  }
+  .season-list .season-row span {
+    grid-column: 1/-1;
+    margin: 0;
+    font-size: 0.85em;
+  }
+  #menu-panel.birthday-calendar {
+    font-size: 14px;
+  }
+}
+@media (min-width: 721px) {
+  #menu-panel.directory .choices button {
+    padding: 0.26em 0.5em;
+    min-height: 2.2em;
+  }
+  #menu-panel.directory .choices {
+    gap: 0.35em;
+  }
+}

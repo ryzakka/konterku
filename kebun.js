@@ -1,3 +1,13 @@
+import { bonds } from "./hati.js";
+import { chapters } from "./cerita-hati.js";
+import {
+  birthday,
+  birthdayBonus,
+  birthdays,
+  familyDay,
+  status,
+  atHome,
+} from "./hubungan.js";
 import {
   gain,
   quality,
@@ -168,6 +178,27 @@ let target,
   timer;
 const activity = practice();
 const journey = career(state, panel, save);
+function returnHome() {
+  if (player.village) travel();
+  cottage.enter();
+}
+const social = bonds(state, {
+  panel,
+  save,
+  conversation,
+  visit(i, home) {
+    if (home || atHome(state, i)) return returnHome();
+    if (!player.village) travel();
+    town.visit(i);
+  },
+});
+function celebration(day) {
+  const names = residents.filter((r, i) => birthday(day, i)).map((r) => r.name);
+  if (names.length) return "Ulang tahun " + names.join(", ");
+  if (day === state.day && state.bond?.engaged && state.bond.engaged < day)
+    return "Hari pernikahan · Temui " + residents[state.bond.i].name;
+  return day === state.day ? familyDay(state) : "";
+}
 const stallUI = stall(state, dialog, panel, save, activity, market);
 function book(tab = "Katalog", focus) {
   target = null;
@@ -221,6 +252,7 @@ function hud() {
     weatherAt(state.day, state.hour),
   );
   $("#calendar span").textContent = date(state.day);
+  $("#calendar").classList.toggle("special-day", !!celebration(state.day));
   const max = capacity(state);
   const gauge = $("#energy .gauge");
   gauge.setAttribute("aria-valuemax", max);
@@ -278,10 +310,29 @@ function calendar() {
     "Kalender",
     `<div class="ribbon">Tahun ${Math.floor((state.day - 1) / 28) + 1} · Hari ${state.day} · ${weatherAt(state.day, state.hour)}</div>
  <div class="week">${Array.from({ length: 7 }, (_, i) => `<b class="${i === (state.day - 1) % 7 ? "now" : ""}">${i + 1}</b>`).join("")}</div>
- ${seasons.map((s) => `<div class="season-row ${s === current ? "now" : ""}">${pic(produce[s.bonus])}<b>${s.name}</b><span>${s.bonus} +25%</span></div>`).join("")}
- <p>Musim berganti tiap 7 hari. Tanaman tetap hidup. Hujan dan salju menyiram lahan.</p>`,
-    [["Istirahat", sleep]],
-    { icons: ["moon"] },
+ <div class="season-list">${seasons.map((s) => `<div class="season-row ${s === current ? "now" : ""}">${pic(produce[s.bonus])}<b>${s.name}</b><span>${s.bonus} +25%</span></div>`).join("")}
+ </div><div class="birth-list">${residents
+   .map((r, i) => ({ r, i, day: birthdays[i] }))
+   .sort((a, b) => a.day - b.day)
+   .map(
+     ({ r, i, day }) =>
+       '<div class="' +
+       (birthday(state.day, i) ? "today" : "") +
+       '">' +
+       face(i) +
+       "<span>" +
+       r.name +
+       "<small>" +
+       date(day) +
+       "</small></span></div>",
+   )
+   .join("")}</div>
+ <small>Ulang tahun · Hadiah memberi 2 hati ekstra. Musim berganti tiap 7 hari.</small>`,
+    [
+      ["Istirahat", sleep],
+      ["Relasi warga", friends],
+    ],
+    { kind: "birthday-calendar", icons: ["moon", "heart"] },
   );
 }
 function construction(id) {
@@ -371,42 +422,71 @@ function conversation(i, response) {
       save();
       player.greeted = true;
     }
-    conversation(i, result || "Belum ada " + r.gift + " di tas.");
+    conversation(
+      i,
+      !result
+        ? "Belum ada " + r.gift + " di tas."
+        : kind === "gift"
+          ? chapters[i].gift +
+            (result.startsWith("Teman dekat") ? " " + result : "")
+          : result,
+    );
   }
   if (f.talk !== state.day)
     actions.push(["Mengobrol +1 ♥", () => interact("talk")]);
   if (f.gift !== state.day)
     actions.push([
-      "Beri " + r.gift + " +2 ♥ (" + (state.bag[r.gift]?.n || 0) + " di tas)",
+      "Beri " +
+        r.gift +
+        " +" +
+        (2 + birthdayBonus(state, i)) +
+        " ♥ (" +
+        (state.bag[r.gift]?.n || 0) +
+        " di tas)",
       () => interact("gift"),
     ]);
-  const available = town.canServe(i);
-  actions.push(
-    available
-      ? [services[i], () => town.service(i)]
-      : ["Jadwal", () => town.timetable(i)],
-  );
+  actions.push(["Cerita & hati", () => social.profile(i)]);
   if (
     f.gift !== state.day &&
     catalog.some((x) => flower(x) && quantity(state, x))
   )
-    actions.splice(-1, 0, ["Beri bunga", () => book("Hadiah", i)]);
+    actions.push(["Beri bunga", () => book("Hadiah", i)]);
+  const available = town.canServe(i);
+  if (!cottage.active)
+    actions.push(
+      available
+        ? [services[i], () => town.service(i)]
+        : ["Jadwal", () => town.timetable(i)],
+    );
   const task = currentTask(state, i);
-  const message =
-    response ||
-    (task.action === "Tidur"
-      ? "Sudah larut. Kita lanjutkan besok pagi, ya?"
-      : storyGreeting(state, i) || (f.points >= 5 ? r.friend : r.hello));
+  function greeting() {
+    if (task.action === "Tidur")
+      return "Sudah larut. Kita lanjutkan besok pagi, ya?";
+    if (birthday(state.day, i))
+      return f.wish === state.day
+        ? "Terima kasih sudah merayakan ulang tahunku!"
+        : "Hari ini ulang tahunku! Temani aku meniup lilin, ya?";
+    if (state.bond?.i !== i)
+      return storyGreeting(state, i) || (f.points >= 5 ? r.friend : r.hello);
+    if (state.bond.engaged)
+      return "Aku sudah memberi tahu teman-teman kita. Kapan kita mengucapkan janji?";
+    if (!state.bond.married) return chapters[i].date;
+    if (cottage.active) return chapters[i].home;
+    return "Nanti ceritakan harimu di rumah, ya. Aku suka mendengar kabar dari kebun.";
+  }
+  const message = response || greeting();
   const icons = actions.map(([label], k) =>
-    k === actions.length - 1
-      ? available
-        ? emblems[i]
-        : "date"
-      : label.startsWith("Beri")
-        ? label === "Beri bunga"
-          ? "tulip"
-          : produce[r.gift]
-        : "chat",
+    label === "Cerita & hati"
+      ? "heart"
+      : !cottage.active && k === actions.length - 1
+        ? available
+          ? emblems[i]
+          : "date"
+        : label.startsWith("Beri")
+          ? label === "Beri bunga"
+            ? "tulip"
+            : produce[r.gift]
+          : "chat",
   );
   panel(
     r.name,
@@ -415,7 +495,7 @@ function conversation(i, response) {
  <div class="words"><div class="tip">${task.action} · ${task.place}</div>${hearts(f.points)}<div class="line">${message}</div>
  ${i === 1 ? `<div class="tip">${pic(produce[season(state.day).bonus])}${season(state.day).bonus} laku 25% lebih mahal.</div>` : ""}
  </div></div>
- <div class="hint">${f.points >= 5 ? "Teman dekat" : "Hadiah 5 hati · 3 benih tomat"} · Obrolan dan hadiah sekali sehari</div>`,
+ <div class="hint">${status(state, i)} · ${f.points}/10 · ${birthday(state.day, i) ? "Ulang tahun hari ini" : "Favorit · " + r.gift}</div>`,
     actions,
     { kind: "talk", icons },
   );
@@ -425,6 +505,7 @@ $("#calendar").onclick = calendar;
 $("#travel").onclick = travel;
 const town = village(state, player, {
   smith: journey.smith,
+  returnHome,
   panel,
   go,
   save,
@@ -442,24 +523,7 @@ const town = village(state, player, {
 });
 
 function friends() {
-  panel(
-    "Warga Kenanga",
-    residents
-      .map((r, i) => {
-        const f = state.friends[i];
-        return `<div class="sheet resident">${face(i)}<div><b>${r.name} · ${r.job}</b>${hearts(f.points)}Kesukaan · ${r.gift}<br>${f.talk === state.day ? "Sudah ngobrol" : "Belum ngobrol"} · ${f.gift === state.day ? "Sudah diberi hadiah" : "Belum ada hadiah"}</div></div>`;
-      })
-      .join(""),
-    [
-      [
-        "Ke desa",
-        () => {
-          if (!player.village) travel();
-        },
-      ],
-    ],
-    { kind: "town-friends" },
-  );
+  social.directory();
 }
 function farmStatus() {
   const m = state.materials;
@@ -612,9 +676,10 @@ function sleep() {
           player.y = home.y + 36;
           save();
           say(
-            built
-              ? (built === "barn" ? "Kandang" : "Rumah") + " selesai!"
-              : date(state.day) + " · " + weatherAt(state.day, state.hour),
+            celebration(state.day) ||
+              (built
+                ? (built === "barn" ? "Kandang" : "Rumah") + " selesai!"
+                : date(state.day) + " · " + weatherAt(state.day, state.hour)),
           );
         },
       ],
@@ -695,6 +760,8 @@ function menu() {
       ["Profil petani", journey.profile],
       ["Peta desa", town.atlas],
       ["Jadwal warga", town.directory],
+      ["Relasi warga", friends],
+      ...(state.bond?.married ? [["Keluarga", social.family]] : []),
       ["Tas", inventory],
       ["Tidur", sleep],
       ["Beranda", homeScreen],
@@ -722,6 +789,8 @@ function menu() {
       ["Beranda", homeScreen],
       ["Mode Santai", cinema.open],
       ["Pengaturan suara", audioMenu],
+      ["Relasi warga", friends],
+      ...(state.bond?.married ? [["Keluarga", social.family]] : []),
       ...(state.sites?.shed != null
         ? [["Ke gudang", () => visitSite("shed", () => inventory(true))]]
         : []),
@@ -743,6 +812,8 @@ function menu() {
         "house",
         "moon",
         "leaf",
+        "heart",
+        ...(state.bond?.married ? ["house"] : []),
         "chest",
       ],
     },
@@ -1369,6 +1440,7 @@ window.onresize = resize;
 resize();
 const cottage = createCottage(state, {
   handsOn: stallUI.kitchen,
+  family: social.family,
   panel,
   save,
   sleep,
@@ -1396,6 +1468,7 @@ let prev = 0,
   skyFrame = -1;
 function frame(ms) {
   journey.frame(ms);
+  social.frame(ms);
   const opening = document.documentElement.classList.contains("opening");
   const place = currentPlace();
   const paused =

@@ -1,3 +1,4 @@
+import { homeFamily } from "./seni-ikatan.js";
 import { weatherFor, lightning } from "./cuaca.js";
 import { hearth, curledCat, garland, vignette } from "./hangat.js";
 import { farmArt } from "./seni.js";
@@ -267,6 +268,7 @@ export function interior(ctx, s, t, hero, to, focus, dawn) {
     box(207 + j * 2, 205 + j * 2, 18 - j * 4, 2, cream);
   for (const x of [96, 327]) plant(x, 218);
   curledCat(ctx, art, 279, 168, t);
+  homeFamily(ctx, s, t, art);
   if (s.intro === 4) guest(ctx, s, 1, 250, 166, t);
   if (dawn < 0) {
     // The quilt covers the sleeper's body. Use the farmer's closed-eye frame.

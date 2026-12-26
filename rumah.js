@@ -1,3 +1,4 @@
+import { atHome } from "./hubungan.js";
 import { forecast, timeText } from "./cuaca.js";
 import { actorSounds } from "./suara.js";
 import { arrival, unit } from "./senja.js";
@@ -28,7 +29,7 @@ export function storyGreeting(s, i) {
 }
 export function createCottage(
   s,
-  { panel, save, sleep, customize, say, stop, handsOn },
+  { panel, save, sleep, customize, say, stop, handsOn, family },
 ) {
   const root = document.createElement("div");
   root.id = "cottage";
@@ -263,10 +264,31 @@ export function createCottage(
     ["Karpet", 215, 156, [128, 128, 304, 185], rug],
     ["Pintu", 216, 195, [181, 193, 252, 232], leave],
   ].map(([name, x, y, area, use]) => ({ name, x, y, area, use }));
+  function relatives() {
+    if (!s.bond?.married) return [];
+    const list = [];
+    if (atHome(s, s.bond.i))
+      list.push({
+        name: "Pasangan",
+        x: 228,
+        y: 139,
+        area: [231, 98, 266, 142],
+        use: family,
+      });
+    if (s.bond.child)
+      list.push({
+        name: "Anak",
+        x: 177,
+        y: 152,
+        area: [132, 118, 176, 155],
+        use: family,
+      });
+    return list;
+  }
   function nearest() {
     let best,
       distance = 41;
-    for (const o of objects) {
+    for (const o of [...relatives(), ...objects]) {
       const d = Math.hypot(hero.x - o.x, hero.y - o.y);
       if (d < distance) {
         best = o;
@@ -292,10 +314,13 @@ export function createCottage(
     panel(
       "Perabot rumah",
       "Ketuk perabot atau pilih tujuan. Gunakan tombol arah dan E untuk berinteraksi.",
-      objects.slice(0, -1).map((o) => [o.name, () => walk(o)]),
+      [
+        ...objects.slice(0, -1).map((o) => [o.name, () => walk(o)]),
+        ...(s.bond?.married ? [["Keluarga", family]] : []),
+      ],
       {
         kind: "directory",
-        icons: ["moon", "date", "seed-carrot", "dapur", "bag", "leaf"],
+        icons: ["moon", "date", "seed-carrot", "dapur", "bag", "leaf", "heart"],
       },
     );
   }
@@ -317,7 +342,7 @@ export function createCottage(
     const r = canvas.getBoundingClientRect(),
       x = (432 * (e.clientX - r.left)) / r.width,
       y = (232 * (e.clientY - r.top)) / r.height;
-    const hit = objects.find(
+    const hit = [...relatives(), ...objects].find(
       ({ area: [l, u, r, b] }) => x >= l && x <= r && y >= u && y <= b,
     );
     if (hit) walk(hit);

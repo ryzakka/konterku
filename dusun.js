@@ -143,6 +143,7 @@ export function village(s, p, api) {
   function visit(i) {
     const job = currentTask(s, i),
       w = walkers[i];
+    if (job.room === "farmhouse") return api.returnHome();
     if (w?.path.length) {
       exit();
       meeting = i;
@@ -426,6 +427,10 @@ export function village(s, p, api) {
     p.people = [];
     for (const i of residents.keys()) {
       const task = currentTask(s, i);
+      if (task.room === "farmhouse") {
+        walkers[i] = null;
+        continue;
+      }
       const w = (walkers[i] ??= { task, path: [], point: { ...spot(task) } });
       if (w.task.from !== task.from || w.task.room !== task.room) {
         if (w.task.room !== task.room || !task.room) {

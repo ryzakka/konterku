@@ -1,3 +1,4 @@
+import { birthdayBonus, addHearts } from "./hubungan.js";
 import { removeUnits } from "./keahlian.js";
 import { advance } from "./ekonomi.js";
 import { season, capacity } from "./musim.js";
@@ -142,16 +143,13 @@ export function morning(s) {
 export function socialize(s, i, kind) {
   const friend = s.friends[i],
     gift = residents[i].gift;
-  if (friend[kind] === s.day) return false;
+  if (!["talk", "gift"].includes(kind) || friend[kind] === s.day) return false;
   if (kind === "gift") {
     if (!s.bag[gift]?.n) return false;
     removeUnits(s.bag, gift);
   }
   friend[kind] = s.day;
-  const before = friend.points;
-  friend.points = Math.min(10, before + (kind === "gift" ? 2 : 1));
-  if (before < 5 && friend.points >= 5) {
-    s.stock.tomato += 3;
+  if (addHearts(s, i, kind === "gift" ? 2 + birthdayBonus(s, i) : 1)) {
     return "Teman dekat! +3 benih tomat";
   }
   return kind === "gift"
