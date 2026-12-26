@@ -56,6 +56,16 @@ Dengan pengaturan yang sama, jalankan `node scripts/rekam-aksi.cjs` untuk mereka
 
 Saat bermain, ketuk petak atau sasaran dan tunggu petani mendekat. Perubahan tersimpan segera saat aksi berhasil. Petak dan batuan di layar berubah saat alat menyentuh sasaran. Pemain bisa langsung bergerak lagi untuk memotong animasi. Di kandang atau padang, pilih hewan dan gunakan tombol perawatan.
 
+### Suara dan suasana saat bermain
+
+Buka **Menu → Pengaturan suara** atau tekan **V** untuk mengatur musik musim, suara alam, dan efek aktivitas secara terpisah. Pengaturan tersimpan pada peramban yang sama untuk semua slot kebun. Audio mulai setelah interaksi pertama dan berhenti sementara saat tab disembunyikan.
+
+Setiap musim memiliki komposisi orisinal yang diputar berulang. Lagu berganti ketika masuk musim baru. Suara lingkungan mengikuti lokasi, cuaca dan jam. Musik merendah selama percakapan. Mode Santai tetap memiliki rekaman alam sendiri.
+
+Jalankan `node scripts/cek-suara.cjs` untuk menguji Web Audio di Chromium. Untuk membuat [video empat musim](../pratinjau/Kenanga-Suara.mp4), jalankan `node scripts/rekam-suara.cjs` dengan Playwright dan FFmpeg. Skrip memakai slot sementara pada hari 1, 8, 17 dan 24 serta merender audio gim pada jam animasi yang sama dengan video.
+
+Aset di `assets/suara/` sudah siap dipakai dalam build. Untuk membuat ulang dari sumber, jalankan `python3 scripts/musik-musim.py` dan `python3 scripts/suara-kebun.py` dengan NumPy, SciPy dan FFmpeg. Berkas `aksi.json` menyimpan posisi dan panjang setiap bunyi dalam sampel pada 24 kHz.
+
 ### Menebang pohon
 
 Di lahan, pilih **Kapak** dan ketuk pohon. Di Hutan Kenanga, ketuk tanda kapak pada batang. Pohon buah yang ditanam sendiri perlu konfirmasi sebelum ditebang. Kayu lepas bisa diambil tanpa minigame.

@@ -20,7 +20,7 @@ export function vignette(ctx, x, y, w, h, strength) {
 }
 
 export function sunlight(ctx, { left, top, w, h }, t, morning, sunset, night) {
-  const intensity = Math.max(morning * 0.86, sunset);
+  const intensity = Math.max(morning * 0.93, sunset, 0.23 * (1 - night));
   if (intensity > 0.01) {
     ctx.save();
     if (sunset > morning) {

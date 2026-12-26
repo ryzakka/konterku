@@ -1,3 +1,4 @@
+import { actorSounds } from "./suara.js";
 import { arrival, unit } from "./senja.js";
 import { interior } from "./seni-rumah.js";
 import { portrait, villagerPortrait, itemArt } from "./seni.js";
@@ -397,6 +398,7 @@ export function createCottage(s, { panel, save, sleep, customize, say, stop }) {
         }
       }
       updateAction();
+      actorSounds(hero, ms, !!target, true);
       interior(ctx, s, age, hero, target, nearest(), waking ? age - 0.9 : 1);
     }
     reveal(ctx, age);

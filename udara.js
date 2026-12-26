@@ -1,4 +1,4 @@
-import { glow, sunlight } from "./hangat.js";
+import { glow, sunlight, vignette } from "./hangat.js";
 // Effects use world coordinates so that panning reveals the same gust or shower.
 import { seasonIndex } from "./musim.js";
 
@@ -216,7 +216,8 @@ export function atmosphere(ctx, art, s, t, place) {
     frozen = place === "lake",
     snow = frozen || season === 3;
   const land = place !== "shore" && place !== "ocean";
-  const { night, sunset, morning } = daylight(s.hour);
+  const light = exposure(ctx, s, t),
+    { night, sunset, morning } = light;
   ctx.save();
   const tint = (c, alpha) => {
     if (!alpha) return;
@@ -250,7 +251,9 @@ export function atmosphere(ctx, art, s, t, place) {
   }
   tint("#ef5b31", sunset * 0.22);
   tint("#17164b", night * 0.59);
+  haze(ctx, bounds, t, light, snow, s.rain);
   if (!s.rain) sunlight(ctx, bounds, t, morning, sunset, night);
+  else vignette(ctx, left, top, w, h, 0.27 + night * 0.17);
   if (s.rain || snow)
     precipitation(ctx, art, bounds, t, snow, s.rain || frozen);
   else if (land) {
@@ -309,4 +312,68 @@ export function gardenBirds(ctx, { box, oval }, t) {
     box(-5, -9 - lift / 2, 3, 1, "#c5e7fe");
     ctx.restore();
   }
+}
+
+// Ease clock jumps from work actions, but never carry dusk into the next day.
+const exposures = new WeakMap();
+function exposure(ctx, s, t) {
+  const last = exposures.get(ctx);
+  let hour = s.hour;
+  if (last?.day === s.day && t >= last.t && t - last.t < 0.5) {
+    hour += (last.hour - hour) * Math.exp((last.t - t) * 3.1);
+    if (Math.abs(hour - s.hour) < 0.005) hour = s.hour;
+  }
+  exposures.set(ctx, { day: s.day, t, hour });
+  return daylight(hour);
+}
+
+function haze(ctx, bounds, t, light, snow, rain) {
+  const { morning, sunset, night } = light;
+  const warmth = Math.max(morning, sunset);
+  const mist = rain ? 0.85 : snow ? 0.63 : Math.max(warmth, 0.4 * night);
+  ctx.save();
+  if (mist > 0.04) {
+    // Wisps at two scales drift over the ground. The middle stays legible.
+    cells(bounds, 250, 185, (i, j, x, y, r) => {
+      x += Math.sin(t * 0.21 + j * 2 + i) * 44;
+      y += Math.sin(t * 0.17 + i) * 10;
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(1, 0.21 + r * 0.17);
+      const veil = ctx.createRadialGradient(0, 0, 0, 0, 0, 145);
+      veil.addColorStop(
+        0,
+        snow || rain || night > 0.5
+          ? "#ccdfff"
+          : sunset > morning
+            ? "#ffc695"
+            : "#fff3c8",
+      );
+      veil.addColorStop(1, "#fffafa00");
+      ctx.fillStyle = veil;
+      ctx.globalAlpha = mist * (0.09 + r * 0.12);
+      ctx.fillRect(-145, -145, 290, 290);
+      ctx.restore();
+    });
+  }
+  if (!rain && !snow && night < 0.8) {
+    // Tiny sparks catch the sun as they drift through a shaft of light.
+    cells(bounds, 68, 27, (i, j, x, y, r) => {
+      const pulse = clamp(
+        Math.sin(t * (0.8 + r) + i * 32 + j * 7) * 1.3 - 0.32,
+      );
+      if (!pulse) return;
+      x = Math.round(x + Math.sin(t * 0.55 + i * 5) * 19);
+      y = Math.round(y + Math.cos(t * 0.61 + j * 3) * 13);
+      ctx.globalAlpha = pulse * (0.38 + 0.62 * warmth) * (1 - night);
+      glow(ctx, x, y, 5 + r * 5, "#ffdb6f91");
+      ctx.fillStyle = "#fffaca";
+      ctx.fillRect(x, y, 2, 2);
+      if (r > 0.76 && pulse > 0.88) {
+        ctx.fillRect(x - 2, y, 6, 1);
+        ctx.fillRect(x, y - 2, 1, 6);
+      }
+    });
+  }
+  ctx.restore();
 }

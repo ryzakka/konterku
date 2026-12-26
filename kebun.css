@@ -1418,3 +1418,38 @@ body.designing > :is(header, aside, footer, .links) {
     cursor: none;
   }
 }
+
+#menu-panel.mixer {
+  width: min(395px, 94vw);
+}
+.mixer label {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  text-align: left;
+  margin: 10px 5px;
+  color: #582b26;
+}
+.mixer label span {
+  position: static;
+  transform: none;
+  font: inherit;
+  color: #804027;
+  background: none;
+  width: auto;
+  padding: 0;
+}
+.mixer input {
+  grid-column: 1/-1;
+  width: 100%;
+  accent-color: #487550;
+  height: 26px;
+  cursor: pointer;
+}
+.mixer .mute {
+  width: 100%;
+}
+.mixer p {
+  margin: 10px 0 0;
+  font-size: 14px;
+}

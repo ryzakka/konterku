@@ -1,3 +1,4 @@
+import { footprints } from "./kamera.js";
 import { garland, glow } from "./hangat.js";
 import { atmosphere, wind, foliage, chimney, gardenBirds } from "./udara.js";
 import { farmWater } from "./riak.js";
@@ -2420,6 +2421,8 @@ export function draw(context, state, player, time, target, preview = null) {
         sprite(state.pondFish, home.x - 108 + 5 * Math.sin(time), home.y + 39);
     }
   }
+  if (!preview && !target?.scenic)
+    footprints(ctx, player, time, !!target, state);
   farmer(player, target, time);
   if (player.village && player.reaction)
     affection(farmArt(ctx), player.x, player.y, time - player.reaction);

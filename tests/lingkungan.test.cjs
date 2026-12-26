@@ -39,6 +39,9 @@ test("Hujan dan salju tetap di koordinat dunia saat kamera bergeser", async () =
     const marks = [];
     const ctx = {
       canvas: { width: 320, height: 220 },
+      translate() {},
+      scale() {},
+      createRadialGradient: () => ({ addColorStop() {} }),
       getTransform: () => ({ a: 1, d: 1, e: -left, f: 90 }),
       save() {},
       restore() {},

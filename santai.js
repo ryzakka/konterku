@@ -1,3 +1,4 @@
+import { muted } from "./suara.js";
 import { draw } from "./seni.js";
 import { interior } from "./seni-rumah.js";
 import { valley } from "./lembah.js";
@@ -144,7 +145,11 @@ export function createCinema(s) {
   audio.preload = "none";
   audio.loop = true;
   audio.src = "assets/alam-kenanga.mp3";
-  let paint, start, hiddenAt, timeout;
+  let paint,
+    start,
+    hiddenAt,
+    timeout,
+    cinemaMuted = false;
   function reveal() {
     dialog.classList.remove("quiet");
     clearTimeout(timeout);
@@ -170,6 +175,7 @@ export function createCinema(s) {
     dialog.showModal();
     dialog.focus();
     reveal();
+    silence(muted() || cinemaMuted);
     audio.currentTime = 0;
     play();
   }
@@ -194,7 +200,8 @@ export function createCinema(s) {
   };
   exit.onclick = () => dialog.close();
   sound.onclick = () => {
-    silence(!audio.muted);
+    cinemaMuted = !audio.muted;
+    silence(cinemaMuted);
     if (audio.paused) play();
   };
   document.addEventListener("visibilitychange", () => {

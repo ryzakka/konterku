@@ -1,3 +1,5 @@
+import { trackingCamera } from "./kamera.js";
+import { installAudio, soundPanel, mix, playFx, actorSounds } from "./suara.js";
 import { createCinema } from "./santai.js";
 import { createCottage, storyGreeting } from "./rumah.js";
 import { startMenu, editFarmer } from "./beranda.js";
@@ -72,6 +74,7 @@ const tools = {
   rod: "Pancing",
   bag: "Tas",
 };
+installAudio();
 const { key, saved, person, local } = await startMenu();
 function fresh() {
   return {
@@ -88,6 +91,7 @@ function fresh() {
   };
 }
 const state = saved || fresh();
+let balance = state.gold;
 let persistent = local;
 state.profile = person;
 setFarmer(person);
@@ -166,6 +170,8 @@ function book(tab = "Katalog", focus) {
   );
 }
 function save() {
+  if (balance !== state.gold) playFx("coin", 0, 0.65);
+  balance = state.gold;
   if (state.outfit && !state.bag[byId[state.outfit].name]?.n)
     state.outfit = null;
   if (state.fertilize && !state.bag["Pupuk mineral"]?.n)
@@ -555,6 +561,7 @@ function sleep() {
         () => {
           barnRoom.leave();
           const built = morning(state);
+          playFx("reward", 0.12, 0.6);
           if (cottage.active) cottage.wake();
           player.effect = null;
           if (player.village) travel();
@@ -639,6 +646,9 @@ function customize() {
     say("Petani " + p.name + " · Kebun " + p.farm);
   });
 }
+function audioMenu() {
+  soundPanel(panel, dialog, state.day);
+}
 function menu() {
   if (player.village)
     return panel("Desa Kenanga", "Kunjungi warga atau kembali ke kebun.", [
@@ -648,6 +658,7 @@ function menu() {
       ["Tas", inventory],
       ["Tidur", sleep],
       ["Beranda", homeScreen],
+      ["Pengaturan suara", audioMenu],
     ]);
   panel(
     "Kebun " + state.profile.farm,
@@ -669,6 +680,7 @@ function menu() {
       ["Ubah Petani", customize],
       ["Beranda", homeScreen],
       ["Mode Santai", cinema.open],
+      ["Pengaturan suara", audioMenu],
       ...(state.sites?.shed != null
         ? [["Ke gudang", () => visitSite("shed", () => inventory(true))]]
         : []),
@@ -688,6 +700,7 @@ function menu() {
         "heart",
         "house",
         "moon",
+        "leaf",
         "chest",
       ],
     },
@@ -952,6 +965,7 @@ function interact(x, y) {
       state.appleDay = state.day;
       state.energy += amount;
       save();
+      playFx("harvest");
       say("Apel segar • +" + amount + " tenaga");
     });
   const fixture = state.plots[fieldIndex(x, y)]?.fixture;
@@ -1053,6 +1067,14 @@ window.onkeydown = (e) => {
   if (axe.active) return;
   if (line.active) return line.keys(e);
   if (dialog.open || $("#pack").open || $("#journal")?.open) return;
+  if (
+    !trek.panelOpen &&
+    !e.repeat &&
+    !e.ctrlKey &&
+    !e.metaKey &&
+    e.key.toLowerCase() === "v"
+  )
+    return audioMenu();
   if (cottage.active) return cottage.keys(e);
   if (trek.panelOpen) return;
   if (trek.active) return trek.keys(e);
@@ -1148,10 +1170,26 @@ const cottage = createCottage(state, {
     player.effect = null;
   },
 });
+const follow = trackingCamera();
 const cinema = createCinema(state);
+function currentPlace() {
+  if (cottage.active) return state.intro < 4 ? "farm" : "home";
+  if (trek.active) return state.trip.id;
+  if (barnRoom.active) return barnRoom.outside ? "field" : "barn";
+  if (player.room) return "room";
+  return player.village ? "village" : "farm";
+}
 let prev = 0;
 function frame(ms) {
-  if (document.documentElement.classList.contains("opening")) {
+  const opening = document.documentElement.classList.contains("opening");
+  const place = currentPlace();
+  mix(
+    state,
+    place,
+    opening || cinema.active,
+    dialog.open || state.intro != null,
+  );
+  if (opening) {
     prev = ms;
     requestAnimationFrame(frame);
     return;
@@ -1198,6 +1236,7 @@ function frame(ms) {
     requestAnimationFrame(frame);
     return;
   }
+  actorSounds(player, ms, !!target, !!player.room);
   if (player.room) {
     [cx, cy] = town.inside(ctx, target);
     if (player.changedAt) reveal(ctx, ms / 1000 - player.changedAt);
@@ -1239,11 +1278,11 @@ function frame(ms) {
     viewX += (door.x - viewX) * near;
     viewY += (door.y - Math.min(82, h * 0.18) - viewY) * near;
   }
-  cx = Math.round(
+  [cx, cy] = follow(
     clamp(viewX - w / 2, bounds.left - w * 0.23, bounds.right - w * 0.77),
-  );
-  cy = Math.round(
     clamp(viewY - h / 2, bounds.top - h * 0.31, bounds.bottom - h * 0.65),
+    ms,
+    !layout.active && !line.active && place,
   );
   ctx.setTransform(1, 0, 0, 1, -cx, -cy);
   draw(ctx, state, player, ms / 1000, target, layout.plan);

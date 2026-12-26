@@ -1,3 +1,5 @@
+import { trackingCamera } from "./kamera.js";
+import { actorSounds } from "./suara.js";
 import { timber } from "./tebang.js";
 import { miningGame } from "./ayunan.js";
 import { finishMining } from "./ekonomi.js";
@@ -68,6 +70,7 @@ export function explorer(s, { save, book, stop, line, axe }) {
     "body > header,body > aside,body > .links,body > footer,#book,#explore",
   );
   const mining = miningGame(s);
+  const follow = trackingCamera();
   const v = { route: [], camera: { x: 0, y: 0 } };
   let message = "",
     expires = 0,
@@ -671,11 +674,11 @@ export function explorer(s, { save, book, stop, line, axe }) {
     }
     if (ui.hidden) return;
     if (ms > expires) message = "";
-    v.camera.x = Math.round(
+    [v.camera.x, v.camera.y] = follow(
       clamp(v.actor.x - canvas.width / 2, v.scene.width - canvas.width),
-    );
-    v.camera.y = Math.round(
       clamp(v.actor.y - canvas.height / 2, v.scene.height - canvas.height),
+      ms,
+      v.map,
     );
     const idx = cell(v.actor.x, v.actor.y);
     if (lastCell !== idx) {
@@ -683,6 +686,12 @@ export function explorer(s, { save, book, stop, line, axe }) {
       lastCell = idx;
     }
     status();
+    actorSounds(
+      v.actor,
+      ms,
+      v.route.length && !dialog.open,
+      v.map.id === "mine",
+    );
     drawRegion(ctx, v, s, time);
   }
   window.addEventListener("resize", () => {

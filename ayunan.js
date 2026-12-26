@@ -1,3 +1,4 @@
+import { playFx } from "./suara.js";
 import { accuracy, beginMining, advanceMining, swing } from "./tambang.js";
 import { mineScene } from "./batu.js";
 import { paintUI, pic } from "./antarmuka.js";
@@ -186,8 +187,14 @@ function strikeDialog({
   }
   function frame(ms) {
     if (!game || document.hidden) return;
+    const phase = game.phase;
     advance(game, last === null ? 0 : Math.max(0, (ms - last) / 1000));
     last = ms;
+    if (phase === "swing" && phase !== game.phase && game.grade !== "miss") {
+      playFx(tool === "axe" ? "axe" : "hammer");
+      if (game.phase === "falling") playFx("fall", 0.08);
+      if (game.phase === "broken") playFx("ore", 0.14);
+    }
     if (
       ["broken", "felled", "failed", "timeout"].includes(game.phase) &&
       !result
@@ -204,6 +211,7 @@ function strikeDialog({
   function hit() {
     if (game?.phase !== "aim") return;
     swing(game);
+    playFx("swing", 0, 0.7);
     render();
   }
   dialog.onpointerdown = (e) => {

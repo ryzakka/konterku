@@ -9,7 +9,7 @@ const fps = 24;
 module.exports = async function record(
   file,
   sequence,
-  { enter = true, hasTouch = false, audio } = {},
+  { enter = true, hasTouch = false, crf = 14, audio } = {},
 ) {
   const b = await chromium.launch({
     executablePath: process.env.CHROMIUM_PATH,
@@ -40,7 +40,7 @@ module.exports = async function record(
       "-threads",
       "3",
       "-crf",
-      "14",
+      String(crf),
       "-preset",
       "veryfast",
       "-pix_fmt",

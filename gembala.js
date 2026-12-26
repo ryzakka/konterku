@@ -1,3 +1,4 @@
+import { actorSounds, playFx } from "./suara.js";
 import {
   livestock,
   owned,
@@ -107,6 +108,7 @@ export function createBarnRoom(
           departing.push(i);
       });
     graze(state, outside, index);
+    playFx("door", 0, 0.55);
     save();
     show(outside, departing);
     setNotice(
@@ -413,9 +415,13 @@ export function createBarnRoom(
     actor.back = !!route.length && route[0].y < actor.y;
     if (!route.length && room.animals[room.selected])
       actor.left = room.animals[room.selected].x < actor.x;
+    actorSounds(actor, ms, route.length, !outside);
     draw(ctx, state, room, time);
   }
   return {
+    get outside() {
+      return room.outside;
+    },
     get active() {
       return !ui.hidden;
     },

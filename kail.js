@@ -1,3 +1,4 @@
+import { playFx } from "./suara.js";
 import {
   levels,
   windowSeconds,
@@ -104,6 +105,17 @@ export function fishingGame(state, save) {
       green = onTarget(c);
     if (panel.dataset.phase !== phase) {
       panel.dataset.phase = phase;
+      playFx(
+        {
+          waiting: "cast",
+          moving: "bite",
+          hit: "splash",
+          miss: "splash",
+          timeout: "splash",
+          caught: "splash",
+        }[phase],
+      );
+      if (phase === "caught") playFx("reward", 0.18, 0.65);
       get(".progress").textContent = c.hits + " / " + c.level.hits;
       get("#catch-hint").textContent = {
         waiting: "Tunggu ikan menyambar…",

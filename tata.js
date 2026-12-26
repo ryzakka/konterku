@@ -1,3 +1,4 @@
+import { playFx } from "./suara.js";
 import { catalog, inspectSite, cost, moving, place } from "./bangun.js";
 import { field, tile } from "./lahan.js";
 import { resources, paintUI, pic } from "./antarmuka.js";
@@ -122,6 +123,7 @@ export function editor(world, state, player, save, close) {
       message(error);
       return;
     }
+    playFx(kind === "remove" ? "axe" : "hammer", 0, 0.68);
     save();
     const note =
       kind === "remove"
