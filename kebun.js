@@ -1,3 +1,4 @@
+import { createCottage, storyGreeting } from "./rumah.js";
 import { startMenu, editFarmer } from "./beranda.js";
 import { choppingGame } from "./ayunan.js";
 import { variant, treeSize, fruitSize } from "./tebang.js";
@@ -73,6 +74,7 @@ const tools = {
 const { key, saved, person, local } = await startMenu();
 function fresh() {
   return {
+    intro: 0,
     day: 1,
     hour: 7,
     energy: 20,
@@ -355,9 +357,7 @@ function conversation(i, response) {
     response ||
     (task.action === "Tidur"
       ? "Sudah larut. Kita lanjutkan besok pagi, ya?"
-      : f.points >= 5
-        ? r.friend
-        : r.hello);
+      : storyGreeting(state, i) || (f.points >= 5 ? r.friend : r.hello));
   const icons = actions.map(([label], k) =>
     k === actions.length - 1
       ? available
@@ -554,6 +554,7 @@ function sleep() {
         () => {
           barnRoom.leave();
           const built = morning(state);
+          if (cottage.active) cottage.wake();
           player.effect = null;
           if (player.village) travel();
           player.x = home.x - 19;
@@ -659,7 +660,7 @@ function menu() {
       ["Ke kandang", () => visitSite("barn", () => ranch())],
       ["Ke kolam", () => go(378, 300)],
       ["Lahan depan rumah", () => go(153, 287)],
-      ["Rumah", () => go(home.x - 19, home.y + 36)],
+      ["Rumah", () => go(home.x - 19, home.y + 36, cottage.enter)],
       ["Kebun apel", () => go(-211, 183)],
       ["Tas & milikku", inventory],
       ["Tidur", sleep],
@@ -690,6 +691,14 @@ function menu() {
   );
   dialog.querySelector(".save-info span").textContent =
     "Petani " + state.profile.name;
+  if (state.letter === "active" || state.letter === "ready")
+    dialog
+      .querySelector(".save-info p")
+      .append(
+        state.letter === "active"
+          ? " Tugas Kakek · Tanam dan siram wortel."
+          : " Tugas selesai · Ambil hadiah di meja rumah.",
+      );
 }
 $("#day").onclick = sleep;
 $("#menu").onclick = menu;
@@ -799,8 +808,15 @@ function work(action, index) {
     };
   }
   state.hour += 0.5;
+  const plot = state.plots[index];
+  const completed =
+    state.letter === "active" &&
+    plot?.crop === "carrot" &&
+    plot.wet &&
+    (tool === "seed" || tool === "water");
+  if (completed) state.letter = "ready";
   save();
-  say(result);
+  say(completed ? "Tugas selesai · Ambil hadiah di meja surat" : result);
 }
 function farm(i) {
   const p = state.plots[i];
@@ -992,7 +1008,7 @@ function interact(x, y) {
     }
     return go(px + 13 + dir * 11, py + 8, stand);
   }
-  if (houseAt(x, y, false)) return go(home.x - 19, home.y + 36, sleep);
+  if (houseAt(x, y, false)) return go(home.x - 19, home.y + 36, cottage.enter);
   if (inPen(x, y)) {
     return visitSite("barn", () => (state.barn ? barnRoom.show() : ranch()));
   }
@@ -1033,11 +1049,20 @@ window.onkeydown = (e) => {
   if (axe.active) return;
   if (line.active) return line.keys(e);
   if (dialog.open || $("#pack").open || $("#journal")?.open) return;
+  if (cottage.active) return cottage.keys(e);
   if (trek.panelOpen) return;
   if (trek.active) return trek.keys(e);
   if (barnRoom.active) return barnRoom.keys(e);
   if (layout.active) return layout.key(e);
   if (player.village && town.keys(e)) return;
+  if (
+    !player.village &&
+    ["e", "Enter"].includes(e.key) &&
+    Math.hypot(player.x - home.x + 19, player.y - home.y - 36) < 40
+  ) {
+    e.preventDefault();
+    return cottage.enter();
+  }
   if (e.key.toLowerCase() === "j") return $("#explore").click();
   if (e.key.toLowerCase() === "b") return book();
   if (!player.village && e.key.toLowerCase() === "m") return overview();
@@ -1098,10 +1123,29 @@ function resize() {
 }
 window.onresize = resize;
 resize();
+const cottage = createCottage(state, {
+  panel,
+  save,
+  sleep,
+  customize,
+  say,
+  stop() {
+    target = null;
+    player.x = home.x - 19;
+    player.y = home.y + 36;
+    player.effect = null;
+  },
+});
 let prev = 0;
 function frame(ms) {
   if (document.documentElement.classList.contains("opening")) {
     prev = ms;
+    requestAnimationFrame(frame);
+    return;
+  }
+  if (cottage.active) {
+    prev = ms;
+    cottage.frame(ms);
     requestAnimationFrame(frame);
     return;
   }

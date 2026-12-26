@@ -48,6 +48,7 @@ const path = require("node:path");
     const enter = async () => {
       await tap("#create");
       await p.waitForSelector("#axe", { state: "attached" });
+      if (await p.isVisible("#skip-intro")) await tap("#skip-intro");
     };
     const home = async () => {
       await tap("#menu");
@@ -154,6 +155,7 @@ const path = require("node:path");
     await tap("#create");
     await tap("#replace-save");
     await p.waitForSelector("#axe", { state: "attached" });
+    if (await p.isVisible("#skip-intro")) await tap("#skip-intro");
     assert.equal((await save(2)).profile.name, "Raka");
     assert.deepEqual(await save(1), snapshots[0]);
     assert.deepEqual(await save(3), snapshots[2]);

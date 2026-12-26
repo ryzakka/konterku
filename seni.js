@@ -1711,7 +1711,8 @@ function trailSign(x, y, text) {
   ctx.fillText(text, x, y - 18);
   ctx.restore();
 }
-export function farmArt(context) {
+export function farmArt(context, sceneSeed) {
+  if (sceneSeed != null) seed = sceneSeed;
   ctx = context;
   return {
     box,

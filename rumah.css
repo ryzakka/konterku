@@ -1,0 +1,160 @@
+body.at-cottage > :is(#world, header, aside, .links, footer, #explore, #book) {
+  visibility: hidden;
+}
+#cottage[hidden],
+#cottage [hidden] {
+  display: none;
+}
+#cottage {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  background:
+    repeating-linear-gradient(90deg, #341d2a 0 3px, transparent 3px 44px),
+    linear-gradient(#482336, #241629 60%, #432334);
+  color: #ffe4ab;
+  padding: clamp(5px, 1.35dvh, 18px);
+  gap: clamp(5px, 1.35dvh, 18px);
+  font-size: clamp(16px, min(2.1vw, 3.2dvh), 27px);
+}
+#cottage button {
+  color: var(--edge);
+  padding: 0.37em 0.75em;
+}
+.house-bar,
+#house-tools {
+  width: min(100%, 1180px);
+  margin: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5em;
+}
+.house-bar strong {
+  padding-left: 0.4em;
+  text-shadow: 2px 2px #190c18;
+  overflow-wrap: anywhere;
+}
+.house-bar strong:before {
+  content: "◆";
+  color: #ffba51;
+  margin-right: 0.5em;
+}
+#cottage #skip-intro {
+  color: var(--light);
+  background: #83422e;
+  box-shadow:
+    inset 0 2px #d97e49,
+    inset 0 -3px var(--edge);
+  border: 2px solid #ef994b;
+}
+.house-scene {
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  container-type: size;
+}
+.house-scene canvas {
+  width: min(100cqw, 186.207cqh);
+  height: auto;
+  cursor: pointer;
+  box-shadow:
+    0 0 0 3px #261326,
+    0 0 0 5px #a95230;
+}
+#cottage #story-next {
+  margin: 0 auto 0.2em;
+  width: min(100%, 1050px);
+  min-height: 6.5em;
+  display: grid;
+  grid-template-columns: 4.85em 1fr auto;
+  gap: 1em;
+  text-align: left;
+  border: 3px solid var(--edge);
+  box-shadow: var(--frame);
+  background: #ffda99;
+  padding: 0.65em 1em;
+  line-height: 1.2;
+}
+#story-next canvas {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  background: #ce7748;
+  border: 3px solid var(--edge);
+  box-shadow: 0 0 0 3px #e7a854;
+}
+#story-next b {
+  display: table;
+  color: #fff1bd;
+  background: #843526;
+  padding: 0.08em 0.6em 0.18em;
+  border: 2px solid var(--edge);
+  margin-bottom: 0.18em;
+}
+#story-text {
+  overflow-wrap: anywhere;
+}
+#story-next small {
+  align-self: end;
+  color: #803823;
+}
+#house-tools {
+  justify-content: center;
+}
+#cottage #house-action {
+  background: #b4da68;
+  box-shadow:
+    inset 0 3px #effa9e,
+    inset 0 -4px #669135;
+  min-width: 9em;
+}
+@media (max-aspect-ratio: 11/10) {
+  #cottage {
+    font-size: clamp(15px, 4.3vw, 24px);
+    grid-template-rows: auto auto auto;
+    align-content: center;
+    gap: 1.1em;
+  }
+  .house-scene {
+    aspect-ratio: 432/232;
+    width: 100%;
+  }
+  #cottage #story-next {
+    grid-template-columns: 3.7em 1fr;
+    gap: 0.45em 0.75em;
+    min-height: 11em;
+    padding: 0.9em;
+  }
+  #story-next small {
+    grid-column: 2;
+    text-align: right;
+  }
+  #cottage #house-tools button {
+    padding: 0.5em 0.36em;
+    min-width: 0;
+  }
+  #house-action {
+    flex: 1;
+  }
+}
+@media (max-height: 470px) and (orientation: landscape) {
+  #cottage {
+    font-size: 14px;
+    gap: 5px;
+    padding: 5px;
+  }
+  #cottage #story-next {
+    min-height: 5em;
+    grid-template-columns: 3em 1fr auto;
+    padding: 0.4em 0.75em;
+  }
+  #cottage .house-bar {
+    font-size: 13px;
+  }
+  #cottage button {
+    padding: 0.25em 0.55em;
+  }
+}

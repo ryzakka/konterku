@@ -6,7 +6,11 @@ const assert = require("node:assert/strict");
 const path = require("node:path");
 const fs = require("node:fs");
 const fps = 24;
-module.exports = async function record(file, sequence) {
+module.exports = async function record(
+  file,
+  sequence,
+  { enter = true, hasTouch = false } = {},
+) {
   const b = await chromium.launch({
     executablePath: process.env.CHROMIUM_PATH,
   });
@@ -47,7 +51,10 @@ module.exports = async function record(file, sequence) {
   );
   const done = once(enc, "close");
   try {
-    const page = await b.newPage({ viewport: { width: 1280, height: 800 } });
+    const page = await b.newPage({
+      hasTouch,
+      viewport: { width: 1280, height: 800 },
+    });
     const errors = [];
     page.on("pageerror", (e) => {
       errors.push(e.message);
@@ -67,7 +74,7 @@ module.exports = async function record(file, sequence) {
       };
     }, fps);
     await page.goto(process.env.KONTERKU_URL || "http://localhost:3000");
-    await require("./masuk-kebun.cjs")(page);
+    if (enter) await require("./masuk-kebun.cjs")(page);
     let frames = 0;
     async function writeFrame(png) {
       if (!enc.stdin.write(png)) await once(enc.stdin, "drain");

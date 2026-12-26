@@ -10,4 +10,5 @@ module.exports = async function enterFarm(page) {
     await page.click("#create");
   }
   await page.locator("#axe").waitFor({ state: "attached" });
+  if (await page.isVisible("#skip-intro")) await page.click("#skip-intro");
 };
