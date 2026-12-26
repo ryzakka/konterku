@@ -1,3 +1,4 @@
+import { startMenu, editFarmer } from "./beranda.js";
 import { choppingGame } from "./ayunan.js";
 import { variant, treeSize, fruitSize } from "./tebang.js";
 import { fishingGame } from "./kail.js";
@@ -54,7 +55,7 @@ import {
 import { inPond, expand, position, fieldIndex, blocks } from "./lahan.js";
 import { editor } from "./tata.js";
 import { doorway, spawn } from "./bangun.js";
-import { draw, icon, portrait, blueprint } from "./seni.js";
+import { draw, icon, portrait, blueprint, setFarmer } from "./seni.js";
 const $ = (s) => document.querySelector(s);
 const world = $("#world"),
   ctx = world.getContext("2d"),
@@ -69,7 +70,7 @@ const tools = {
   rod: "Pancing",
   bag: "Tas",
 };
-const key = "kenanga.farm.v1";
+const { key, saved, person, local } = await startMenu();
 function fresh() {
   return {
     day: 1,
@@ -83,13 +84,10 @@ function fresh() {
     herd: [],
   };
 }
-let state = fresh(),
-  persistent = true;
-try {
-  state = JSON.parse(localStorage.getItem(key)) || state;
-} catch {
-  persistent = false;
-}
+const state = saved || fresh();
+let persistent = local;
+state.profile = person;
+setFarmer(person);
 expand(state);
 initFarm(state);
 initLivestock(state);
@@ -625,6 +623,20 @@ function overview() {
     );
   };
 }
+function homeScreen() {
+  if (!persistent) return say("Simpanan tidak tersedia · tetap di kebun");
+  save();
+  if (persistent) location.reload();
+}
+function customize() {
+  editFarmer(state.profile, (p) => {
+    state.profile = p;
+    setFarmer(p);
+    portrait($("#avatar"));
+    save();
+    say("Petani " + p.name + " · Kebun " + p.farm);
+  });
+}
 function menu() {
   if (player.village)
     return panel("Desa Kenanga", "Kunjungi warga atau kembali ke kebun.", [
@@ -633,14 +645,15 @@ function menu() {
       ["Jadwal warga", town.directory],
       ["Tas", inventory],
       ["Tidur", sleep],
+      ["Beranda", homeScreen],
     ]);
   panel(
-    "Kebun Kenanga",
-    "Buka lahan dari tepinya. Sabit rumput, pecahkan batu dengan palu, dan gunakan kapak untuk kayu dan pohon. Ayun saat jarum di zona hijau. Bidik bagian tengah setiap kali untuk bonus satu kayu. Cangkul tanah kosong, tanam benih, lalu siram setiap hari. Gunakan sabit untuk panen.<p>" +
+    "Kebun " + state.profile.farm,
+    '<div class="save-info"><span></span><p>' +
       (persistent
         ? "Tersimpan otomatis di perangkat ini."
         : "Penyimpanan lokal tidak tersedia.") +
-      '</p><a href="klasik.html">Mainkan Konterku klasik</a>',
+      '</p><a href="klasik.html">Mainkan Konterku klasik</a></div>',
     [
       ["Peta lahan", overview],
       ["Ke kandang", () => visitSite("barn", () => ranch())],
@@ -651,6 +664,8 @@ function menu() {
       ["Tas & milikku", inventory],
       ["Tidur", sleep],
       ["Buku kebun", () => book()],
+      ["Ubah Petani", customize],
+      ["Beranda", homeScreen],
       ...(state.sites?.shed != null
         ? [["Ke gudang", () => visitSite("shed", () => inventory(true))]]
         : []),
@@ -667,10 +682,14 @@ function menu() {
         "bag",
         "moon",
         "leaf",
+        "heart",
+        "house",
         "chest",
       ],
     },
   );
+  dialog.querySelector(".save-info span").textContent =
+    "Petani " + state.profile.name;
 }
 $("#day").onclick = sleep;
 $("#menu").onclick = menu;
@@ -725,7 +744,12 @@ paintUI(document.body);
 portrait($("#avatar"));
 icon($("#money canvas"), "coin");
 icon($("#energy canvas"), "bolt");
-hud();
+if (!saved) save();
+say(
+  persistent
+    ? "Selamat datang, " + state.profile.name + "!"
+    : "Penyimpanan lokal tidak tersedia.",
+);
 const line = fishingGame(state, save);
 const axe = choppingGame(state, save);
 const trek = explorer(state, {
@@ -1005,6 +1029,7 @@ world.onpointerdown = (e) =>
     cy + (e.clientY * world.height) / world.clientHeight,
   );
 window.onkeydown = (e) => {
+  if (document.documentElement.classList.contains("opening")) return;
   if (axe.active) return;
   if (line.active) return line.keys(e);
   if (dialog.open || $("#pack").open || $("#journal")?.open) return;
@@ -1075,6 +1100,11 @@ window.onresize = resize;
 resize();
 let prev = 0;
 function frame(ms) {
+  if (document.documentElement.classList.contains("opening")) {
+    prev = ms;
+    requestAnimationFrame(frame);
+    return;
+  }
   axe.frame(ms);
   line.frame(ms);
   const step = Math.min(16, (ms - prev) * (player.village ? 0.32 : 0.21));

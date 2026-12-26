@@ -22,10 +22,12 @@ const assert = require("node:assert/strict");
       await button("Tidur sampai besok");
     };
     await p.goto(process.env.KONTERKU_URL || "http://127.0.0.1:3000/");
+    await require("./masuk-kebun.cjs")(p);
+    const initial = await read();
     await tap("#build");
     await button("Bangun kandang");
     await button("Pesan pembangunan");
-    assert.equal(await read(), null);
+    assert.deepEqual(await read(), initial);
     await tap("#travel");
     for (const name of ["Rafi", "Bima", "Nara"]) {
       await button(name);
@@ -51,6 +53,7 @@ const assert = require("node:assert/strict");
       localStorage.setItem(k, JSON.stringify(s));
     });
     await p.reload();
+    await require("./masuk-kebun.cjs")(p);
     const gift = async (n) => {
       await tap("#travel");
       await button("Nara");
@@ -65,6 +68,7 @@ const assert = require("node:assert/strict");
       await button(title);
       await button("Pesan pembangunan");
       await p.reload();
+      await require("./masuk-kebun.cjs")(p);
       await tap("#build");
       await p.getByText("Sedang dibangun").waitFor();
       await tap("#close");
@@ -115,6 +119,7 @@ const assert = require("node:assert/strict");
       }
     }
     await p.reload();
+    await require("./masuk-kebun.cjs")(p);
     await tap("#calendar");
     assert.match(await p.innerText("section"), /Tahun 2/);
     assert.deepEqual(errors, []);

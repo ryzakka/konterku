@@ -111,6 +111,7 @@ export function openPack({
   for (const c of pack.querySelectorAll("[data-art]"))
     itemArt(c, c.dataset.art);
   portrait(find(".portrait"));
+  find(".farmer-name").textContent = state.profile.name;
   find(".stamina span").textContent = state.energy + " / " + capacity(state);
   find(".gauge div").style.width = (state.energy / capacity(state)) * 100 + "%";
   find(".purse span").textContent = state.gold.toLocaleString("id-ID");

@@ -16,6 +16,7 @@ const { chromium } = require("playwright"),
     });
     p.setDefaultTimeout(5000);
     await p.goto(process.env.KONTERKU_URL || "http://127.0.0.1:3000/");
+    await require("./masuk-kebun.cjs")(p);
     const hit = (name) => p.getByRole("button", { name, exact: true }).tap();
     const shot = async (name, wait = 250) => {
       await p.waitForTimeout(wait);
@@ -43,6 +44,7 @@ const { chromium } = require("playwright"),
       localStorage.setItem(k, JSON.stringify(s));
     });
     await p.reload();
+    await require("./masuk-kebun.cjs")(p);
     const enter = async () => {
       await p.tap("#menu");
       await hit("Ke kandang");
@@ -80,6 +82,7 @@ const { chromium } = require("playwright"),
     assert.equal(saved.herd[1].bond, 3);
     assert.equal(saved.hay, 11);
     await p.reload();
+    await require("./masuk-kebun.cjs")(p);
     await enter();
     await hit("Ke padang");
     await p.waitForTimeout(200);

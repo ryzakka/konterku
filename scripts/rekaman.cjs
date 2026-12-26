@@ -67,6 +67,7 @@ module.exports = async function record(file, sequence) {
       };
     }, fps);
     await page.goto(process.env.KONTERKU_URL || "http://localhost:3000");
+    await require("./masuk-kebun.cjs")(page);
     let frames = 0;
     async function writeFrame(png) {
       if (!enc.stdin.write(png)) await once(enc.stdin, "drain");

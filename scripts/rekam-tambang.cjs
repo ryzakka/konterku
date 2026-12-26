@@ -30,6 +30,7 @@ record("Kenanga-Menambang.mp4", async (page, _, screen) => {
       [floor, id],
     );
     await page.reload();
+    await require("./masuk-kebun.cjs")(page);
     await page.evaluate(() => document.fonts.ready);
     await ticks(3);
     console.log(floor, id);

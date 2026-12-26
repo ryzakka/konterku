@@ -539,3 +539,15 @@ dialog .cross {
     padding: 0.38em;
   }
 }
+.farmer-name {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 0.95em;
+  margin-bottom: 0.2em;
+  text-align: center;
+}
+.farmer-panel,
+.stats {
+  min-width: 0;
+}

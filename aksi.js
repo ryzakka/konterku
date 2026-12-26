@@ -20,22 +20,23 @@ export function actionDuration(tool) {
   return 1.12;
 }
 // Bend the legs independently of the shoulders and keep both feet planted.
-function body({ box, sprite }, lean, bend) {
+function body({ box, sprite, costume }, lean, bend) {
   for (const d of [-1, 1]) {
     const x = d * 5;
     box(x - 4, -9, 8, 9, "x");
-    box(x - 2, -8, 5, 5, "u");
+    box(x - 2, -8, 5, 5, costume?.cloth ?? "u");
     box(x - 4, -4, 10, 5, "x");
     box(x - 2, -3, 6, 2, "b");
   }
   const y = -15 + bend;
   box(-9, y, 18, -y - 3, "x");
-  box(-7, y, 14, -y - 5, "u");
-  box(-6, y, 11, 5, "v");
+  box(-7, y, 14, -y - 5, costume?.cloth ?? "u");
+  box(-6, y, 11, 5, costume?.light ?? "v");
   box(2, y + 1, 2, 2, "y");
   sprite("workingHead", lean - 18, y - 25, 2);
 }
-function arm({ box }, x, y, u, v) {
+function arm({ box, costume }, x, y, u, v) {
+  const skin = costume?.skin ?? "p";
   const elbow = (x + u) / 2 - 1,
     drop = (y + v) / 2 + 3;
   for (const [w, c] of [
@@ -43,10 +44,10 @@ function arm({ box }, x, y, u, v) {
     [5, "w"],
   ]) {
     stroke(box, x, y, elbow, drop, w, c);
-    stroke(box, elbow, drop, u, v, w, c === "w" ? "p" : c);
+    stroke(box, elbow, drop, u, v, w, c === "w" ? skin : c);
   }
   box(u - 4, v - 3, 8, 7, "x");
-  box(u - 3, v - 2, 6, 5, "p");
+  box(u - 3, v - 2, 6, 5, skin);
   box(u - 2, v - 2, 4, 1, "#ffe1b2");
 }
 function sparkle({ box }, x, y, r, c = "l") {

@@ -1,3 +1,4 @@
+import { dress } from "./petani.js";
 import { timber, treeSize, variant, fruitSize } from "./tebang.js";
 import { beforeImpact, drawAction } from "./aksi.js";
 import { townAir, weatherDetail, fountain, affection } from "./gerak-desa.js";
@@ -608,13 +609,41 @@ xwwswwx
 ..xrrrrrx
 ...xxxxx`,
 };
-sprites.workingHead = sprites.heroSide.split("\n").slice(0, 13).join("\n");
+let costume = dress(sprites);
+export function setFarmer(profile) {
+  costume = dress(sprites, profile);
+}
+export function previewFarmer(canvas, profile, facing = 0) {
+  const saved = costume,
+    context = ctx;
+  setFarmer(profile);
+  portrait(canvas, facing);
+  costume = saved;
+  ctx = context;
+}
 let ctx;
 function box(x, y, w, h, color) {
   ctx.fillStyle = palette[color] || color;
   ctx.fillRect(Math.round(x), Math.round(y), w, h);
 }
 function sprite(name, x, y, n = 1, offset) {
+  const frame = costume.frames[name];
+  if (frame) {
+    frame.forEach((row, j) =>
+      row.forEach((pixel, i) => {
+        if (pixel !== ".")
+          box(x + i * n, y + j * n + (offset ? offset(i, j) : 0), n, n, pixel);
+      }),
+    );
+    if (name === "hero") {
+      for (const i of [7, 10]) {
+        box(x + i * n, y + 9 * n, n, 2 * n, "#321d31");
+        box(x + i * n, y + 9 * n, 1, 1, "#fff7cd");
+      }
+      box(x + 8 * n, y + 11 * n + 1, n + 1, 1, "#8f3b3b");
+    }
+    return;
+  }
   if (!sprites[name]) {
     stamp(ctx, name, x, y, 12 * n);
     return;
@@ -1692,6 +1721,7 @@ export function farmArt(context) {
     trailSign,
     farmer,
     stockSprite,
+    lodge,
     fence,
     flower,
     woodland,
@@ -1998,7 +2028,7 @@ function farmer(player, target, time) {
     ctx.save();
     ctx.scale(e.x < player.x ? -1 : 1, 1);
     const active = drawAction(
-      { box, oval, sprite, centeredSprite },
+      { box, oval, sprite, centeredSprite, costume },
       e,
       player,
       time,
@@ -2018,7 +2048,7 @@ function farmer(player, target, time) {
       const x = -2 + d * Math.round(step * 5),
         lift = Math.min(0, d * step * 4);
       box(x - 3, -9, 7, 8 + lift, "x");
-      box(x - 2, -8, 5, 5, "u");
+      box(x - 2, -8, 5, 5, costume.cloth);
       box(x - 3, -4 + lift, 10, 5, "x");
       box(x - 1, -3 + lift, 6, 2, "b");
     }
@@ -2026,7 +2056,7 @@ function farmer(player, target, time) {
     const arm = Math.round(-step * 5);
     box(arm - 4, -12, 8, 7, "x");
     box(arm - 3, -12, 6, 4, "w");
-    box(arm - 3, -9, 6, 3, "p");
+    box(arm - 3, -9, 6, 3, costume.skin);
   } else
     sprite(player.back ? "heroBack" : "hero", -18, y, 2, (i, j) => {
       if (j >= 17) return Math.min(0, (i < 9 ? 1 : -1) * step * 4);
@@ -2034,8 +2064,8 @@ function farmer(player, target, time) {
       return 0;
     });
   if (!sideways && !player.back && !target && time % 3.7 < 0.14) {
-    for (const a of [-6, 4]) {
-      box(a, y + 18, 2, 4, "p");
+    for (const a of [-4, 2]) {
+      box(a, y + 18, 2, 4, costume.skin);
       box(a - 1, y + 20, 4, 1, "x");
     }
   }
@@ -2445,7 +2475,7 @@ export function itemArt(canvas, id) {
   const w = Math.max(...rows.map((row) => row.length));
   sprite(name, Math.floor((18 - w) / 2), Math.floor((18 - rows.length) / 2));
 }
-export function portrait(canvas) {
+export function portrait(canvas, facing = 0) {
   canvas.width = 80;
   canvas.height = 76;
   ctx = canvas.getContext("2d");
@@ -2494,7 +2524,20 @@ export function portrait(canvas) {
     box(x - 1, y - 1, 2, 2, "y");
   }
   oval(40, 67, 19, 4, "#569345");
-  sprite("hero", 13, 9, 3);
+  if (facing % 2) {
+    ctx.save();
+    if (facing === 3) {
+      ctx.translate(80, 0);
+      ctx.scale(-1, 1);
+    }
+    for (const x of [30, 42]) {
+      box(x, 54, 10, 14, "x");
+      box(x + 1, 55, 7, 8, costume.cloth);
+      box(x + 2, 63, 8, 3, "b");
+    }
+    sprite("heroSide", 13, 9, 3);
+    ctx.restore();
+  } else sprite(facing === 2 ? "heroBack" : "hero", 13, 9, 3);
 }
 
 // Pixel portraits use the hair and outfit colors of each villager on the map.

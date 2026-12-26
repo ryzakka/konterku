@@ -33,6 +33,7 @@ const assert = require("node:assert/strict");
           localStorage.setItem(k, JSON.stringify(s));
         }, hour);
         await page.reload();
+        await require("./masuk-kebun.cjs")(page);
         await page.evaluate(() => document.fonts.ready);
         await click("#travel");
         await ticks(2);

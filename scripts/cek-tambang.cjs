@@ -37,6 +37,7 @@ const assert = require("node:assert/strict");
       assert.equal(await page.locator("#mining-name").textContent(), "Berlian");
     };
     await page.goto(process.env.KONTERKU_URL || "http://localhost:3000");
+    await require("./masuk-kebun.cjs")(page);
     await page.tap("#seed");
     await page.tap("section button:first-of-type");
     const site = await page.evaluate(async () => {
@@ -54,6 +55,7 @@ const assert = require("node:assert/strict");
       return "mine-20-" + n.cell;
     });
     await page.reload();
+    await require("./masuk-kebun.cjs")(page);
     await ticks(3);
     const initial = await read();
     await start();
@@ -109,6 +111,7 @@ const assert = require("node:assert/strict");
     }
     assert.equal(await phase(), "broken");
     await page.reload();
+    await require("./masuk-kebun.cjs")(page);
     await ticks(3);
     const saved = await read();
     assert.equal(saved.bag.Berlian.n, 2);

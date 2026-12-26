@@ -28,7 +28,11 @@ node scripts/build-pages.mjs
 python -m http.server 3000 --directory dist
 ```
 
-Buka http://localhost:3000/ untuk memainkan Kebun Kenanga. Pilih sabit lalu ketuk jagung matang. Buka tas untuk menjual panen. Ketuk jam untuk tidur.
+Buka http://localhost:3000/ untuk memainkan Kebun Kenanga. Pilih **Mulai Baru**, isi nama petani dan nama kebun, lalu pilih penampilan. Gunakan panah di samping **Acak** untuk melihat petani dari empat arah. Tekan **Mulai Berkebun** untuk menyimpan karakter. Pilih sabit lalu ketuk jagung matang. Buka tas untuk menjual panen. Ketuk jam untuk tidur.
+
+**Lanjutkan** membuka kebun yang sudah ada atau menampilkan daftar jika ada lebih dari satu kebun. Ketiga slot tersimpan di peramban ini. Simpanan lama memakai slot pertama. Jika semua slot terisi, pilih slot dan konfirmasi penggantian setelah membuat karakter. Untuk mengganti nama atau penampilan tanpa kehilangan progres, buka **Menu → Ubah Petani** di kebun. **Menu → Beranda** mengembalikan pemain ke halaman judul.
+
+Jalankan `node scripts/cek-beranda.cjs` untuk menguji pembuatan petani, pergantian slot, konfirmasi dan simpanan lama. Atur `PREVIEW_DIR` ke direktori yang sudah ada untuk menyimpan pratinjau desktop dan ponsel.
 
 Jalankan `node scripts/cek-kebun.cjs` dengan Playwright dan Chromium untuk menguji alur kebun. Konterku klasik tersedia di `klasik.html` dengan slot simpanan terpisah.
 

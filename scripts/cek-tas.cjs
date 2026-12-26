@@ -19,6 +19,7 @@ const { chromium } = require("playwright");
     const read = () =>
       p.evaluate(() => JSON.parse(localStorage.getItem("kenanga.farm.v1")));
     await p.goto(process.env.KONTERKU_URL || "http://127.0.0.1:3000/");
+    await require("./masuk-kebun.cjs")(p);
     // Resume a legacy garden with two mature corn plants.
     await tap("#seed");
     await tap("section button:first-of-type");
@@ -31,6 +32,7 @@ const { chromium } = require("playwright");
       localStorage.setItem(key, JSON.stringify(state));
     });
     await p.reload();
+    await require("./masuk-kebun.cjs")(p);
     for (const [x, y, result] of [
       [186, 79, "Jagung"],
       [212, 79, "Jagung"],
@@ -62,6 +64,7 @@ const { chromium } = require("playwright");
     await action("Pasar");
     await p.getByText(/Jual semua/).tap();
     await p.reload();
+    await require("./masuk-kebun.cjs")(p);
     assert.deepEqual((await read()).chest, before.chest);
     assert.deepEqual((await read()).bag, {});
     assert.equal((await read()).gold, before.gold + 32);

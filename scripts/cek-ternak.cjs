@@ -26,6 +26,7 @@ const { chromium } = require("playwright"),
     const read = () =>
       p.evaluate(() => JSON.parse(localStorage.getItem("kenanga.farm.v1")));
     await p.goto(process.env.KONTERKU_URL || "http://127.0.0.1:3000/");
+    await require("./masuk-kebun.cjs")(p);
     const open = async () => {
       await p.tap("#build");
       await hit("Peternakan");
@@ -51,6 +52,7 @@ const { chromium } = require("playwright"),
       localStorage.setItem(key, JSON.stringify(s));
     });
     await p.reload();
+    await require("./masuk-kebun.cjs")(p);
     await open();
     for (const id of ["Sapi", "Kambing", "Babi"]) {
       await hit("Beli hewan");
@@ -89,6 +91,7 @@ const { chromium } = require("playwright"),
     }
     await p.tap("#close");
     await p.reload();
+    await require("./masuk-kebun.cjs")(p);
     const saved = await read();
     assert.equal(saved.herd.length, 6);
     for (const item of ["Susu kambing", "Trufel", "Wol"])

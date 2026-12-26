@@ -68,6 +68,7 @@ record("Kenanga-Aksi-Petani.mp4", async (page, capture, screen) => {
     localStorage.setItem(k, JSON.stringify(s));
   });
   await page.reload();
+  await require("./masuk-kebun.cjs")(page);
   await page.evaluate(() => document.fonts.ready);
   await ticks(3);
   await tap(205, 134);

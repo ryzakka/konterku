@@ -18,6 +18,7 @@ const path = require("node:path");
     });
     p.setDefaultTimeout(6000);
     await p.goto(process.env.KONTERKU_URL || "http://127.0.0.1:3000/");
+    await require("./masuk-kebun.cjs")(p);
     await p.evaluate(() => document.fonts.ready);
     const dir = process.env.PREVIEW_DIR;
     const shot = async (name) => {
@@ -125,6 +126,7 @@ const path = require("node:path");
       localStorage.setItem(key, JSON.stringify(s));
     });
     await p.reload();
+    await require("./masuk-kebun.cjs")(p);
     await tap("#book");
     await hit("Bengkel");
     await item("beliung");
@@ -203,6 +205,7 @@ const path = require("node:path");
     await p.getByRole("button", { name: "Perah susu", exact: true }).tap();
     assert.equal((await read()).bag["Susu kerbau"].n, 10);
     await p.reload();
+    await require("./masuk-kebun.cjs")(p);
     assert.ok((await read()).owned.beliung);
     if (dir) {
       for (let season = 0; season < 4; season++) {
@@ -267,6 +270,7 @@ const path = require("node:path");
           localStorage.setItem(key, JSON.stringify(s));
         }, season);
         await p.reload();
+        await require("./masuk-kebun.cjs")(p);
         await p.waitForTimeout(500);
         await shot(["semi", "panas", "gugur", "dingin"][season]);
       }
