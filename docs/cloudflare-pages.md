@@ -28,7 +28,75 @@ node scripts/build-pages.mjs
 python -m http.server 3000 --directory dist
 ```
 
-Buka http://localhost:3000/ dan coba mulai permainan dari salah satu slot.
+Buka http://localhost:3000/ untuk memainkan Kebun Kenanga. Pilih sabit lalu ketuk jagung matang. Buka tas untuk menjual panen. Ketuk jam untuk tidur.
+
+Jalankan `node scripts/cek-kebun.cjs` dengan Playwright dan Chromium untuk menguji alur kebun. Konterku klasik tersedia di `klasik.html` dengan slot simpanan terpisah.
+
+Jalankan `node scripts/cek-antarmuka.cjs` untuk menguji tampilan desktop dan ponsel serta pembelian benih. Gunakan `PREVIEW_DIR` untuk menyimpan tangkapan layar ke folder yang sudah ada. Skrip menggunakan profil uji dengan barang dan pertemanan contoh.
+
+Uji inventaris dengan `node scripts/cek-tas.cjs`. Tekan **I** atau ketuk tas untuk memilih alat dan benih. Tab **Peti** menyimpan barang secara terpisah. Hanya barang di tas yang dapat dijual, diberikan kepada warga, ditanam, atau digunakan untuk membangun. Fitur irigasi ada di **Tas → Kebunku**.
+
+Uji lahan dengan `node scripts/cek-lahan.cjs` dan jalankan `node scripts/cek-desa.cjs` untuk memeriksa pembangunan, hadiah warga, pergantian tahun, dan bonus musiman. Tes desa menggunakan simpanan sementara berisi bahan dan koin untuk empat proyek. Setel `PREVIEW_DIR` ke direktori yang sudah ada untuk menyimpan tangkapan layar awal musim gugur, dingin, dan semi.
+
+Ketuk papan **Hutan** di depan rumah atau tekan **J** untuk memilih kawasan jelajah. Ketuk tanah untuk berjalan, atau pilih batuan, bahan berkilau dan riak air agar petani mendekat. Gunakan tombol arah atau WASD untuk berjalan dan **E** untuk berinteraksi. Tekan **M** untuk memperbesar peta, **I** untuk membuka bekal, dan **Esc** untuk pulang. Peta besar bisa diketuk untuk menuju penanda. Buku Kebun juga bisa mengarahkan pemain ke bahan musiman.
+
+Buat beliung, bubu dan perahu di bengkel. Tambang dua batu di lantai terdalam yang sudah terbuka untuk membuka tangga berikutnya. Uji perjalanan dengan `node scripts/cek-jelajah.cjs` dan jalur setiap musim dan lantai dengan `node --test tests/wilayah.test.cjs`.
+
+Di **Desa**, ketuk bangunan untuk masuk, atau tekan **M** untuk memilih tujuan pada peta. **Jadwal** atau **T** menampilkan kegiatan harian enam warga. Tekan **Temui** untuk berjalan ke lokasi mereka. Jam desa maju 30 menit setiap 25 detik saat pemain diam tanpa dialog terbuka. Gunakan **+1 jam** untuk menunggu. Ketuk pemilik untuk mengobrol dan **Meja layanan** untuk bertransaksi saat pemilik bekerja. Gunakan **Keluar** atau **Esc** untuk kembali ke jalan.
+
+Uji denah, jam kerja, pertemanan lama dan biaya layanan dengan `node --test tests/kampung.test.cjs`. Jalankan `node scripts/cek-kampung.cjs` untuk menguji kunjungan dan transaksi dalam Chromium. Skrip memakai simpanan uji terpisah dengan tenaga dan bahan contoh untuk klinik dan pandai besi.
+
+Untuk merekam animasi enam warga, jalankan `node scripts/rekam-desa.cjs` dengan Playwright, Chromium dan FFmpeg. Skrip membuka gim di `http://localhost:3000` atau `KONTERKU_URL` menggunakan profil sementara. Kamera hanya merekam kanvas permainan. Skrip mengatur jam pada simpanan uji untuk menampilkan pagi hingga malam dan menyimpan MP4 tanpa suara serta GIF singkat di `pratinjau` atau `PREVIEW_DIR`. Gunakan `CHROMIUM_PATH` untuk memilih Chromium lokal.
+
+Dengan pengaturan yang sama, jalankan `node scripts/rekam-aksi.cjs` untuk merekam `Kenanga-Aksi-Petani.mp4`. Skrip menyiapkan petak, beliung dan ternak dalam profil sementara. Setiap adegan menggunakan kontrol gim dan memeriksa tenaga atau barang yang dihasilkan. Nama aksi di pojok kiri bawah hanya muncul di video.
+
+Saat bermain, ketuk petak atau sasaran dan tunggu petani mendekat. Perubahan tersimpan segera saat aksi berhasil. Petak dan batuan di layar berubah saat alat menyentuh sasaran. Pemain bisa langsung bergerak lagi untuk memotong animasi. Di kandang atau padang, pilih hewan dan gunakan tombol perawatan.
+
+### Menebang pohon
+
+Di lahan, pilih **Kapak** dan ketuk pohon. Di Hutan Kenanga, ketuk tanda kapak pada batang. Pohon buah yang ditanam sendiri perlu konfirmasi sebelum ditebang. Kayu lepas bisa diambil tanpa minigame.
+
+Saat jarum melewati zona hijau, ketuk **Ayun!** atau gambar pohon. Di papan ketik, gunakan **Spasi**, **E** atau **Enter**. Zona berpindah setiap ayunan. Makin besar pohonnya, makin cepat jarum bergerak dan makin sempit zona hijau.
+
+| Ukuran | Ayunan tepat | Kayu | Kayu jika semua ayunan sempurna |
+| --- | --- | --- | --- |
+| Kecil | 1 | 3 | 4 |
+| Sedang | 2 | 5 | 6 |
+| Besar | 4 | 9 | 10 |
+
+Bidik bagian tengah zona tanpa meleset untuk bonus satu kayu. Kayu masuk ke tas setelah pohon mendarat. Lahan yang sudah bersih bisa dicangkul. Pohon hutan yang ditebang bisa dilalui dan muncul lagi setelah tidur.
+
+Jika dua kali meleset atau melewatkan tiga lintasan jarum, pohon tetap berdiri dan bisa dicoba lagi. Satu percobaan yang selesai menghabiskan 1 tenaga dan 30 menit dalam gim. Tekan **Esc** atau tombol silang saat membidik untuk membatalkan tanpa biaya.
+
+Uji aturan dengan `node --test tests/tebang.test.cjs`, lalu periksa kontrol dan simpanan dengan `node scripts/cek-tebang.cjs`. Jalankan `node scripts/rekam-tebang.cjs` untuk merekam tiga ukuran pohon di kebun dan hutan menggunakan profil sementara. Video tersimpan di `pratinjau/Kenanga-Menebang.mp4`.
+
+### Memancing
+
+Pilih alat **Pancing** dan ketuk kolam kebun untuk berlatih dengan nila. Di kawasan jelajah, ketuk riak air dan pilih ikan sesuai musim, jam dan cuaca. Contohnya, koi emas muncul pada pagi hari musim semi di kolam Hutan Kenanga.
+
+Tunggu tanda seru, lalu ketuk layar atau tekan **Spasi**, **E** atau **Enter** saat jarum berada dalam zona hijau. Jarum memantul di ujung bilah. Setiap tarikan punya waktu 5 detik. Ikan umum perlu satu tarikan, sedang dua, dan langka tiga. Pada tarikan berikutnya zona berpindah dan jarum mulai dari sisi seberang. Jika semua tarikan mengenai bagian tengah yang lebih terang, hasilnya bertanda **Sempurna**.
+
+Satu percobaan menghabiskan 1 tenaga dan 30 menit dalam gim, termasuk saat meleset atau waktu habis. Tekan **Esc** atau tombol silang untuk membatalkan sebelum hasil keluar tanpa biaya. Tarikan yang berhasil selalu memberi ikan. Batasnya satu ikan pancing dan satu hasil bubu per hari. Bubu tetap memakai peluang tangkapan tersendiri.
+
+Jalankan `node --test tests/pancing.test.cjs` untuk memeriksa aturan dan `node scripts/cek-pancing.cjs` untuk menguji tombol, sentuhan serta simpanan di Chromium. Rekam cuplikan lengkap dengan bilah pancing memakai `node scripts/rekam-pancing.cjs`. Video tersimpan di `pratinjau/Kenanga-Memancing.mp4` secara bawaan.
+
+### Menambang di Tambang Bara
+
+Buat **Beliung** di bengkel, lalu ketuk batu di dalam tambang. Saat cincin emas menyusut ke zona hijau, ketuk batu atau tombol **Pukul!**. Di papan ketik, gunakan **Spasi**, **E** atau **Enter**. Bidik garis tengah untuk pukulan sempurna. Jika semua pukulan sempurna tanpa meleset, satu batu memberi dua mineral.
+
+| Lantai | Pukulan tepat per batu | Batu langka atau istimewa dari 48 batu |
+| --- | --- | --- |
+| 1–5 | 1 | 0 |
+| 6–12 | 2 | 4–16 |
+| 13–19 | 3 | 18–30 |
+| 20 | 4 | 32, termasuk 3 berlian |
+
+Di setiap lantai berikutnya, cincin bergerak lebih cepat dan zona hijau menyempit. Nyalakan **Lilin tambang** untuk memperlebar zona sebesar 30% di lantai itu. Pecahkan dua batu di lantai terdalam yang sudah terbuka dalam satu hari untuk membuka tangga berikutnya. Setelah tidur, batu muncul kembali dan lantai yang sudah terbuka tetap bisa dikunjungi.
+
+Dua pukulan meleset atau tiga putaran tanpa memukul mengakhiri percobaan. Batu yang belum pecah bisa dicoba lagi. Satu percobaan yang selesai memakai 1 tenaga dan 30 menit dalam gim, berapa pun jumlah pukulannya. Saat membidik, tekan **Esc** atau tombol silang untuk membatalkan tanpa biaya.
+
+Jalankan `node --test tests/tambang.test.cjs` untuk memeriksa aturan dan `node scripts/cek-tambang.cjs` untuk menguji kontrol serta simpanan di Chromium. Jalankan `node scripts/rekam-tambang.cjs` untuk merekam lantai 1, 8 dan 20 dengan simpanan uji terpisah. Hasilnya tersimpan di `pratinjau/Kenanga-Menambang.mp4`.
+
 Folder `dist` dibuat ulang setiap build. Simpan perubahan di berkas sumber.
 Beranda langsung memuat gim. Halaman lama `mainkan.html`, `denah.html` dan
 `samping.html` tetap tersedia. Folder `docs` dan `tests` tidak ikut disalin.
@@ -37,7 +105,7 @@ Gunakan alamat produksi yang sama saat melanjutkan permainan. Simpanan tersimpan
 di peramban untuk masing-masing alamat situs. Localhost dan URL pratinjau memiliki
 simpanan terpisah dari https://konterku.pages.dev/.
 
-## Masuk ke adegan untuk pengujian
+## Masuk ke adegan untuk pengujian di klasik.html
 
 Di beranda, ketuk atau klik tulisan **Versi** di kanan bawah lima kali dalam empat detik. Pilih Alya atau Arga lalu pilih adegan. **Jelajah bebas** menerima lokasi, hari 1–360 dan jam 06:30–23:00. Hari menentukan kalender dan jadwal warga. Progres usaha dimulai dari awal, tanpa menyimulasikan hari sebelumnya.
 

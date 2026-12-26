@@ -1,0 +1,643 @@
+#explore {
+  top: 8.5em;
+}
+#trek {
+  position: fixed;
+  inset: 0;
+  z-index: 8;
+  background: #283e39;
+}
+#landscape {
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: crosshair;
+}
+.trail-head,
+.trail-foot {
+  position: absolute;
+  left: 0.85em;
+  right: 0.85em;
+  display: flex;
+  justify-content: space-between;
+  pointer-events: none;
+  gap: 0.4em;
+}
+.trail-head {
+  top: 0.85em;
+  align-items: flex-start;
+}
+.trail-foot {
+  bottom: 1em;
+  align-items: flex-end;
+}
+#trek .wood,
+#use-site {
+  pointer-events: auto;
+}
+#trek .wood:not(#mini) canvas {
+  width: 1.55em;
+  height: 1.55em;
+}
+#trek .wood button {
+  min-height: 2.25em;
+}
+#exp-time {
+  padding: 0.55em 0.8em;
+  color: var(--light);
+  text-shadow: 0 2px #4c1f24;
+  gap: 0.38em;
+}
+#exp-time canvas + canvas {
+  margin-left: 0.45em;
+}
+.trail-name,
+#exp-note {
+  color: #fff0b7;
+  text-shadow: 0 2px #431724;
+  text-align: center;
+  background: #51262af2;
+  padding: 0.46em 0.94em;
+  border: 2px solid #371c29;
+  box-shadow:
+    inset 0 0 0 2px #eaaa59,
+    0 3px #351a25;
+  pointer-events: none;
+}
+.trail-name,
+.trail-task {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+}
+.trail-name {
+  top: 1.08em;
+  font-size: 1.15em;
+}
+.trail-task {
+  display: grid;
+  justify-items: center;
+  gap: 0.55em;
+  max-width: calc(100vw - 28em);
+}
+#exp-note {
+  font-size: 0.9em;
+}
+#use-site {
+  padding: 0.48em 1em;
+  min-width: 9em;
+  font-size: 1.15em;
+  border-width: 3px;
+  box-shadow:
+    inset 0 3px #fff1bc,
+    inset 0 -5px #dd934b,
+    0 3px #532433;
+}
+#mini canvas {
+  width: 8.4em;
+  height: auto;
+  border: 2px solid var(--edge);
+}
+#route-panel {
+  width: min(99vw, 35em);
+  max-width: 100vw;
+  max-height: 100dvh;
+  border: 0;
+  padding: 2.2em 0.65em 0.9em;
+  background: none;
+  font-size: clamp(14px, min(1.62vw, 2.45dvh), 22px);
+  overscroll-behavior: contain;
+}
+#route-panel .plaque {
+  width: max-content;
+  max-width: 80%;
+  text-align: center;
+}
+#route-panel h2 {
+  font-size: 1.3em;
+}
+.route-list {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.32em;
+}
+.route-list button {
+  padding: 0.6em 0.5em 0.72em;
+  justify-content: flex-start;
+  text-align: left;
+}
+.route-list button:disabled {
+  opacity: 0.62;
+  cursor: default;
+}
+.route-list small,
+.route-info small {
+  display: block;
+  margin-top: 0.2em;
+  color: #874126;
+  font-size: 0.8em;
+}
+.route-info {
+  margin-bottom: 0.55em;
+  padding: 0.52em;
+  background: #fff0be;
+  border: 2px solid var(--edge);
+  text-align: center;
+  box-shadow: inset 0 -3px #ecb165;
+}
+.route-info canvas {
+  width: 100%;
+  height: auto;
+  cursor: crosshair;
+}
+.route-info small {
+  margin: 0.4em 0;
+}
+@media (max-width: 780px), (max-height: 510px) {
+  #trek {
+    font-size: 13px;
+  }
+  .trail-task {
+    max-width: 50%;
+  }
+  .trail-tools {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  #mini canvas {
+    width: 6em;
+  }
+}
+@media (max-width: 590px) {
+  .trail-name {
+    top: 4.3em;
+    font-size: 1em;
+  }
+  .trail-head,
+  .trail-foot {
+    left: 0.55em;
+    right: 0.55em;
+  }
+  #exp-time {
+    padding: 0.55em 0.35em;
+    gap: 0.18em;
+  }
+  .trail-task {
+    max-width: calc(100vw - 15em);
+  }
+  #exp-note {
+    position: absolute;
+    bottom: 6.5em;
+    width: max-content;
+    max-width: 85vw;
+    font-size: 1em;
+  }
+  #use-site {
+    min-width: 0;
+    padding: 0.5em;
+    font-size: 1em;
+  }
+  #mini canvas {
+    width: 5em;
+  }
+  #trek button {
+    padding-inline: 0.3em;
+  }
+  #route-panel .board {
+    padding-inline: 0.65em;
+  }
+  .route-list button {
+    padding-inline: 0.25em;
+    gap: 0.15em;
+  }
+  .route-list button canvas {
+    width: 1.65em;
+    height: 1.65em;
+  }
+}
+@media (max-width: 690px) and (orientation: portrait) {
+  #explore {
+    top: auto;
+    bottom: 11.9em;
+  }
+}
+
+/* Reuse the fishing controls at both the farm pond and expedition sites. */
+body:has(#fishing[open])
+  :is(
+    .trail-foot,
+    .trail-head,
+    .trail-name,
+    body > .links,
+    #explore,
+    #book,
+    body > aside,
+    body > header
+  ) {
+  visibility: hidden;
+}
+#fishing {
+  inset: 0;
+  margin: 0;
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  border: 0;
+  padding: 0;
+  background: none;
+  font-size: clamp(15px, min(2vw, 2.6dvh), 21px);
+  touch-action: none;
+}
+#fishing::backdrop {
+  background: linear-gradient(
+    #18223b22,
+    transparent 38%,
+    transparent 56%,
+    #19132e7f
+  );
+}
+.reel-board.wood {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: max(env(safe-area-inset-bottom), 3.2dvh);
+  width: min(27em, 95vw);
+  padding: 0.65em 0.85em 0.82em;
+  display: grid;
+  gap: 0.7em;
+  border: 4px solid var(--edge);
+  background: repeating-linear-gradient(
+    #984828 0 10px,
+    #a9532b 10px 15px,
+    #a04c28 15px 18px
+  );
+  color: #fff3c6;
+  text-shadow: 0 2px #431724;
+}
+.reel-heading,
+.species,
+.reel-foot,
+.progress {
+  display: flex;
+  align-items: center;
+  gap: 0.55em;
+}
+.reel-heading {
+  line-height: 1;
+}
+.species {
+  flex: 1;
+  min-width: 0;
+  gap: 0.36em;
+}
+.species strong {
+  font-size: 1.14em;
+}
+.species canvas {
+  width: 2.15em;
+  height: 2.15em;
+  background: #ffda93;
+  border: 2px solid var(--edge);
+  box-shadow: inset 0 -3px #dd934b;
+}
+.rarity,
+.progress {
+  padding: 0.33em 0.52em;
+  border: 2px solid var(--edge);
+  color: #fff6cc;
+  background: #2b6661;
+  font-size: 0.87em;
+  white-space: nowrap;
+}
+#fishing[data-rarity="Sedang"] .rarity {
+  background: #315892;
+}
+#fishing[data-rarity="Langka"] .rarity {
+  background: #774684;
+  color: #ffed87;
+}
+.progress {
+  background: #582a28;
+  color: #ffdf79;
+}
+#reel-cancel {
+  background: #c25037;
+  color: white;
+  box-shadow:
+    inset 0 3px #ff9964,
+    inset 0 -4px #892821;
+  min-width: 2.1em;
+  min-height: 2.1em;
+  padding: 0;
+}
+.rail {
+  position: relative;
+  height: 1.68em;
+  margin: 0.15em 0.22em;
+  background:
+    repeating-linear-gradient(
+      90deg,
+      transparent 0 calc(10% - 2px),
+      #ffffff29 calc(10% - 2px) 10%
+    ),
+    linear-gradient(#28506c 0 25%, #387591 25% 75%, #26526e 75%);
+  box-shadow:
+    0 0 0 3px #321c26,
+    0 0 0 5px #ffd381;
+}
+.green-zone {
+  position: absolute;
+  inset-block: 0;
+  border-inline: 3px solid #f1ff9e;
+  background: linear-gradient(#b9fd58 0 22%, #69d749 22% 74%, #2c9947 74%);
+}
+.green-zone:before {
+  content: "";
+  position: absolute;
+  inset: 0 35%;
+  background: #d4ff7b88;
+}
+.needle {
+  position: absolute;
+  top: -5px;
+  bottom: -5px;
+  width: 5px;
+  margin-left: -2.5px;
+  background: white;
+  box-shadow: 0 0 0 2px #391f2b;
+}
+.needle:before,
+.needle:after {
+  content: "";
+  position: absolute;
+  width: 0.6em;
+  height: 0.6em;
+  left: 50%;
+  top: 0;
+  background: #ffca4f;
+  border: 2px solid #391f2b;
+  transform: translate(-50%, -40%) rotate(45deg);
+}
+.needle:after {
+  top: 100%;
+  transform: translate(-50%, -60%) rotate(45deg);
+}
+.reel-foot > div {
+  flex: 1;
+  min-width: 0;
+}
+#catch-hint {
+  font-size: 0.94em;
+}
+.countdown {
+  margin-top: 0.36em;
+  background: #55232b;
+  height: 0.5em;
+  border: 2px solid #452025;
+}
+.countdown div {
+  height: 100%;
+  transform-origin: left;
+  background: #ffda63;
+}
+#pull {
+  min-height: 2.45em;
+  min-width: 6.2em;
+  padding: 0.2em 0.55em;
+  text-shadow: none;
+  color: var(--edge);
+  border-width: 3px;
+  font-size: 1.04em;
+}
+#pull canvas {
+  width: 1.5em;
+  height: 1.5em;
+}
+#pull:disabled {
+  filter: saturate(0.45);
+  cursor: default;
+}
+#fishing:is([data-green="true"], [data-phase="hit"], [data-phase="caught"])
+  #pull {
+  background: #b7f675;
+  box-shadow:
+    inset 0 4px #efffb7,
+    inset 0 -5px #78b343;
+  filter: none;
+}
+#fishing:is([data-phase="miss"], [data-phase="timeout"]) .needle {
+  background: #ff6c49;
+}
+@media (max-width: 410px) {
+  .reel-board.wood {
+    padding-inline: 0.56em;
+  }
+  .reel-heading {
+    gap: 0.3em;
+  }
+  .species strong {
+    font-size: 1em;
+  }
+  #pull {
+    min-width: 5.55em;
+  }
+}
+@media (max-height: 520px) {
+  .reel-board.wood {
+    font-size: 14px;
+    bottom: 2dvh;
+    gap: 0.5em;
+    padding-block: 0.44em 0.6em;
+  }
+  .rail {
+    height: 1.2em;
+  }
+  .species canvas {
+    width: 1.8em;
+    height: 1.8em;
+  }
+}
+
+body:has(#fishing[open]) :is(#landscape, #world) {
+  transform: translateY(-4dvh) scale(1.55);
+}
+@media (max-height: 520px) {
+  body:has(#fishing[open]) :is(#landscape, #world) {
+    transform: translateY(-9dvh) scale(1.42);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  body:has(#fishing[open]) :is(#landscape, #world) {
+    transform: none;
+  }
+}
+
+.strike-dialog {
+  margin: auto;
+  width: min(96vw, 125dvh, 850px);
+  max-width: none;
+  max-height: 100dvh;
+  background: none;
+  padding: 5px 4px 10px;
+  border: 0;
+  font-size: clamp(14px, min(2.35vw, 3.4dvh), 22px);
+  touch-action: none;
+}
+.strike-dialog::backdrop {
+  background: #140b23bd;
+}
+.strike-card.wood {
+  display: grid;
+  padding: 0.67em;
+  gap: 0.52em;
+  border-width: 4px;
+  background: repeating-linear-gradient(
+    #8d3e27 0 11px,
+    #994727 11px 16px,
+    #a6502d 16px 20px
+  );
+  color: #ffedbb;
+  text-shadow: 0 2px #421e25;
+}
+.strike-head,
+.strike-actions,
+.strike-stats,
+.strike-hits,
+.strike-item,
+.strike-detail {
+  display: flex;
+  align-items: center;
+  gap: 0.55em;
+}
+.strike-head,
+.strike-actions,
+.strike-stats {
+  justify-content: space-between;
+}
+.strike-item {
+  flex: 1;
+}
+.strike-item canvas {
+  width: 2.38em;
+  height: 2.38em;
+  background: #381c30;
+  border: 2px solid #f5b167;
+  box-shadow: 0 0 0 2px #411d22;
+}
+.strike-item strong {
+  font-size: 1.22em;
+}
+.strike-item small {
+  display: block;
+  color: #ffda81;
+}
+.strike-detail {
+  background: #462336;
+  box-shadow: inset 0 -3px #30172b;
+  border: 2px solid #f7b968;
+  padding: 0.3em 0.56em;
+  white-space: nowrap;
+}
+.strike-detail canvas {
+  width: 1.3em;
+  height: 1.3em;
+}
+.strike-view {
+  width: 100%;
+  height: auto;
+  box-shadow:
+    0 0 0 2px #351627,
+    0 0 0 4px #f3b062;
+  cursor: crosshair;
+  touch-action: none;
+}
+.strike-actions > div {
+  flex: 1;
+  min-width: 0;
+}
+.strike-hint {
+  margin-top: 0.22em;
+}
+.strike-stats {
+  font-size: 0.9em;
+}
+.strike-hits {
+  gap: 0.32em;
+}
+.strike-hits i {
+  display: block;
+  width: 1.4em;
+  height: 0.73em;
+  background: #53242b;
+  border: 2px solid #361d2a;
+  box-shadow:
+    inset 0 2px #2c1723,
+    0 1px #efaf64;
+}
+.strike-hits i.cracked {
+  background: #93df55;
+  box-shadow: inset 0 2px #e5ff80;
+}
+.strike-stop {
+  background: #be482e;
+  color: white;
+  box-shadow:
+    inset 0 3px #ff9964,
+    inset 0 -4px #892821;
+  min-width: 2.1em;
+  min-height: 2.1em;
+}
+.strike-button {
+  min-height: 2.55em;
+  padding: 0.28em 0.72em;
+  color: var(--edge);
+  font-size: 1.15em;
+  border-width: 3px;
+}
+.strike-button canvas {
+  width: 1.5em;
+  height: 1.5em;
+}
+.strike-button:disabled {
+  filter: saturate(0.4);
+}
+.strike-dialog:is([data-aim="hit"], [data-aim="perfect"]) .strike-button {
+  background: #aff466;
+  box-shadow:
+    inset 0 4px #efffb7,
+    inset 0 -5px #78b343;
+}
+.strike-dialog[data-aim="perfect"] .strike-button {
+  outline: 2px solid #fff9a4;
+}
+@media (max-width: 530px) {
+  .strike-card.wood {
+    padding: 0.58em;
+  }
+  .strike-detail {
+    font-size: 0.9em;
+  }
+  .strike-button {
+    font-size: 1em;
+    padding: 0.2em 0.48em;
+    min-height: 3em;
+  }
+  .strike-stats {
+    font-size: 0.84em;
+  }
+  .strike-hits i {
+    width: 1em;
+  }
+}
+@media (max-height: 430px) {
+  .strike-dialog {
+    width: min(95vw, 110dvh);
+    font-size: 13px;
+  }
+  .strike-card.wood {
+    gap: 0.46em;
+    padding: 0.52em;
+  }
+}

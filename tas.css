@@ -1,0 +1,541 @@
+@font-face {
+  font-family: Pixelify;
+  font-weight: 600;
+  font-display: swap;
+  src: url("assets/font/pixelify-sans-latin-600-normal.woff2") format("woff2");
+}
+:root {
+  --edge: #401f1b;
+  --dark: #743722;
+  --sand: #ffdc9c;
+  --light: #fff1be;
+  --frame:
+    inset 0 0 0 3px #f6b361, inset 0 -6px #873c21, inset 0 6px #ffd384,
+    0 4px var(--edge);
+}
+#pack {
+  width: min(96vw, 149dvh, 980px);
+  max-width: 100vw;
+  max-height: 100dvh;
+  padding: 2em 0.55em 0.82em;
+  border: none;
+  background: none;
+  box-shadow: none;
+  color: var(--edge);
+  font:
+    600 clamp(15px, min(2vw, 3.1dvh), 21px)/1.1 Pixelify,
+    monospace;
+  overscroll-behavior: contain;
+}
+dialog::backdrop {
+  background: #2618297d;
+}
+#pack button {
+  font: inherit;
+  color: inherit;
+  margin: 0;
+  border-radius: 0;
+  width: auto;
+  padding: 0.35em 0.6em;
+  border: 3px solid var(--edge);
+  background: #e9a354;
+  box-shadow:
+    inset 0 3px #ffdb89,
+    inset 0 -4px #ae542b;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3em;
+}
+#pack button:focus-visible {
+  outline: 3px solid white;
+  outline-offset: -5px;
+}
+#pack button:active {
+  transform: translateY(1px);
+}
+#pack canvas {
+  display: block;
+}
+.board {
+  position: relative;
+  padding: 2.15em 1em 0.85em;
+  border: 4px solid var(--edge);
+  background:
+    repeating-linear-gradient(to bottom, #b45831 0 2px, transparent 2px 1.7em),
+    linear-gradient(90deg, #c7723a, #de904c 45%, #c7723a);
+  box-shadow:
+    var(--frame),
+    inset 0 0 0 7px #924322;
+}
+.board:before,
+.board:after {
+  content: "";
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  background: #ffc967;
+  box-shadow:
+    0 0 0 2px #733723,
+    inset 0 -3px #db802c;
+  top: 0.6em;
+  left: 0.7em;
+}
+.board:after {
+  left: 1.6em;
+}
+.plaque {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  align-items: center;
+  gap: 0.64em;
+  padding: 0.28em 1.15em 0.42em;
+  border: 4px solid var(--edge);
+  background: #94472b;
+  box-shadow: var(--frame);
+  color: #fff1c2;
+  text-shadow: 0 3px #54231a;
+}
+.plaque h2 {
+  font-size: 1.45em;
+  letter-spacing: 0.02em;
+  margin: 0;
+}
+.plaque canvas:last-child {
+  transform: scaleX(-1);
+}
+dialog .cross {
+  position: absolute;
+  top: -0.62em;
+  right: -0.25em;
+  color: var(--light);
+  background: #c84a33;
+  box-shadow:
+    inset 0 3px #ff9964,
+    inset 0 -4px #892821,
+    0 3px var(--edge);
+  padding: 0;
+  width: 1.8em;
+  height: 1.8em;
+  font: bold 1.24em monospace;
+}
+.pack-body {
+  display: grid;
+  grid-template-columns: 24% 1fr;
+  gap: 0.6em;
+}
+.farmer-panel,
+.pockets,
+.inspect {
+  padding: 0.55em;
+  background: #f6c886;
+  border: 3px solid var(--edge);
+  box-shadow:
+    inset 0 0 0 3px #ffdf9e,
+    inset 0 -6px #cd8042,
+    0 3px #964b2b;
+}
+.farmer-panel {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.4em;
+}
+.portrait {
+  width: 100%;
+  height: auto;
+  border: 3px solid #723520;
+}
+.stats {
+  padding: 0 0.15em;
+}
+.stamina,
+.purse {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.18em;
+  font-size: 1.1em;
+}
+.stats canvas {
+  width: 1.4em;
+  height: 1.4em;
+}
+.gauge {
+  height: 0.82em;
+  border: 2px solid var(--edge);
+  background: #663525;
+  margin: 0 0 0.35em;
+}
+.gauge div {
+  background:
+    repeating-linear-gradient(to right, #56883270 0 2px, transparent 2px 10%),
+    linear-gradient(#d9fa6d 25%, #93cd42 25% 65%, #548433 65%);
+  height: 100%;
+}
+.purse {
+  background: #703721;
+  color: var(--light);
+  border: 2px solid var(--edge);
+  box-shadow: inset 0 -2px #aa5730;
+}
+.pockets {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  justify-content: center;
+}
+.switches,
+.shortcuts,
+.actions,
+.inspect {
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
+}
+.switches {
+  margin-bottom: 0.55em;
+}
+#pack .switches button {
+  padding: 0.1em 1em 0.18em;
+}
+.switches canvas,
+.shortcuts canvas {
+  height: 1.65em;
+  width: 1.65em;
+}
+#pack .switches button[aria-pressed="true"],
+#pack .actions button:first-child {
+  background: #8ab747;
+  box-shadow:
+    inset 0 3px #d1ed6c,
+    inset 0 -4px #558132;
+}
+.filled {
+  margin-left: auto;
+  font-size: 0.9em;
+  color: #7c4429;
+  white-space: nowrap;
+}
+.cells {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 4px;
+}
+#pack .cells > * {
+  padding: 0;
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  background: #de9e5e;
+  border: 2px solid #7e4226;
+  box-shadow:
+    inset 0 3px #b87041,
+    inset 0 -2px #f7c887,
+    0 2px #ffe098;
+  border-radius: 9%;
+  min-width: 0;
+}
+#pack .cells button {
+  background: #ffda96;
+  box-shadow:
+    inset 0 3px #efb26d,
+    inset 0 -3px #ffedb7,
+    0 2px #ffe098;
+}
+#pack .cells button:hover {
+  background: #ffefb0;
+}
+#pack .cells button[aria-pressed="true"] {
+  border-color: #713423;
+  background: #ffbb39;
+  box-shadow:
+    inset 0 0 0 3px #fff994,
+    0 0 0 2px #d45a24;
+}
+.cells canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 2px #66342055);
+}
+.cells b {
+  position: absolute;
+  bottom: 0;
+  right: 0.12em;
+  color: white;
+  font-weight: 600;
+  line-height: 1;
+  paint-order: stroke fill;
+  -webkit-text-stroke: 3px var(--edge);
+  text-shadow: 0 2px var(--edge);
+}
+.inspect {
+  margin: 0.6em 0 0.65em;
+  padding: 0.44em 0.72em;
+  gap: 0.8em;
+  min-height: 4.2em;
+  background: #ffe2a2;
+}
+.inspect canvas {
+  width: 3em;
+  height: 3em;
+}
+.caption {
+  flex: 1;
+  min-width: 0;
+}
+.caption strong {
+  display: block;
+  font: inherit;
+  font-size: 1.12em;
+}
+.caption div {
+  color: #834529;
+  font-size: 0.86em;
+  margin-top: 0.14em;
+}
+.actions {
+  margin-left: auto;
+}
+#pack .actions button {
+  min-width: 5em;
+  padding: 0.5em 0.64em;
+}
+.shortcuts {
+  justify-content: space-between;
+}
+#pack .shortcuts button {
+  flex: 1;
+  padding: 0.25em 0.2em 0.32em;
+  background: #9a4c2c;
+  box-shadow:
+    inset 0 3px #da8042,
+    inset 0 -3px #632d1f;
+  color: var(--light);
+  font-size: 0.93em;
+  text-shadow: 0 2px var(--edge);
+}
+.storing .farmer-panel {
+  display: none;
+}
+.storing .pack-body {
+  display: block;
+}
+@media (max-width: 680px) and (orientation: portrait) {
+  #pack {
+    width: min(100vw, 490px);
+    font-size: clamp(14px, 4.15vw, 18px);
+  }
+  .board {
+    padding: 2em 0.55em 0.65em;
+  }
+  .plaque {
+    padding: 0.26em 0.6em 0.38em;
+    gap: 0.12em;
+  }
+  .board:after {
+    display: none;
+  }
+  dialog .cross {
+    width: 2em;
+    height: 2em;
+  }
+  .pack-body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5em;
+  }
+  .farmer-panel {
+    flex-direction: row;
+    align-items: center;
+    gap: 1em;
+    padding: 0.4em 0.8em;
+  }
+  .portrait {
+    width: 30%;
+    max-width: 6em;
+  }
+  .stats {
+    flex: 1;
+  }
+  .pockets {
+    padding: 0.5em;
+  }
+  .cells {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 3px;
+  }
+  #pack .switches button {
+    padding: 0.15em 0.58em;
+  }
+  .switches {
+    gap: 0.32em;
+  }
+  .inspect {
+    gap: 0.4em;
+    flex-wrap: wrap;
+    padding: 0.45em;
+    margin: 0.5em 0;
+  }
+  .inspect canvas {
+    height: 2.5em;
+    width: 2.5em;
+  }
+  .actions {
+    width: 100%;
+    gap: 0.4em;
+  }
+  #pack .actions button {
+    flex: 1;
+  }
+  .shortcuts {
+    gap: 0.18em;
+  }
+  #pack .shortcuts button {
+    flex-direction: column;
+    font-size: 0.76em;
+    gap: 0;
+    border-width: 2px;
+    padding: 0.35em 0 0.5em;
+  }
+  .shortcuts canvas {
+    width: 2.2em;
+    height: 2.2em;
+  }
+  .filled {
+    font-size: 0.82em;
+  }
+}
+@media (orientation: landscape) and (max-height: 560px) {
+  #pack {
+    width: min(95vw, 159dvh);
+    font-size: clamp(12px, 3.4dvh, 17px);
+    padding-top: 1.55em;
+  }
+  .board {
+    padding: 1.45em 0.55em 0.55em;
+  }
+  .plaque {
+    font-size: 0.8em;
+  }
+  .pack-body {
+    gap: 0.4em;
+  }
+  .pockets,
+  .farmer-panel {
+    padding: 0.38em;
+  }
+  .farmer-panel {
+    gap: 0.16em;
+  }
+  .portrait {
+    width: 91%;
+    margin: auto;
+  }
+  .switches {
+    margin-bottom: 0.3em;
+  }
+  .cells {
+    gap: 3px;
+  }
+  .inspect {
+    margin: 0.38em 0;
+    min-height: 3em;
+    padding: 0.24em 0.5em;
+  }
+  .inspect canvas {
+    width: 2.3em;
+    height: 2.3em;
+  }
+  #pack .shortcuts button {
+    padding: 0.12em;
+  }
+}
+/* Two contrasting containers separate storage from carried items. */
+.storing .grids {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.6em;
+}
+.bin {
+  padding: 0.45em;
+  background: #b86637;
+  border: 3px solid var(--edge);
+  box-shadow:
+    inset 0 3px #eb9754,
+    inset 0 -3px #974525;
+}
+.bin.carried {
+  background: #803c26;
+  box-shadow:
+    inset 0 3px #ad5a35,
+    inset 0 -3px #532419;
+}
+#pack .bin .cells span {
+  background: #d7894d;
+  border-color: #6a311f;
+  box-shadow:
+    inset 0 3px #af5930,
+    0 2px #efac6c;
+}
+#pack .carried .cells span {
+  background: #a35a33;
+  border-color: #4d221b;
+  box-shadow:
+    inset 0 3px #823d24,
+    0 2px #c47743;
+}
+.storing .cells {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+.bin-name {
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
+  margin: 0 0 0.45em;
+  justify-content: center;
+  color: #ffebba;
+  text-shadow: 0 2px #50211d;
+}
+.bin-name:before,
+.bin-name:after {
+  content: "";
+  flex: 1;
+  height: 2px;
+  background: #672d20;
+  box-shadow: 0 2px #dd8846;
+}
+@media (max-width: 680px) and (orientation: portrait) {
+  .storing .grids {
+    grid-template-columns: 1fr;
+    gap: 0.42em;
+  }
+  .bin {
+    padding: 0.35em;
+  }
+  .bin-name {
+    margin-bottom: 0.28em;
+  }
+  .storing .actions button {
+    white-space: nowrap;
+  }
+}
+@media (max-width: 360px) and (orientation: portrait) {
+  .portrait {
+    max-width: 4em;
+  }
+  .board {
+    padding-top: 1.65em;
+  }
+  .inspect {
+    padding: 0.3em 0.45em;
+  }
+  #pack .actions button {
+    padding: 0.38em;
+  }
+}

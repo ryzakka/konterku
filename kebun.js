@@ -1,0 +1,1162 @@
+import { choppingGame } from "./ayunan.js";
+import { variant, treeSize, fruitSize } from "./tebang.js";
+import { fishingGame } from "./kail.js";
+import { reveal } from "./gerak-desa.js";
+import { village, services } from "./dusun.js";
+import { currentTask, emblems, roomBlocked } from "./jadwal-desa.js";
+import { explorer } from "./jelajah.js";
+import { crops, byId, named, seedFor, catalog } from "./barang.js";
+import {
+  restore,
+  plantError,
+  treeReady,
+  flower,
+  quantity,
+  fertilize,
+} from "./ekonomi.js";
+import { journal } from "./buku.js";
+import { createBarnRoom } from "./gembala.js";
+import { initLivestock, slots, owned } from "./ternak.js";
+import { ranchMenu } from "./kandang.js";
+import {
+  farmBounds,
+  villageBounds,
+  home,
+  forestSign,
+  inPen,
+  houseAt,
+  apples,
+  route,
+  blocked,
+} from "./peta.js";
+import {
+  pic,
+  face,
+  hearts,
+  resources,
+  paintUI,
+  windowPanel,
+} from "./antarmuka.js";
+import { openPack, produce } from "./tas.js";
+import {
+  initFarm,
+  plans,
+  season,
+  seasonIndex,
+  seasons,
+  date,
+  capacity,
+  morning,
+  residents,
+  order,
+  socialize,
+} from "./kampung.js";
+import { inPond, expand, position, fieldIndex, blocks } from "./lahan.js";
+import { editor } from "./tata.js";
+import { doorway, spawn } from "./bangun.js";
+import { draw, icon, portrait, blueprint } from "./seni.js";
+const $ = (s) => document.querySelector(s);
+const world = $("#world"),
+  ctx = world.getContext("2d"),
+  dialog = $("#menu-panel");
+const tools = {
+  hoe: "Cangkul",
+  seed: "Benih",
+  water: "Siram",
+  cut: "Sabit",
+  axe: "Kapak",
+  hammer: "Palu",
+  rod: "Pancing",
+  bag: "Tas",
+};
+const key = "kenanga.farm.v1";
+function fresh() {
+  return {
+    day: 1,
+    hour: 7,
+    energy: 20,
+    gold: 120,
+    bag: {},
+    seed: "carrot",
+    stock: { carrot: 6, corn: 3, tomato: 2 },
+    plots: [],
+    herd: [],
+  };
+}
+let state = fresh(),
+  persistent = true;
+try {
+  state = JSON.parse(localStorage.getItem(key)) || state;
+} catch {
+  persistent = false;
+}
+expand(state);
+initFarm(state);
+initLivestock(state);
+restore(state);
+const ranch = ranchMenu(state, {
+  panel,
+  construction,
+  save,
+  collect,
+  work,
+  sleep,
+  inside: () => barnRoom.active,
+  enter() {
+    if (player.village) travel();
+    visitSite("barn", () => barnRoom.show());
+  },
+});
+const barnRoom = createBarnRoom(state, {
+  panel,
+  save,
+  work,
+  collect,
+  sleep,
+  ranch,
+});
+const player = { ...spawn };
+const layout = editor(world, state, player, save, () => {
+  player.focus = -1;
+  hud();
+});
+function design(kind = "barn") {
+  barnRoom.leave();
+  if (player.village) travel();
+  target = null;
+  player.focus = -1;
+  notice = "";
+  layout.open(kind);
+}
+function visitSite(kind, action) {
+  const i = state.sites?.[kind];
+  const dest = i != null ? doorway(kind, i, state) : { x: 466, y: 166 };
+  go(dest.x, dest.y, action);
+}
+let target,
+  tool = "cut",
+  notice,
+  timer;
+function book(tab = "Katalog", focus) {
+  target = null;
+  if (dialog.open) dialog.close();
+  if ($("#pack").open) $("#pack").close();
+  journal(
+    state,
+    {
+      save,
+      say,
+      ranch,
+      construction,
+      inventory,
+      market,
+      sleep,
+      travelTo: trek.travelTo,
+      equip(k) {
+        if (player.village) travel();
+        state.seed = k;
+        tool = "seed";
+        notice = "";
+        save();
+      },
+    },
+    tab,
+    focus,
+  );
+}
+function save() {
+  if (state.outfit && !state.bag[byId[state.outfit].name]?.n)
+    state.outfit = null;
+  if (state.fertilize && !state.bag["Pupuk mineral"]?.n)
+    state.fertilize = false;
+  try {
+    localStorage.setItem(key, JSON.stringify(state));
+  } catch {
+    persistent = false;
+  }
+  hud();
+}
+function hud() {
+  $("#day span").textContent =
+    "Hari " +
+    state.day +
+    " · " +
+    String(Math.floor(state.hour)).padStart(2, "0") +
+    ":" +
+    (state.hour % 1 ? "30" : "00");
+  $("#calendar span").textContent = date(state.day);
+  const max = capacity(state);
+  const gauge = $("#energy .gauge");
+  gauge.setAttribute("aria-valuemax", max);
+  gauge.setAttribute("aria-valuenow", state.energy);
+  gauge.firstElementChild.style.width = (state.energy / max) * 100 + "%";
+  gauge.classList.toggle("low", state.energy <= max / 4);
+  $("#energy span").textContent = state.energy + "/" + max;
+  $("#money span").textContent = state.gold.toLocaleString("id-ID");
+  icon(
+    $("#day canvas"),
+    state.rain
+      ? seasonIndex(state.day) === 3
+        ? "snow"
+        : "rain"
+      : state.hour >= 17
+        ? "moon"
+        : "sun",
+  );
+  $("output").textContent =
+    notice ||
+    (player.village ? town.hint() : "") ||
+    (tool === "seed"
+      ? crops[state.seed][0] + " × " + state.stock[state.seed]
+      : tools[tool]) +
+      " · " +
+      {
+        hoe: "Ketuk tanah kosong",
+        seed: "Ketuk tanah gembur",
+        water: "Ketuk tanaman",
+        cut: "Panen atau potong rumput",
+        axe: "Ketuk pohon · ayun di zona hijau",
+        hammer: "Pecahkan batu",
+        rod: "Ketuk kolam",
+      }[tool];
+  for (const b of document.querySelectorAll("nav button"))
+    b.setAttribute("aria-pressed", b.id === tool);
+}
+function say(text) {
+  notice = text;
+  hud();
+  clearTimeout(timer);
+  timer = setTimeout(() => {
+    notice = "";
+    hud();
+  }, 2400);
+}
+function panel(title, body, actions = [], options) {
+  target = null;
+  windowPanel(dialog, title, body, actions, options);
+}
+$("#close").onclick = () => dialog.close();
+function calendar() {
+  const current = season(state.day);
+  panel(
+    "Kalender",
+    `<div class="ribbon">Tahun ${Math.floor((state.day - 1) / 28) + 1} · Hari ${state.day} · ${state.rain ? (seasonIndex(state.day) === 3 ? "Salju" : "Hujan") : "Cerah"}</div>
+ <div class="week">${Array.from({ length: 7 }, (_, i) => `<b class="${i === (state.day - 1) % 7 ? "now" : ""}">${i + 1}</b>`).join("")}</div>
+ ${seasons.map((s) => `<div class="season-row ${s === current ? "now" : ""}">${pic(produce[s.bonus])}<b>${s.name}</b><span>${s.bonus} +25%</span></div>`).join("")}
+ <p>Musim berganti tiap 7 hari. Tanaman tetap hidup. Hujan dan salju menyiram lahan.</p>`,
+    [["Istirahat", sleep]],
+    { icons: ["moon"] },
+  );
+}
+function construction(id) {
+  const m = state.materials;
+  const supplies = resources(state.gold, m.Kayu, m.Batu, m.Serat);
+  if (state.project)
+    return panel(
+      "Sedang dibangun",
+      supplies +
+        plans[state.project][state[state.project]][0] +
+        " selesai besok pagi.",
+      [
+        ["Tata lahan", () => design("path")],
+        ["Istirahat", sleep],
+      ],
+    );
+  if (id) {
+    const [title, gold, wood, rock, fiber, benefit] = plans[id][state[id]];
+    return panel(
+      title,
+      supplies +
+        `<div class="sheet"><b>Biaya pembangunan</b>${resources(gold, wood, rock, fiber)}${benefit}. Selesai besok pagi.${id === "barn" && !state.barn ? " Lokasi permanen, tidak bisa dipindah. Pilih lokasi sendiri atau pesan di padang timur. Hewan dijual terpisah." : ""}</div>`,
+      [
+        ...(id === "barn" && !state.barn
+          ? [["Pilih lokasi di lahan", () => design("barn")]]
+          : []),
+        [
+          "Pesan pembangunan",
+          () => {
+            if (!order(state, id)) return say("Koin atau bahan belum cukup");
+            save();
+            say("Proyek dimulai • Selesai besok");
+          },
+        ],
+        ["Kembali", () => construction()],
+      ],
+    );
+  }
+  const actions = [
+    ["Tata lahan", () => design(state.barn ? "shed" : "barn")],
+    ["Peternakan", () => ranch()],
+    ["Alat produksi", () => book("Bengkel")],
+  ];
+  let body = supplies;
+  for (const k of ["barn", "home"]) {
+    const plan = plans[k][state[k]];
+    body += `<div class="sheet"><b>${k === "barn" ? "Kandang" : "Rumah"} · ${state[k]}/2</b>${plan ? plan[5] + resources(...plan.slice(1, 5)) : "Sudah maksimal"}</div>`;
+    if (plan) actions.push([plan[0], () => construction(k)]);
+  }
+  panel("Bengkel Rafi", body, actions, {
+    kind: "workshop",
+    icons: actions.map(([label]) =>
+      label === "Peternakan"
+        ? "cow"
+        : label === "Tata lahan"
+          ? "hammer"
+          : label.includes("kandang")
+            ? "hen"
+            : "house",
+    ),
+  });
+}
+function travel() {
+  target = null;
+  player.effect = null;
+  player.village = !player.village;
+  player.back = false;
+  player.x = player.village ? 240 : spawn.x;
+  player.y = player.village ? 208 : spawn.y;
+  player.focus = -1;
+  $("#travel span").textContent = player.village ? "Kebun" : "Desa";
+  $("nav").hidden = player.village;
+  $("#villagers").hidden = !player.village;
+  notice = "";
+  town.reset();
+}
+function conversation(i, response) {
+  const r = residents[i],
+    f = state.friends[i];
+  const actions = [];
+  function interact(kind) {
+    const result = socialize(state, i, kind);
+    if (result) {
+      save();
+      player.greeted = true;
+    }
+    conversation(i, result || "Belum ada " + r.gift + " di tas.");
+  }
+  if (f.talk !== state.day)
+    actions.push(["Mengobrol +1 ♥", () => interact("talk")]);
+  if (f.gift !== state.day)
+    actions.push([
+      "Beri " + r.gift + " +2 ♥ (" + (state.bag[r.gift]?.n || 0) + " di tas)",
+      () => interact("gift"),
+    ]);
+  const available = town.canServe(i);
+  actions.push(
+    available
+      ? [services[i], () => town.service(i)]
+      : ["Jadwal", () => town.timetable(i)],
+  );
+  if (
+    f.gift !== state.day &&
+    catalog.some((x) => flower(x) && quantity(state, x))
+  )
+    actions.splice(-1, 0, ["Beri bunga", () => book("Hadiah", i)]);
+  const task = currentTask(state, i);
+  const message =
+    response ||
+    (task.action === "Tidur"
+      ? "Sudah larut. Kita lanjutkan besok pagi, ya?"
+      : f.points >= 5
+        ? r.friend
+        : r.hello);
+  const icons = actions.map(([label], k) =>
+    k === actions.length - 1
+      ? available
+        ? emblems[i]
+        : "date"
+      : label.startsWith("Beri")
+        ? label === "Beri bunga"
+          ? "tulip"
+          : produce[r.gift]
+        : "chat",
+  );
+  panel(
+    r.name,
+    `<div class="speech">
+ <div class="speaker">${face(i)}<span>${r.job}</span></div>
+ <div class="words"><div class="tip">${task.action} · ${task.place}</div>${hearts(f.points)}<div class="line">${message}</div>
+ ${i === 1 ? `<div class="tip">${pic(produce[season(state.day).bonus])}${season(state.day).bonus} laku 25% lebih mahal.</div>` : ""}
+ </div></div>
+ <div class="hint">${f.points >= 5 ? "Teman dekat" : "Hadiah 5 hati · 3 benih tomat"} · Obrolan dan hadiah sekali sehari</div>`,
+    actions,
+    { kind: "talk", icons },
+  );
+}
+$("#build").onclick = () => construction();
+$("#calendar").onclick = calendar;
+$("#travel").onclick = travel;
+const town = village(state, player, {
+  panel,
+  go,
+  save,
+  say,
+  conversation,
+  market,
+  ranch,
+  construction,
+  book,
+  stop() {
+    target = null;
+  },
+  hud,
+  resize,
+});
+
+function friends() {
+  panel(
+    "Warga Kenanga",
+    residents
+      .map((r, i) => {
+        const f = state.friends[i];
+        return `<div class="sheet resident">${face(i)}<div><b>${r.name} · ${r.job}</b>${hearts(f.points)}Kesukaan · ${r.gift}<br>${f.talk === state.day ? "Sudah ngobrol" : "Belum ngobrol"} · ${f.gift === state.day ? "Sudah diberi hadiah" : "Belum ada hadiah"}</div></div>`;
+      })
+      .join(""),
+    [
+      [
+        "Ke desa",
+        () => {
+          if (!player.village) travel();
+        },
+      ],
+    ],
+    { kind: "town-friends" },
+  );
+}
+function farmStatus() {
+  const m = state.materials;
+  const open = state.plots.filter((p) => !p.block).length;
+  panel(
+    "Kebunku",
+    `<div class="sheet">Rumah · Renovasi ${state.home}/2<br>Kandang ${state.barn}/2 · ${owned(state)} ternak · ${slots(state)} slot<br>${open}/${state.plots.length} petak bersih<br>${state.plots.filter((p) => p.tilled).length} dicangkul<br>${state.irrigation ? "Irigasi aktif" : "Siram manual"}</div>
+ <p>Di tas · ${m.Kayu} kayu · ${m.Batu} batu · ${m.Serat} serat</p>`,
+    [
+      ...(!state.irrigation
+        ? [
+            [
+              "Buat irigasi • 4 kayu, 2 batu, 2 serat",
+              () => {
+                if (m.Kayu < 4 || m.Batu < 2 || m.Serat < 2)
+                  return say("Bahan belum cukup");
+                m.Kayu -= 4;
+                m.Batu -= 2;
+                m.Serat -= 2;
+                state.irrigation = true;
+                for (const p of state.plots) p.wet = true;
+                save();
+                say("Irigasi aktif • Disiram setiap pagi");
+              },
+            ],
+          ]
+        : []),
+      ["Bengkel & pembangunan", () => construction()],
+      ["Kembali ke tas", inventory],
+    ],
+  );
+}
+function inventory(warehouse = false) {
+  target = null;
+  openPack({
+    warehouse,
+    state,
+    crops,
+    tools,
+    active: tool,
+    inVillage: player.village,
+    save,
+    salePrice,
+    equip(item) {
+      if (item.seed) {
+        state.seed = item.key;
+        tool = "seed";
+        notice = "";
+        save();
+      } else select(item.id);
+    },
+    book,
+    shortcuts: [
+      ["shop", "Pasar", market],
+      ["water", "Kebunku", farmStatus],
+      ["hammer", "Bengkel", () => construction()],
+      ["date", "Kalender", calendar],
+      ["heart", "Warga", friends],
+    ],
+  });
+}
+function salePrice(name, price) {
+  return Math.round(price * (name === season(state.day).bonus ? 1.25 : 1));
+}
+function market() {
+  const bonus = season(state.day).bonus;
+  const goods = Object.entries(state.bag);
+  const value = ([name, item]) => salePrice(name, item.price) * item.n;
+  const total = goods.reduce((sum, entry) => sum + value(entry), 0);
+  const actions = [];
+  if (total)
+    actions.push([
+      "Jual semua +" + total,
+      () => {
+        state.gold += total;
+        state.bag = {};
+        save();
+        say("Terjual! +" + total + " koin");
+      },
+    ]);
+  const seeds = Object.entries(crops)
+    .filter(([id]) => byId[id].legacy)
+    .map(([id, [name, days, cost]]) => {
+      const index = actions.length;
+      actions.push([
+        "Beli benih " + name + " • " + cost + " koin",
+        () => {
+          if (state.gold < cost) return say("Koin belum cukup");
+          state.gold -= cost;
+          state.stock[id]++;
+          state.seed = id;
+          tool = "seed";
+          save();
+          say("Benih " + name + " dipilih");
+        },
+        `${pic("seed-" + id)}<span>${name}<em>Stok ${state.stock[id]} · ${days} hari</em></span><b>${pic("coin")}${cost}</b>`,
+      ]);
+      return `<i data-action="${index}"></i>`;
+    })
+    .join("");
+  actions.push(
+    ["Peternakan", () => ranch()],
+    ["Benih musim & buah", () => book("Pasar")],
+  );
+  const rows = goods
+    .map(
+      ([name, item]) =>
+        `<div class="sale-row">${pic(produce[name])}<span>${name} × ${item.n}</span><b>${value([name, item])} koin</b></div>`,
+    )
+    .join("");
+  panel(
+    "Pasar Kenanga",
+    `
+ <div class="market-top"><strong>${pic("coin")}${state.gold.toLocaleString("id-ID")}</strong><span>${pic(produce[bonus])}${bonus} +25%</span></div>
+ <div class="trade">
+ <div class="selling"><h3>${pic("bag")} Jual hasil</h3>
+ ${rows || `<div class="empty">${pic("chest")}Belum ada hasil di tas.</div>`}
+ ${total ? '<i data-action="0"></i>' : ""}</div>
+ <div class="buying"><h3>${pic("seed")} Beli benih</h3>${seeds}</div>
+ </div>`,
+    actions,
+    { kind: "market" },
+  );
+}
+function sleep() {
+  panel(
+    "Istirahat",
+    `<div class="rest">${pic("moon")}<div>Tanaman yang disiram akan tumbuh satu tahap. Tenaga pulih saat pagi.</div></div><div class="ribbon">Besok · ${date(state.day + 1)}</div>`,
+    [
+      [
+        "Tidur sampai besok",
+        () => {
+          barnRoom.leave();
+          const built = morning(state);
+          player.effect = null;
+          if (player.village) travel();
+          player.x = home.x - 19;
+          player.y = home.y + 36;
+          save();
+          say(
+            built
+              ? (built === "barn" ? "Kandang" : "Rumah") + " selesai!"
+              : date(state.day) +
+                  " · " +
+                  (state.rain
+                    ? seasonIndex(state.day) === 3
+                      ? "Salju"
+                      : "Hujan"
+                    : "Cerah"),
+          );
+        },
+      ],
+    ],
+  );
+}
+function go(x, y, action, obstacle = -1) {
+  player.effect = null;
+  const waypoints = route(player, x, y, state.plots, obstacle);
+  if (!waypoints) {
+    target = null;
+    return say("Buka jalan dari tepi lahan dulu");
+  }
+  function next() {
+    const point = waypoints.shift();
+    player.left = point.x < player.x;
+    player.back = !!player.village && point.y < player.y;
+    target = { ...point, action: waypoints.length ? next : action };
+  }
+  next();
+}
+function overview() {
+  const left = -321,
+    top = -115;
+  panel(
+    "Peta lahan",
+    `<canvas id="atlas" width="1550" height="1300" aria-label="Peta kebun"></canvas>
+ <p>${state.plots.filter((p) => !p.block).length} dari ${state.plots.length} petak bersih · Ketuk peta untuk berjalan.</p>`,
+    [["Ke ladang", () => go(218, 196)]],
+    { kind: "map" },
+  );
+  const map = $("#atlas"),
+    pen = map.getContext("2d");
+  pen.translate(-left, -top);
+  draw(pen, state, { ...player, focus: -1 }, performance.now() / 1000, null);
+  pen.lineWidth = 7;
+  pen.strokeStyle = "#60283c";
+  pen.beginPath();
+  pen.arc(player.x, player.y - 17, 32, 0, 2 * Math.PI);
+  pen.stroke();
+  pen.strokeStyle = "#fff2a4";
+  pen.lineWidth = 4;
+  pen.stroke();
+  map.onclick = (e) => {
+    const rect = map.getBoundingClientRect();
+    const x = left + ((e.clientX - rect.left) * map.width) / rect.width,
+      y = top + ((e.clientY - rect.top) * map.height) / rect.height;
+    dialog.close();
+    go(
+      clamp(x, farmBounds.left, farmBounds.right),
+      clamp(y, farmBounds.top, farmBounds.bottom),
+    );
+  };
+}
+function menu() {
+  if (player.village)
+    return panel("Desa Kenanga", "Kunjungi warga atau kembali ke kebun.", [
+      ["Kembali ke kebun", travel],
+      ["Peta desa", town.atlas],
+      ["Jadwal warga", town.directory],
+      ["Tas", inventory],
+      ["Tidur", sleep],
+    ]);
+  panel(
+    "Kebun Kenanga",
+    "Buka lahan dari tepinya. Sabit rumput, pecahkan batu dengan palu, dan gunakan kapak untuk kayu dan pohon. Ayun saat jarum di zona hijau. Bidik bagian tengah setiap kali untuk bonus satu kayu. Cangkul tanah kosong, tanam benih, lalu siram setiap hari. Gunakan sabit untuk panen.<p>" +
+      (persistent
+        ? "Tersimpan otomatis di perangkat ini."
+        : "Penyimpanan lokal tidak tersedia.") +
+      '</p><a href="klasik.html">Mainkan Konterku klasik</a>',
+    [
+      ["Peta lahan", overview],
+      ["Ke kandang", () => visitSite("barn", () => ranch())],
+      ["Ke kolam", () => go(378, 300)],
+      ["Lahan depan rumah", () => go(153, 287)],
+      ["Rumah", () => go(home.x - 19, home.y + 36)],
+      ["Kebun apel", () => go(-211, 183)],
+      ["Tas & milikku", inventory],
+      ["Tidur", sleep],
+      ["Buku kebun", () => book()],
+      ...(state.sites?.shed != null
+        ? [["Ke gudang", () => visitSite("shed", () => inventory(true))]]
+        : []),
+    ],
+    {
+      kind: "directory",
+      icons: [
+        "leaf",
+        "hen",
+        "rod",
+        "hoe",
+        "house",
+        "leaf",
+        "bag",
+        "moon",
+        "leaf",
+        "chest",
+      ],
+    },
+  );
+}
+$("#day").onclick = sleep;
+$("#menu").onclick = menu;
+$("#book").onclick = () => book();
+$("#money").onclick = market;
+function select(id) {
+  target = null;
+  notice = "";
+  if (id === "bag") return inventory();
+  if (id === "seed") {
+    const options = Object.entries(crops).filter(
+      ([k]) => byId[k].legacy || state.stock[k] > 0,
+    );
+    return panel(
+      "Pilih benih",
+      "Stok • Lama tumbuh • Harga jual",
+      [
+        ...options.map(([k, [name, days, , price]]) => [
+          name +
+            " × " +
+            state.stock[k] +
+            " • " +
+            days +
+            " hari • " +
+            salePrice(name, price) +
+            " koin",
+          () => {
+            tool = id;
+            state.seed = k;
+            save();
+          },
+        ]),
+        ["Toko benih & bibit", () => book("Pasar")],
+      ],
+      { icons: [...options.map(([k]) => seedFor(byId[k]).id), "shop"] },
+    );
+  }
+  tool = id;
+  hud();
+}
+for (const [i, [id, label]] of Object.entries(tools).entries()) {
+  const b = document.createElement("button");
+  b.id = id;
+  b.title = label;
+  b.setAttribute("aria-label", label);
+  b.innerHTML = "<small>" + (i + 1) + "</small><canvas></canvas>";
+  icon(b.querySelector("canvas"), id);
+  b.onclick = () => select(id);
+  $("nav").append(b);
+}
+paintUI(document.body);
+portrait($("#avatar"));
+icon($("#money canvas"), "coin");
+icon($("#energy canvas"), "bolt");
+hud();
+const line = fishingGame(state, save);
+const axe = choppingGame(state, save);
+const trek = explorer(state, {
+  axe,
+  line,
+  save,
+  book,
+  stop() {
+    target = null;
+    if (player.village) travel();
+  },
+});
+$("#explore").onclick = () => {
+  target = null;
+  trek.mainMap();
+};
+function collect(name, price, amount = 1) {
+  state.bag[name] ??= { n: 0, price };
+  state.bag[name].n += amount;
+  return (
+    "+" +
+    amount +
+    " " +
+    name +
+    " • " +
+    salePrice(name, price) * amount +
+    " koin di pasar"
+  );
+}
+function work(action, index) {
+  if (!state.energy) return sleep();
+  const previous = index === undefined ? null : { ...state.plots[index] };
+  const result = action();
+  if (!result) return;
+  state.energy--;
+  const start = performance.now() / 1000;
+  if (previous) {
+    const [x, y] = position(index);
+    player.effect = {
+      x: x + 13,
+      y: y + 13,
+      index,
+      previous,
+      start,
+      tool,
+      item: tool === "cut" ? previous.crop : undefined,
+    };
+  }
+  state.hour += 0.5;
+  save();
+  say(result);
+}
+function farm(i) {
+  const p = state.plots[i];
+  if (p.block) {
+    const [name, required, resource, count] = blocks[p.block];
+    if (tool !== required) return say(name + " • Gunakan " + tools[required]);
+    if (p.block === "t") {
+      axe.begin(
+        treeSize(variant(i)),
+        () => {
+          delete p.block;
+        },
+        say,
+      );
+      return;
+    }
+    state.materials[resource] += count;
+    if (p.block === "g") state.hay++;
+    delete p.block;
+    return (
+      "+" +
+      count +
+      " " +
+      resource +
+      (resource === "Serat" ? " • +1 Jerami" : " • Bisa dicangkul")
+    );
+  }
+  if (p.crop && byId[p.crop].tree) {
+    if (tool === "axe") {
+      panel(
+        "Tebang pohon?",
+        byId[p.crop].name + " akan hilang dari petak ini.",
+        [
+          [
+            "Tebang",
+            () =>
+              axe.begin(
+                fruitSize(state.day, p.planted),
+                () => {
+                  state.plots[i] = { wet: state.irrigation || state.rain };
+                },
+                say,
+                byId[p.crop],
+              ),
+          ],
+          ["Batal", () => {}],
+        ],
+      );
+      return;
+    }
+    const x = byId[p.crop];
+    if (tool === "cut" && treeReady(state, p)) {
+      p.picked = state.day;
+      return collect(x.name, x.sell);
+    }
+    return say(
+      treeReady(state, p)
+        ? "Gunakan sabit untuk memetik"
+        : x.name + " · " + x.season + " · Hari 1, 4, 7",
+    );
+  }
+  if (tool === "cut" && p.crop && p.age >= p.days) {
+    const [name, , , price] = crops[p.crop];
+    if (byId[p.crop].repeat) {
+      p.age = 0;
+      p.days = byId[p.crop].repeat;
+    } else state.plots[i] = { wet: state.rain || state.irrigation };
+    return collect(name, price);
+  }
+  if (!p.tilled) {
+    if (tool !== "hoe") return say("Cangkul tanah ini dulu");
+    p.tilled = true;
+    return "Tanah siap ditanami";
+  }
+  if (!p.crop) {
+    if (tool !== "seed") return say("Pilih benih di bilah alat");
+    if (!state.stock[state.seed]) return say("Beli benih lewat tas");
+    const error = plantError(state, byId[state.seed]);
+    if (error) return say(error);
+    if (byId[state.seed].tree) p.planted = state.day;
+    state.stock[state.seed]--;
+    p.crop = state.seed;
+    p.days = crops[p.crop][1];
+    p.age = 0;
+    return p.wet ? "Benih sudah tersiram" : "Benih ditanam • Siram sekarang";
+  }
+  if (p.age >= p.days) return say("Siap dipanen dengan sabit");
+  if (tool === "water" && !p.wet) {
+    p.wet = true;
+    return "Tersiram • Tumbuh besok";
+  }
+  say(
+    crops[p.crop][0] +
+      " • " +
+      (p.days - p.age) +
+      " hari • " +
+      (p.wet ? "Tersiram" : "Perlu air"),
+  );
+}
+function targetPlot(x, y) {
+  const tile = fieldIndex(x, y);
+  if (
+    !state.plots[tile]?.fixture &&
+    tool === "axe" &&
+    !["t", "l"].includes(state.plots[tile]?.block)
+  ) {
+    // The tree crown extends into the row above its trunk.
+    const below = fieldIndex(x, y + 26);
+    if (state.plots[below]?.block === "t") return below;
+  }
+  return tile;
+}
+function interact(x, y) {
+  const bounds = player.village ? villageBounds : farmBounds;
+  if (player.village) return town.interact(x, y);
+  if (
+    Math.abs(x - forestSign.x) < 32 &&
+    y >= forestSign.y - 34 &&
+    y <= forestSign.y + 3
+  )
+    return go(forestSign.x + 23, forestSign.y + 10, trek.toForest);
+  const apple = apples.find(
+    ([a, b]) => Math.abs(x - a) < 24 && y > b - 64 && y < b + 6,
+  );
+  if (apple)
+    return go(apple[0] + 3, apple[1] + 15, () => {
+      if (state.appleDay === state.day) return say("Apel matang lagi besok");
+      const amount = Math.min(4, capacity(state) - state.energy);
+      if (!amount) return say("Tenaga masih penuh");
+      state.appleDay = state.day;
+      state.energy += amount;
+      save();
+      say("Apel segar • +" + amount + " tenaga");
+    });
+  const fixture = state.plots[fieldIndex(x, y)]?.fixture;
+  if (fixture === "shed") return visitSite("shed", () => inventory(true));
+  if (fixture === "barn") {
+    if (!state.barn) return say("Kandang selesai besok pagi");
+    return visitSite("barn", () => (state.barn ? barnRoom.show() : ranch()));
+  }
+  if (fixture === "gate" || fixture === "path") return go(x, y);
+  if (fixture) return say("Bangun · Tata lahan untuk membongkar");
+  const index = targetPlot(x, y);
+  if (index !== -1) {
+    const [px, py] = position(index);
+    const stand = () => {
+      if (state.fertilize) {
+        const previous = { ...state.plots[index] };
+        if (fertilize(state, state.plots[index])) {
+          player.effect = {
+            x: px + 13,
+            y: py + 13,
+            index,
+            previous,
+            start: performance.now() / 1000,
+            tool: "seed",
+          };
+          save();
+          say("Dipupuk · basah satu hari lagi");
+        } else say("Pilih tanah gembur atau batalkan lewat buku");
+        return;
+      }
+      work(() => farm(index), index);
+    };
+    // Sisakan jarak agar hasil kerja terlihat saat petani menghadap petak.
+    const dir = player.x < px + 13 ? -1 : 1;
+    if (state.plots[index].block) {
+      // Step beside a nearby obstacle if there is an open approach on this side.
+      const x = px + 13 + dir * 25;
+      if (
+        Math.hypot(player.x - x, player.y - py - 16) < 40 &&
+        player.x * dir >= (px + 13) * dir + 14 &&
+        !blocked(x, py + 16, false, state.plots) &&
+        !blocked(x, player.y, false, state.plots)
+      )
+        return go(x, py + 16, stand);
+      return go(px + 13, py + 13, stand, index);
+    }
+    if (!state.plots[index].tilled && tool !== "hoe")
+      return go(
+        px + 13,
+        py + 13,
+        tool === "seed" ? () => say("Cangkul tanah ini dulu") : undefined,
+      );
+    for (const side of [dir, -dir]) {
+      const x = px + 13 + side * 25;
+      if (!blocked(x, py + 16, false, state.plots))
+        return go(x, py + 16, stand);
+    }
+    return go(px + 13 + dir * 11, py + 8, stand);
+  }
+  if (houseAt(x, y, false)) return go(home.x - 19, home.y + 36, sleep);
+  if (inPen(x, y)) {
+    return visitSite("barn", () => (state.barn ? barnRoom.show() : ranch()));
+  }
+  if (inPond(x, y) || (x >= 340 && x < 405 && Math.abs(y - 300) < 15)) {
+    const south = y > 700;
+    return go(south ? 772 : 381, south ? 868 : 300, () => {
+      if (tool !== "rod") return say("Pilih pancing lalu ketuk kolam");
+      if (!state.energy) return sleep();
+      line.begin(
+        player,
+        { x: player.x + 51, y: player.y + 19 },
+        byId.fish,
+        say,
+      );
+    });
+  }
+  go(clamp(x, bounds.left, bounds.right), clamp(y, bounds.top, bounds.bottom));
+}
+function clamp(n, min, max) {
+  return Math.max(min, Math.min(max, n));
+}
+let cx, cy;
+world.onpointermove = (e) => {
+  if (layout.active) return;
+  const x = cx + (e.clientX * world.width) / world.clientWidth,
+    y = cy + (e.clientY * world.height) / world.clientHeight;
+  player.focus = targetPlot(x, y);
+};
+world.onpointerleave = () => (player.focus = -1);
+world.onpointerdown = (e) =>
+  !layout.active &&
+  interact(
+    cx + (e.clientX * world.width) / world.clientWidth,
+    cy + (e.clientY * world.height) / world.clientHeight,
+  );
+window.onkeydown = (e) => {
+  if (axe.active) return;
+  if (line.active) return line.keys(e);
+  if (dialog.open || $("#pack").open || $("#journal")?.open) return;
+  if (trek.panelOpen) return;
+  if (trek.active) return trek.keys(e);
+  if (barnRoom.active) return barnRoom.keys(e);
+  if (layout.active) return layout.key(e);
+  if (player.village && town.keys(e)) return;
+  if (e.key.toLowerCase() === "j") return $("#explore").click();
+  if (e.key.toLowerCase() === "b") return book();
+  if (!player.village && e.key.toLowerCase() === "m") return overview();
+  if (e.key.toLowerCase() === "i") return inventory();
+  const direction = {
+    w: [0, -1],
+    a: [-1, 0],
+    s: [0, 1],
+    d: [1, 0],
+    ArrowUp: [0, -1],
+    ArrowDown: [0, 1],
+    ArrowLeft: [-1, 0],
+    ArrowRight: [1, 0],
+  }[e.key];
+  if (direction) {
+    e.preventDefault();
+    if (e.repeat && target) return;
+    const x = player.x + 18 * direction[0],
+      y = player.y + 18 * direction[1];
+    if (!player.village && state.plots[fieldIndex(x, y)]?.block)
+      return interact(x, y);
+    if (
+      player.room
+        ? !roomBlocked(player.room, x, y)
+        : !blocked(x, y, player.village, state.plots)
+    )
+      go(x, y);
+    return;
+  }
+  if (!player.village && /^[1-8]$/.test(e.key))
+    select(Object.keys(tools)[Number(e.key) - 1]);
+  if (e.key === "Enter") {
+    e.preventDefault();
+    interact(player.x, player.y);
+  }
+};
+function resize() {
+  if (player.room) {
+    const scale = Math.max(
+      Math.min(innerWidth / 430, innerHeight / 397),
+      innerHeight / 560,
+    );
+    world.width = Math.round(innerWidth / scale);
+    world.height = Math.round(innerHeight / scale);
+    return;
+  }
+  const scale = Math.max(
+    innerHeight / 600,
+    innerWidth / 840,
+    Math.min(
+      innerWidth / 245,
+      Math.max(innerWidth / 690, innerHeight / 410),
+      innerHeight / 300,
+    ),
+  );
+  world.width = Math.round(innerWidth / scale);
+  world.height = Math.round(innerHeight / scale);
+}
+window.onresize = resize;
+resize();
+let prev = 0;
+function frame(ms) {
+  axe.frame(ms);
+  line.frame(ms);
+  const step = Math.min(16, (ms - prev) * (player.village ? 0.32 : 0.21));
+  prev = ms;
+  if (trek.active) {
+    trek.frame(ms);
+    requestAnimationFrame(frame);
+    return;
+  }
+  if (player.village) town.step(ms, !!target);
+  if (target) {
+    const dx = target.x - player.x,
+      dy = target.y - player.y,
+      d = Math.hypot(dx, dy);
+    if (d <= step) {
+      const done = target;
+      player.x = done.x;
+      player.y = done.y;
+      target = null;
+      done.action?.();
+    } else {
+      player.x += (step * dx) / d;
+      player.y += (step * dy) / d;
+    }
+  }
+  if (barnRoom.active) {
+    barnRoom.frame(ms);
+    requestAnimationFrame(frame);
+    return;
+  }
+  if (player.room) {
+    [cx, cy] = town.inside(ctx, target);
+    if (player.changedAt) reveal(ctx, ms / 1000 - player.changedAt);
+    requestAnimationFrame(frame);
+    return;
+  }
+  const w = world.width,
+    h = world.height;
+  // Keep the yard steady during close interactions, then track the farmer.
+  const centerX = player.village ? 240 : spawn.x;
+  const centerY = player.village ? 175 : 198;
+  const pan = (offset, radius) => offset - clamp(offset, -radius, radius);
+  if (layout.active) {
+    layout.camera.x = clamp(layout.camera.x, 0, 1110);
+    layout.camera.y = clamp(layout.camera.y, 36, 1100);
+  }
+  let viewX = layout.active
+    ? layout.camera.x
+    : centerX + pan(player.x - centerX, Math.min(48, w * 0.09));
+  let viewY = layout.active
+    ? layout.camera.y
+    : centerY + pan(player.y - centerY - 40, Math.min(42, h * 0.1));
+  if (line.active) {
+    viewX = player.x + 22;
+    viewY = player.y + 12;
+  }
+  const bounds = player.village ? villageBounds : farmBounds;
+  if (!player.village && !layout.active && state.barn && !state.compactBarn) {
+    // Ease the camera up to show the roof and both rows at the entrance.
+    const door =
+      state.sites?.barn != null
+        ? doorway("barn", state.sites.barn, state)
+        : { x: 466, y: 166 };
+    const near = clamp(
+      1 - Math.hypot(player.x - door.x, player.y - door.y) / 105,
+      0,
+      1,
+    );
+    viewX += (door.x - viewX) * near;
+    viewY += (door.y - Math.min(82, h * 0.18) - viewY) * near;
+  }
+  cx = Math.round(
+    clamp(viewX - w / 2, bounds.left - w * 0.23, bounds.right - w * 0.77),
+  );
+  cy = Math.round(
+    clamp(viewY - h / 2, bounds.top - h * 0.31, bounds.bottom - h * 0.65),
+  );
+  ctx.setTransform(1, 0, 0, 1, -cx, -cy);
+  draw(ctx, state, player, ms / 1000, target, layout.plan);
+  if (layout.active) blueprint(ctx, state, layout.plan);
+  if (player.village && player.changedAt)
+    reveal(ctx, ms / 1000 - player.changedAt);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);

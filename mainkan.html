@@ -1,897 +1,98 @@
 <!doctype html>
 <html lang="id">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#162B25">
-  <title>Konterku</title>
-  <link rel="icon" href="assets/branding/favicon-32.png" type="image/png">
-  <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="mainkan.css">
-  <link rel="stylesheet" href="konter.css">
-  <link rel="stylesheet" href="hadiah.css">
-  <link rel="stylesheet" href="misi.css">
-  <link rel="stylesheet" href="adegan-warga.css">
-  <link rel="stylesheet" href="pesan.css">
-  <link rel="stylesheet" href="desa.css">
-  <script src="kontrol-jalan.js" defer></script>
-  <script src="sprites.js" defer></script>
-  <script src="side-environment.js" defer></script>
-  <script src="kehidupan.js" defer></script>
-  <script src="usaha.js" defer></script>
-  <script src="waktu.js" defer></script>
-  <script src="samping.js" defer></script>
-  <script src="warga-data.js" defer></script>
-  <script src="warga-kepribadian.js" defer></script>
-  <script src="relasi-warga.js" defer></script>
-  <script src="kisah-cinta.js" defer></script>
-  <script src="romansa.js" defer></script>
-  <script src="rafi.js" defer></script>
-  <script src="bunga-rafi.js" defer></script>
-  <script src="momen-warga.js" defer></script>
-  <script src="sapaan.js" defer></script>
-  <script src="kontak.js" defer></script>
-  <script src="rutinitas.js" defer></script>
-  <script src="warga.js" defer></script>
-  <script src="adegan-warga.js" defer></script>
-  <script src="simpanan.js" defer></script>
-  <script src="mainkan.js" defer></script>
-  <script src="katalog-rak.js" defer></script>
-  <script src="pelanggan.js" defer></script>
-  <script src="rak.js" defer></script>
-  <script src="giliran-konter.js" defer></script>
-  <script src="konter-mandiri.js" defer></script>
-  <script src="janji.js" defer></script>
-  <script src="pesan.js" defer></script>
-  <script src="obrolan-konter.js" defer></script>
-  <script src="layanan.js" defer></script>
-  <script src="konter.js" defer></script>
-  <script src="lampion.js" defer></script>
-  <script src="hadiah.js" defer></script>
-  <script src="misi.js" defer></script>
-  <script src="belajar.js" defer></script>
-  <script src="kegiatan.js" defer></script>
-  <script src="singgah.js" defer></script>
-  <script src="desa.js" defer></script>
-  <script src="kalender.js" defer></script>
-  <script src="harian.js" defer></script>
-  <script src="suasana.js" defer></script>
-  <script src="uji-coba.js" defer></script>
-</head>
-<body class="play-page">
-  <div hidden>
-    <img id="lantern-sprite" src="assets/cerita/lampion.webp" alt="">
-    <img data-art="alya-poses" src="assets/alya-poses.webp" alt="">
-    <img data-art="alya-langkah" src="assets/alya-langkah.webp" alt="">
-    <img data-art="arga-poses" src="assets/arga-poses.webp" alt="">
-    <img data-art="arga-langkah" src="assets/arga-langkah.webp" alt="">
-    <img data-art="alya-transisi" src="assets/alya-transisi.webp" alt="">
-    <img data-art="arga-transisi" src="assets/arga-transisi.webp" alt="">
-    <img data-art="alya-tumpuan" src="assets/alya-tumpuan.webp" alt="">
-    <img data-art="arga-tumpuan" src="assets/arga-tumpuan.webp" alt="">
-  </div>
-  <section class="splash-screen" id="splash-screen" aria-label="Pembuka Konterku">
-    <button type="button" id="skip-splash" aria-label="Lanjut ke beranda">
-      <img src="assets/branding/ikon-192.png" width="192" height="192" alt="Ikon aplikasi Konterku">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Kebun Kenanga</title>
+  <link rel="stylesheet" href="kebun.css" />
+  <link rel="stylesheet" href="tas.css" />
+  <link rel="stylesheet" href="buku.css" />
+  <link rel="stylesheet" href="jelajah.css" />
+  <link rel="stylesheet" href="dusun.css" />
+  <canvas
+    id="world"
+    aria-label="Kebun Kenanga. Ketuk tujuan atau gunakan tombol arah."
+  ></canvas>
+  <header class="wood">
+    <canvas id="avatar" aria-label="Petani"></canvas>
+    <div class="readouts">
+      <button id="day" title="Istirahat"><canvas></canvas><span></span></button>
+      <div id="energy">
+        <canvas></canvas>
+        <div class="gauge" role="meter" aria-label="Stamina" aria-valuemin="0">
+          <div></div>
+        </div>
+        <span></span>
+      </div>
+    </div>
+  </header>
+  <aside>
+    <button id="money" class="wood" title="Buka pasar">
+      <canvas></canvas><span></span><canvas data-pic="shop"></canvas>
     </button>
-  </section>
-
-  <section class="title-screen" id="title-screen" aria-label="Konterku" hidden>
-    <img class="title-art" src="assets/gang.webp" alt="">
-    <div class="title-content">
-      <section id="home-menu" aria-label="Beranda">
-        <div class="title-cast" aria-hidden="true">
-          <span class="title-arga"><img src="assets/warga/potret/77.webp" alt=""></span>
-          <span class="title-alya"><img src="assets/warga/potret/78.webp" alt=""></span>
+    <button id="menu" class="wood" aria-label="Menu"><i></i></button>
+  </aside>
+  <div class="links wood">
+    <button id="calendar">
+      <canvas data-pic="date"></canvas><span></span>
+    </button>
+    <button id="travel">
+      <canvas data-pic="house"></canvas><span>Desa</span>
+    </button>
+    <button id="build"><canvas data-pic="hammer"></canvas>Bangun</button>
+  </div>
+  <footer>
+    <output aria-live="polite"></output>
+    <nav class="wood" aria-label="Peralatan"></nav>
+    <div id="villagers" class="wood" hidden></div>
+  </footer>
+  <button class="wood" id="book" aria-label="Buku kebun" title="Buku kebun (B)"><canvas data-pic="journal"></canvas>Buku</button>
+  <button class="wood" id="explore" title="Jelajah (J)"><canvas data-pic="leaf"></canvas>Jelajah</button>
+  <dialog id="menu-panel" aria-labelledby="window-title">
+    <div class="board">
+      <div class="plaque">
+        <canvas data-pic="leaf"></canvas>
+        <h2 id="window-title"></h2>
+        <canvas data-pic="leaf"></canvas>
+      </div>
+      <button class="cross" id="close" aria-label="Tutup">✕</button>
+      <section></section>
+    </div>
+  </dialog>
+  <dialog id="pack" aria-labelledby="pack-title">
+    <div class="board">
+      <div class="plaque">
+        <canvas data-art="leaf"></canvas>
+        <h2 id="pack-title">Inventaris</h2>
+        <canvas data-art="leaf"></canvas>
+      </div>
+      <button class="cross" aria-label="Tutup tas">✕</button>
+      <div class="pack-body">
+        <div class="farmer-panel">
+          <canvas class="portrait" aria-label="Petani"></canvas>
+          <div class="stats">
+            <div class="stamina">
+              <canvas data-art="bolt"></canvas><span></span>
+            </div>
+            <div class="gauge"><div></div></div>
+            <div class="purse">
+              <canvas data-art="coin"></canvas><span></span>
+            </div>
+          </div>
         </div>
-        <div class="title-light" aria-hidden="true"></div>
-        <div class="title-lockup">
-          <h1 id="game-title"><img src="assets/branding/logo-konterku.png" alt="Konterku"></h1>
-          <p class="title-subtitle">Kisah di Desa Kenanga</p>
-          <button type="button" class="primary home-play" id="open-saves">
-            <svg aria-hidden="true" width="18" height="20" viewBox="0 0 18 20" fill="currentColor"><path d="M2 3Q2 0 5 2L16 9Q18 10 16 11L5 18Q2 20 2 17Z"/></svg>
-            Mulai
-          </button>
-        </div>
-        <button class="game-version" type="button" id="game-version" aria-haspopup="dialog">Versi 0.1.4</button>
-      </section>
-      <section id="save-menu" aria-labelledby="save-title" hidden>
-        <h2 id="save-title" tabindex="-1">Pilih simpanan</h2>
-        <div class="save-slots">
-          <div class="slot-entry">
-            <button type="button" class="save-slot" data-slot="1">
-              <span class="slot-title">Slot 1</span>
-              <span class="slot-portrait" hidden><img alt=""></span>
-              <strong class="slot-name">Kosong</strong>
-              <span class="slot-progress" hidden></span>
-              <span class="slot-action">Permainan baru</span>
+        <div class="pockets">
+          <div class="switches">
+            <button data-mode="bag"><canvas data-art="bag"></canvas>Tas</button>
+            <button data-mode="chest">
+              <canvas data-art="chest"></canvas>Peti
             </button>
-            <button type="button" class="erase-slot" aria-label="Hapus simpanan Slot 1" aria-haspopup="dialog" hidden>
-              <svg aria-hidden="true" width="16" height="18" viewBox="0 0 16 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round">
-                <path d="M1 4h14M5 4V1.5h6V4M3 4l1 12h8l1-12M6.5 7v6M9.5 7v6"/>
-              </svg>Hapus
-            </button>
+            <span class="filled"></span>
           </div>
-          <div class="slot-entry">
-            <button type="button" class="save-slot" data-slot="2">
-              <span class="slot-title">Slot 2</span>
-              <span class="slot-portrait" hidden><img alt=""></span>
-              <strong class="slot-name">Kosong</strong>
-              <span class="slot-progress" hidden></span>
-              <span class="slot-action">Permainan baru</span>
-            </button>
-            <button type="button" class="erase-slot" aria-label="Hapus simpanan Slot 2" aria-haspopup="dialog" hidden>
-              <svg aria-hidden="true" width="16" height="18" viewBox="0 0 16 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round">
-                <path d="M1 4h14M5 4V1.5h6V4M3 4l1 12h8l1-12M6.5 7v6M9.5 7v6"/>
-              </svg>Hapus
-            </button>
-          </div>
-        </div>
-        <p id="slot-status" role="status"></p>
-        <button type="button" class="menu-back" id="back-to-home">Kembali ke beranda</button>
-      </section>
-      <section id="new-game-menu" aria-labelledby="character-title" hidden>
-        <h2 id="character-title" tabindex="-1">Pilih karakter</h2>
-        <div class="character-picker" role="group" aria-label="Pilih karakter">
-          <button type="button" data-character="alya" aria-pressed="true">
-            <span class="selection-portrait"><img src="assets/warga/potret/78.webp" alt=""></span><strong>Alya</strong>
-            <span class="character-trait">Teliti dan suka menyimak cerita warga.</span>
-          </button>
-          <button type="button" data-character="arga" aria-pressed="false">
-            <span class="selection-portrait"><img src="assets/warga/potret/77.webp" alt=""></span><strong>Arga</strong>
-            <span class="character-trait">Praktis dan suka turun tangan.</span>
-          </button>
-        </div>
-        <button type="button" class="primary" id="start" disabled>Mulai permainan</button>
-        <button type="button" class="menu-back" id="back-to-saves">Kembali ke simpanan</button>
-      </section>
-      <p id="load-status" role="status">Memuat lingkungan…</p>
-    </div>
-  </section>
-
-  <dialog id="trial-menu" aria-labelledby="trial-title" aria-describedby="trial-note">
-    <form id="trial-form">
-      <header>
-        <h2 id="trial-title">Uji coba</h2>
-        <p id="trial-note">Setiap adegan dimulai dari awal. Slot 1 dan 2 tetap aman.</p>
-      </header>
-      <fieldset>
-        <legend class="visually-hidden">Karakter</legend>
-        <label><input type="radio" name="hero" value="alya" checked><span class="selection-portrait"><img src="assets/warga/potret/78.webp" alt=""></span>Alya</label>
-        <label><input type="radio" name="hero" value="arga"><span class="selection-portrait"><img src="assets/warga/potret/77.webp" alt=""></span>Arga</label>
-      </fieldset>
-      <label>Adegan<select id="trial-scene" autofocus></select></label>
-      <label hidden>Bersama<select id="trial-person"></select></label>
-      <label>Lokasi<select id="trial-place"></select></label>
-      <div class="trial-clock">
-        <label>Hari ke<input id="trial-day" type="number" inputmode="numeric" min="1" max="360" value="1" required></label>
-        <label>Jam<input id="trial-time" type="time" min="06:30" max="23:00" value="08:00" required></label>
-      </div>
-      <p id="trial-preview" role="status"></p>
-      <footer>
-        <button type="button" id="trial-cancel">Batal</button>
-        <button type="submit" class="primary" id="trial-start" disabled>Masuk adegan</button>
-      </footer>
-    </form>
-  </dialog>
-
-  <dialog id="erase-dialog" aria-labelledby="erase-title" aria-describedby="erase-description">
-    <h2 id="erase-title"></h2>
-    <p id="erase-description"><span id="erase-summary"></span>Progres di slot ini akan dihapus permanen dari browser ini. Tindakan ini tidak bisa dibatalkan.</p>
-    <form method="dialog">
-      <button type="submit" autofocus>Batal</button>
-      <button type="button" id="confirm-erase">Hapus simpanan</button>
-    </form>
-  </dialog>
-
-  <main id="game-screen" class="game-screen" hidden>
-    <section class="game-view" aria-label="Jelajah Komplek">
-      <div class="game-viewport">
-        <canvas id="world" width="960" height="540" tabindex="-1" aria-label="Area jalan tampak samping"></canvas>
-        <span id="passing-greeting" hidden></span>
-        <button id="resident-action" type="button" aria-keyshortcuts="Q" aria-haspopup="dialog" hidden><img class="ui-icon" src="assets/ui/icons/24/dialog.png" alt=""><kbd>Q</kbd><span>Sapa warga</span></button>
-        <output id="village-note" hidden></output>
-        <canvas id="village-film" width="960" height="540" hidden aria-label="Film pendek di bioskop"></canvas>
-        <header class="game-hud">
-          <div class="game-location">
-            <img class="location-icon" src="assets/ui/icons/48/peta.png" alt="">
-            <div class="location-copy">
-              <span id="scene-name" aria-live="polite">Gang Konter</span>
-              <div class="scene-day"><span id="game-day" data-game-day role="status">Hari 1</span><time id="resident-clock" data-game-time>06:30</time></div>
-              <button id="life-glance" type="button" aria-haspopup="dialog" aria-label="Kondisi pemain dan tas"></button>
-              <span id="scene-intro" class="visually-hidden"></span>
-            </div>
-          </div>
-          <nav class="game-top-actions" aria-label="Menu jelajah">
-            <button class="hud-button" data-messages type="button" aria-haspopup="dialog" aria-keyshortcuts="M" aria-label="Pesan" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="m3 7 9 6 9-6"/></svg></button>
-            <button id="open-journal" class="hud-button" type="button" aria-haspopup="dialog" aria-keyshortcuts="J" aria-label="Jurnal Misi" title="Jurnal Misi"><img class="ui-icon" src="assets/ui/icons/48/struk.png" alt=""></button>
-            <button id="open-gift-bag" class="hud-button" type="button" aria-haspopup="dialog" aria-keyshortcuts="B" aria-label="Tas" title="Tas"><img class="ui-icon" src="assets/ui/icons/48/tas.png" alt=""><span id="gift-bag-count" hidden></span></button>
-            <button id="open-map" class="hud-button" type="button" aria-haspopup="dialog" aria-label="Peta" title="Peta"><img class="ui-icon" src="assets/ui/icons/48/peta.png" alt=""></button>
-            <button id="pause" class="hud-button" type="button" aria-haspopup="dialog" aria-label="Jeda" aria-keyshortcuts="Escape" title="Jeda"><img class="ui-icon" src="assets/ui/icons/48/jeda.png" alt=""></button>
-          </nav>
-          <div class="mission-tracker" id="mission-tracker" role="status" hidden>
-            <strong id="tracked-mission-name"></strong>
-            <span id="tracked-mission-step"></span>
-          </div>
-        </header>
-        <div class="game-actions">
-          <button id="story-action" class="hud-button portal-button icon-label" type="button" aria-keyshortcuts="G" hidden><img class="ui-icon" src="assets/ui/icons/24/dialog.png" alt=""> <kbd>G</kbd> <span>Pasang lampion</span></button>
-          <button id="counter-entry" class="hud-button portal-button" type="button" aria-keyshortcuts="F" hidden><img class="ui-icon" src="assets/ui/icons/24/konter.png" alt=""> <kbd>F</kbd> <span>Jaga konter</span></button>
-          <button id="shortcut" class="hud-button portal-button" type="button" aria-keyshortcuts="E" hidden>
-            <img class="ui-icon" src="assets/ui/icons/24/keluar.png" alt=""> <kbd>E</kbd> <span>Lewat gang pintas</span>
-          </button>
+          <div class="grids"></div>
         </div>
       </div>
-      <div class="game-controls">
-        <div class="game-player">
-          <span class="hud-face" aria-hidden="true">
-            <img id="hud-portrait" src="assets/warga/potret/78.webp" data-alternate="assets/warga/potret/77.webp" alt="">
-          </span>
-          <strong id="player-name" class="visually-hidden">Alya</strong>
-          <span id="movement" class="visually-hidden">Memuat adegan…</span>
-        </div>
-        <div class="walk-buttons" role="group" aria-label="Kontrol jalan">
-          <button class="hud-button walk-button" type="button" data-move="left" aria-label="Jalan ke kiri">
-            <img class="ui-icon" src="assets/ui/icons/24/panah-kiri.png" draggable="false" alt=""><small data-destination></small>
-          </button>
-          <button class="hud-button walk-button" type="button" data-move="right" aria-label="Jalan ke kanan">
-            <small data-destination></small><img class="ui-icon" src="assets/ui/icons/24/panah-kanan.png" draggable="false" alt="">
-          </button>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <section id="counter-screen" class="counter-screen" aria-labelledby="counter-title" hidden>
-    <div class="counter-view">
-      <div class="counter-scene">
-        <img class="counter-art" src="assets/konter/interior.webp" alt="">
-        <canvas id="counter-street" width="960" height="540" aria-hidden="true"></canvas>
-        <div id="counter-friend" hidden aria-hidden="true"><img src="assets/warga/potret/17.webp" alt=""></div>
-        <div class="customer-portrait" aria-hidden="true" hidden>
-          <img class="customer-idle" src="assets/warga/potret/24.webp" alt="">
-          <canvas id="customer-walk" width="656" height="1199" hidden></canvas>
-          <img id="customer-walk-sheet" src="assets/konter/nara-jalan.webp" alt="" hidden>
-        </div>
-        <img class="counter-display" src="assets/konter/etalase.webp" alt="">
-        <div class="counter-objects" id="counter-objects" role="group" aria-label="Benda di konter">
-          <button class="counter-object" type="button" data-object="phone" aria-haspopup="dialog" aria-controls="agent-phone">
-            <img src="assets/konter/kasir/hp-agen-depan.png" alt="" draggable="false">
-            <span>HP agen</span>
-          </button>
-          <div class="counter-handoff" aria-hidden="true">
-            <img src="assets/konter/kasir/alas-serah-terima.png" alt="" class="handoff-mat">
-            <div id="handoff-item" hidden></div>
-          </div>
-          <div class="counter-printer" aria-hidden="true">
-            <img src="assets/konter/kasir/printer.png" alt="">
-            <img class="printed-paper" src="assets/konter/kasir/kertas-struk.png" alt="">
-          </div>
-        </div>
-      </div>
-      <header class="counter-header">
-        <div class="counter-heading">
-          <h2 id="counter-title" tabindex="-1">Jaga Konter</h2>
-          <p class="counter-time"><span data-game-day>Hari 1</span> · <time data-game-time>06:30</time></p>
-          <span id="counter-queue" class="counter-queue" role="status"></span>
-        </div>
-        <dl class="counter-balances">
-          <div><dt class="icon-label"><img class="ui-icon" src="assets/ui/icons/24/kas.png" alt=""> Kas</dt><dd id="counter-cash"></dd></div>
-          <div><dt class="icon-label"><img class="ui-icon" src="assets/ui/icons/24/saldo-agen.png" alt=""> Saldo agen</dt><dd id="counter-float"></dd></div>
-        </dl>
-        <nav class="counter-quick" aria-label="Info konter">
-          <button class="hud-button" data-messages type="button" aria-haspopup="dialog" aria-keyshortcuts="M" aria-label="Pesan" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="m3 7 9 6 9-6"/></svg></button>
-          <button id="counter-journal" class="hud-button" type="button" aria-haspopup="dialog" aria-keyshortcuts="J" aria-label="Jurnal Misi" title="Jurnal Misi"><img class="ui-icon" src="assets/ui/icons/48/struk.png" alt=""></button>
-          <button class="hud-button" id="nara-profile" type="button" aria-haspopup="dialog" aria-label="Profil Nara" title="Profil Nara" hidden><img class="ui-icon" src="assets/ui/icons/48/dialog.png" alt=""></button>
-        </nav>
-      </header>
-      <div class="counter-customer">
-        <div class="customer-message" hidden>
-          <strong id="customer-name"></strong>
-          <p id="customer-line" aria-live="polite" tabindex="-1"></p>
-          <div id="counter-rafi-answers" class="dialogue-answers" role="group" aria-label="Jawab Rafi" hidden></div>
-          <div id="counter-nara-answers" class="dialogue-answers" role="group" aria-label="Jawab Nara" hidden></div>
-          <p id="counter-nara-affinity" class="dialogue-effect" role="status" hidden></p>
-          <div id="counter-conversation" class="dialogue-answers" role="group" aria-label="Obrolan di etalase" hidden></div>
-          <p id="counter-conversation-effect" class="dialogue-effect" role="status" hidden></p>
-          <p id="counter-object-status" role="status"></p>
-        </div>
-      </div>
-      <section class="counter-panel" aria-labelledby="counter-step">
-        <h3 id="counter-step" tabindex="-1" class="icon-label"><img class="ui-icon" src="assets/ui/icons/24/pulsa.png" alt=""><span>Isi pulsa</span></h3>
-        <section id="cable-inspection" aria-label="Meja pemeriksaan kabel" hidden>
-          <div class="inspection-bench">
-            <figure class="inspection-package" id="inspection-package">
-              <button type="button" class="package-art" id="inspection-package-flip" aria-label="Balik kemasan kabel">
-                <img id="inspection-box" width="480" height="608" alt="">
-                <img id="inspection-seal" src="assets/konter/inspeksi-kabel/segel.png" alt="Segel emas" hidden>
-              </button>
-              <figcaption id="inspection-side"></figcaption>
-            </figure>
-            <div class="inspection-comparison" id="inspection-comparison" hidden>
-              <figure><img id="inspection-old-tip" width="552" height="480" alt="">
-                <figcaption>Kabel lama</figcaption></figure>
-              <figure><img id="inspection-tip" width="552" height="480" alt="">
-                <figcaption>Kabel pilihan</figcaption></figure>
-            </div>
-            <div class="inspection-tester" id="inspection-tester" hidden>
-              <div class="tester-art">
-                <img src="assets/konter/inspeksi-kabel/alat-tes-mati.png" width="624" height="456" alt="Alat tes kabel dengan dua port">
-                <img id="inspection-led" src="assets/konter/inspeksi-kabel/lampu-hijau.png" alt="" hidden>
-                <img id="inspection-plug" class="tester-plug" alt="" hidden>
-                <button class="tester-port" type="button" data-port="usb-c" aria-label="Colok ke port USB-C"></button>
-                <button class="tester-port" type="button" data-port="micro-usb" aria-label="Colok ke port Micro-USB"></button>
-              </div>
-              <p id="inspection-led-label">Lampu mati</p>
-            </div>
-          </div>
-          <p id="inspection-status" role="status"></p>
-          <div class="inspection-actions">
-            <button type="button" class="primary" id="inspection-action"></button>
-            <button type="button" class="hud-button" id="inspection-back">Kembalikan ke rak</button>
-          </div>
-        </section>
-        <section id="warranty-bench" aria-label="Meja pemeriksaan power bank" hidden>
-          <div class="warranty-props">
-            <figure id="warranty-box">
-              <div class="warranty-art warranty-box-art">
-                <img src="assets/konter/power-bank/kotak.webp" alt="">
-                <code id="warranty-box-serial"></code>
-              </div>
-              <figcaption>Kotak</figcaption>
-            </figure>
-            <figure>
-              <div class="warranty-art warranty-device-art">
-                <img src="assets/konter/power-bank/perangkat.webp" alt="">
-                <code id="warranty-device-serial"></code>
-                <span id="warranty-led" aria-hidden="true" hidden><i></i><i></i><i></i></span>
-              </div>
-              <figcaption>Power bank</figcaption>
-            </figure>
-            <figure id="warranty-phone" hidden>
-              <div class="warranty-art warranty-phone-art">
-                <img src="assets/konter/power-bank/hp-uji.webp" alt="">
-                <span id="warranty-charge" hidden><strong>⚡</strong>Mengisi daya</span>
-              </div>
-              <figcaption>HP uji</figcaption>
-            </figure>
-          </div>
-          <p id="warranty-status" role="status"></p>
-          <div id="warranty-compare" class="warranty-actions">
-            <button type="button" class="hud-button" data-serial-match="yes">Seri cocok</button>
-            <button type="button" class="hud-button" data-serial-match="no">Seri berbeda</button>
-          </div>
-          <button type="button" class="primary warranty-full" id="warranty-test" hidden></button>
-          <button type="button" class="hud-button warranty-full" id="warranty-replace" hidden>Pisahkan unit &amp; ambil yang lain</button>
-          <form id="warranty-receipt" novalidate hidden>
-            <label for="warranty-serial">Nomor seri untuk struk garansi</label>
-            <input id="warranty-serial" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="24" aria-describedby="warranty-status">
-            <button type="submit" class="primary">Catat seri &amp; lanjut bayar</button>
-          </form>
-        </section>
-        <div id="pulse-success" class="counter-paper" hidden>
-          <p class="counter-success icon-label"><img class="ui-icon" src="assets/ui/icons/24/berhasil.png" alt=""> <span id="receipt-message"></span></p>
-          <dl class="pulse-receipt">
-            <div><dt>Kas bertambah</dt><dd id="receipt-cash-change"></dd></div>
-            <div><dt id="receipt-cost-label"></dt><dd id="receipt-cost"></dd></div>
-            <div><dt>Laba</dt><dd id="receipt-profit"></dd></div>
-          </dl>
-          <section id="receipt-warranty" class="warranty-slip" aria-labelledby="receipt-warranty-title" hidden>
-            <h4 id="receipt-warranty-title">Struk garansi</h4>
-            <dl class="pulse-receipt">
-              <div><dt>Produk</dt><dd id="receipt-warranty-product"></dd></div>
-              <div><dt>Nomor seri</dt><dd id="receipt-warranty-serial"></dd></div>
-              <div><dt>Garansi toko</dt><dd id="receipt-warranty-period"></dd></div>
-            </dl>
-          </section>
-        </div>
-        <section id="counter-summary" class="counter-paper" aria-label="Ringkasan giliran" hidden>
-          <dl class="pulse-receipt" id="counter-totals"></dl>
-          <h4>Stok aksesori</h4>
-          <dl class="pulse-receipt" id="counter-stock"></dl>
-          <details id="counter-warranty-book" hidden>
-            <summary>Lihat struk garansi</summary>
-            <dl class="pulse-receipt" id="counter-warranty-record"></dl>
-          </details>
-        </section>
-        <p id="business-arrival" role="status" hidden></p>
-        <button id="start-counter-service" class="primary" type="button" hidden>Buka layanan</button>
-        <button id="business-skip" class="hud-button" type="button" hidden>Lewati pesanan ini</button>
-        <button id="counter-next" class="primary" type="button" hidden>Pelanggan berikutnya</button>
-        <div id="front-counter-feedback">
-          <p id="counter-feedback" class="icon-label" role="status"><img class="ui-icon" src="assets/ui/icons/24/peringatan.png" alt=""><span></span></p>
-        </div>
-      </section>
-      <footer class="counter-dock">
-        <nav class="counter-exits" aria-label="Keluar dari konter">
-          <button id="counter-leave" class="hud-button" type="button" aria-label="Kembali ke gang"><img class="ui-icon" src="assets/ui/icons/48/keluar.png" alt=""><span>Ke gang</span></button>
-          <button id="counter-close-day" class="hud-button" type="button" aria-haspopup="dialog" aria-label="Tutup konter hari ini"><img class="ui-icon" src="assets/ui/icons/48/waktu.png" alt=""><span>Tutup konter</span></button>
-        </nav>
-        <nav class="counter-camera-actions" aria-label="Peralatan konter">
-          <button id="counter-agent-shortcut" class="hud-button" type="button" aria-haspopup="dialog" aria-controls="agent-phone"><img class="ui-icon" src="assets/ui/icons/48/pulsa.png" alt=""><span>HP agen</span></button>
-          <button id="look-down" class="hud-button" type="button" aria-label="Lihat laci" aria-keyshortcuts="ArrowDown"><img class="ui-icon" src="assets/ui/icons/48/laci.png" alt=""><span>Laci</span></button>
-          <button id="open-counter-shelf" class="hud-button" type="button" aria-keyshortcuts="ArrowRight"><img class="ui-icon" src="assets/ui/icons/48/panah-kanan.png" alt=""><span>Rak kanan</span></button>
-        </nav>
-      </footer>
-    </div>
-    <section id="cashier-view" class="cashier-view" aria-labelledby="cashier-title" hidden>
-      <div class="cashier-scene" aria-hidden="true"></div>
-      <header class="cashier-header">
-        <button id="look-up" class="hud-button" type="button" aria-keyshortcuts="ArrowUp Escape">↑ Etalase depan</button>
-        <h2 id="cashier-title">Laci kasir</h2>
-        <span id="cashier-cash"></span>
-      </header>
-      <div class="cashier-work">
-        <figure class="cashier-art" aria-label="Laci kasir dilihat dari atas">
-          <img src="assets/konter/kasir/laci-menunduk.png" width="960" height="680" alt="Laci terbuka dengan enam slot uang kertas dan satu kompartemen koin">
-          <div class="drawer-money" role="group" aria-label="Pecahan uang di laci">
-            <div class="drawer-notes">
-              <button class="drawer-piece" type="button" data-change="100000" aria-label="Ambil Rp100.000" disabled>
-                <span class="drawer-stack"><img src="assets/konter/kasir/rp-100000.png" alt="" draggable="false"></span>
-                <span class="drawer-count" aria-hidden="true"></span>
-              </button>
-              <button class="drawer-piece" type="button" data-change="50000" aria-label="Ambil Rp50.000" disabled>
-                <span class="drawer-stack"><img src="assets/konter/kasir/rp-50000.png" alt="" draggable="false"></span>
-                <span class="drawer-count" aria-hidden="true"></span>
-              </button>
-              <button class="drawer-piece" type="button" data-change="20000" aria-label="Ambil Rp20.000" disabled>
-                <span class="drawer-stack"><img src="assets/konter/kasir/rp-20000.png" alt="" draggable="false"></span>
-                <span class="drawer-count" aria-hidden="true"></span>
-              </button>
-              <button class="drawer-piece" type="button" data-change="10000" aria-label="Ambil Rp10.000" disabled>
-                <span class="drawer-stack"><img src="assets/konter/kasir/rp-10000.png" alt="" draggable="false"></span>
-                <span class="drawer-count" aria-hidden="true"></span>
-              </button>
-              <button class="drawer-piece" type="button" data-change="5000" aria-label="Ambil Rp5.000" disabled>
-                <span class="drawer-stack"><img src="assets/konter/kasir/rp-5000.png" alt="" draggable="false"></span>
-                <span class="drawer-count" aria-hidden="true"></span>
-              </button>
-              <button class="drawer-piece" type="button" data-change="2000" aria-label="Ambil Rp2.000" disabled>
-                <span class="drawer-stack"><img src="assets/konter/kasir/rp-2000.png" alt="" draggable="false"></span>
-                <span class="drawer-count" aria-hidden="true"></span>
-              </button>
-            </div>
-            <div class="drawer-coins">
-              <button class="drawer-piece" type="button" data-change="1000" aria-label="Ambil Rp1.000" disabled>
-                <span class="drawer-stack"><img src="assets/konter/kasir/rp-1000.png" alt="" draggable="false"></span>
-                <span class="drawer-count" aria-hidden="true"></span>
-              </button>
-              <button class="drawer-piece" type="button" data-change="500" aria-label="Ambil Rp500" disabled>
-                <span class="drawer-stack"><img src="assets/konter/kasir/rp-500.png" alt="" draggable="false"></span>
-                <span class="drawer-count" aria-hidden="true"></span>
-              </button>
-            </div>
-          </div>
-          <img class="drawer-foreground" src="assets/konter/kasir/laci-lapisan-depan.png" width="960" height="680" alt="">
-        </figure>
-        <div class="cashier-checkout" id="cashier-checkout" hidden>
-          <div class="change-choices" id="change-choices" role="group" aria-label="Pilih pecahan"></div>
-          <form id="pulse-payment" novalidate hidden>
-            <dl class="pulse-receipt">
-              <div id="receipt-phone-row"><dt>Nomor tujuan</dt><dd id="receipt-phone"></dd></div>
-              <div><dt>Produk</dt><dd id="receipt-product"></dd></div>
-              <div id="receipt-topup-fee-row" hidden><dt>Biaya admin</dt><dd id="receipt-topup-fee"></dd></div>
-              <div><dt id="receipt-price-label">Harga jual</dt><dd id="receipt-price"></dd></div>
-              <div><dt>Uang pelanggan</dt><dd id="receipt-tender"></dd></div>
-              <div id="receipt-warranty-preview" hidden><dt>Nomor seri</dt><dd id="receipt-warranty-preview-serial"></dd></div>
-            </dl>
-            <div class="change-total">
-              <span>Kembalian diambil</span>
-              <output id="change-total" aria-live="polite">Rp0</output>
-            </div>
-            <div class="change-actions">
-              <button id="undo-change" class="hud-button" type="button" disabled>Kembalikan terakhir</button>
-              <button id="exchange-change" class="hud-button" type="button" hidden>Tukar pecahan</button>
-            </div>
-            <button id="counter-payment-submit" class="primary" type="submit">Selesaikan penjualan</button>
-            <button id="credit-sale" type="submit" class="hud-button" hidden>Izinkan bayar besok</button>
-            <button id="pulse-edit" class="hud-button" type="button">Ubah pesanan</button>
-          </form>
-          <div id="cashier-feedback"></div>
-        </div>
-      </div>
-    </section>
-    <div id="counter-shelf" class="counter-shelf" hidden>
-      <header class="shelf-header">
-        <button id="close-counter-shelf" class="hud-button" type="button" aria-keyshortcuts="ArrowLeft">← Etalase depan</button>
-        <h2>Rak kanan</h2>
-        <span id="shelf-cash"></span>
-        <button id="open-stock-check" class="hud-button" type="button" aria-haspopup="dialog">Cek stok</button>
-        <button id="open-supplier" class="hud-button" type="button" aria-haspopup="dialog">Beli stok</button>
-      </header>
-      <nav class="shelf-pan" id="shelf-pan" aria-label="Geser tampilan rak" hidden>
-        <button class="hud-button" type="button" data-pan="-1" aria-label="Geser rak ke kiri"><img class="ui-icon" src="assets/ui/icons/48/panah-kiri.png" alt=""></button>
-        <span>Geser rak</span>
-        <button class="hud-button" type="button" data-pan="1" aria-label="Geser rak ke kanan"><img class="ui-icon" src="assets/ui/icons/48/panah-kanan.png" alt=""></button>
-      </nav>
-      <div class="shelf-scroll" id="shelf-scroll" tabindex="0" role="region" aria-label="Tampilan rak yang dapat digeser">
-        <div id="shelf-scene" class="shelf-scene" aria-label="Barang di rak dan etalase samping">
-          <img class="shelf-wall" src="assets/konter/sisi-kanan/latar.webp" alt="">
-          <img class="shelf-board" src="assets/konter/sisi-kanan/papan-rak.png" alt="">
-          <div id="side-test-tools" role="group" aria-label="Alat untuk memeriksa barang">
-            <button class="counter-object side-tool" type="button" data-object="tester">
-              <img src="assets/konter/inspeksi-kabel/alat-tes-mati.png" alt="">
-              <span>Alat tes kabel</span>
-            </button>
-            <button class="counter-object side-tool" type="button" data-object="test-phone">
-              <img src="assets/konter/power-bank/hp-uji.webp" alt="">
-              <span>HP uji</span>
-            </button>
-          </div>
-          <div id="shelf-groups"></div>
-          <button id="open-stock-basket" class="stock-basket" type="button" aria-label="Keranjang stok"
-                  aria-controls="stock-basket-tray" aria-expanded="false">
-            <span id="basket-peek" aria-hidden="true"></span>
-          </button>
-          <div id="stock-basket-tray" class="stock-basket-tray" aria-label="Isi keranjang stok" hidden></div>
-        </div>
-      </div>
-      <div class="shelf-actions">
-        <span id="shelf-held" aria-hidden="true" hidden></span>
-        <p id="shelf-status" role="status"></p>
-        <button id="sell-shelf-item" class="primary" type="button" hidden>Bawa ke depan</button>
-        <button id="return-shelf-item" class="hud-button" type="button" hidden>Kembalikan barang</button>
-        <button id="leave-from-shelf" class="hud-button" type="button">Kembali ke gang</button>
-      </div>
-    </div>
-  </section>
-
-  <dialog class="supplier-dialog" id="stock-check" aria-labelledby="stock-check-title">
-    <h2 id="stock-check-title">Cek stok konter</h2>
-    <p id="stock-check-status"></p>
-    <ul id="stock-check-list"></ul>
-    <button id="stock-check-buy" class="primary" type="button">Beli stok habis</button>
-    <form method="dialog"><button class="hud-button" type="submit" autofocus>Tutup</button></form>
-  </dialog>
-
-  <dialog class="supplier-dialog" id="supplier" aria-labelledby="supplier-title">
-    <h2 id="supplier-title">Beli stok</h2>
-    <p id="supplier-cash"></p>
-    <label for="supplier-product">Barang</label>
-    <select id="supplier-product"></select>
-    <p id="supplier-price"></p>
-    <p id="supplier-status" role="status"></p>
-    <button id="buy-stock" class="primary" type="button">Beli 1 unit</button>
-    <form method="dialog"><button class="hud-button" type="submit">Tutup</button></form>
-  </dialog>
-
-  <template id="shelf-assets">
-    <img data-shelf-hook src="assets/konter/sisi-kanan/kait.png" alt="">
-    <img data-rack="usb-c" src="assets/konter/inspeksi-kabel/usb-c-depan.png" alt="">
-    <img data-rack="micro-usb" src="assets/konter/inspeksi-kabel/micro-usb-depan.png" alt="">
-    <img data-rack="voucher-aplikasi" src="assets/konter/sisi-kanan/voucher-aplikasi.png" alt="">
-    <img data-rack="voucher-gim" src="assets/konter/sisi-kanan/voucher-gim.png" alt="">
-    <img data-rack="voucher-internet" src="assets/konter/sisi-kanan/voucher-internet.png" alt="">
-    <img data-rack="power-bank" src="assets/konter/power-bank/kotak.webp" alt="">
-    <img data-rack="charger-usb-a" src="assets/konter/aksesori-tambahan/charger-usb-a.png" alt="">
-    <img data-rack="charger-usb-c" src="assets/konter/aksesori-tambahan/charger-usb-c.png" alt="">
-    <img data-rack="adaptor-otg" src="assets/konter/aksesori-tambahan/adaptor-otg.png" alt="">
-    <img data-rack="tempered-glass" src="assets/konter/aksesori-tambahan/tempered-glass.png" alt="">
-    <img data-rack="casing" src="assets/konter/aksesori-tambahan/casing.png" alt="">
-    <img data-rack="earphone-kabel" src="assets/konter/aksesori-tambahan/earphone-kabel.png" alt="">
-    <img data-rack="earbuds-tws" src="assets/konter/aksesori-tambahan/earbuds-tws.png" alt="">
-    <img data-rack="dudukan-hp" src="assets/konter/aksesori-tambahan/dudukan-hp.png" alt="">
-  </template>
-
-  <template id="counter-assets">
-    <img data-customer="nara" src="assets/warga/potret/24.webp" alt="">
-    <img data-customer="rafi" src="assets/warga/potret/17.webp" alt="">
-    <img data-customer="bu-tatik" src="assets/warga/potret/75.webp" alt="">
-    <img data-inspection-art="usb-c-depan" src="assets/konter/inspeksi-kabel/usb-c-depan.png" alt="">
-    <img data-inspection-art="usb-c-belakang" src="assets/konter/inspeksi-kabel/usb-c-belakang.png" alt="">
-    <img data-inspection-art="micro-usb-depan" src="assets/konter/inspeksi-kabel/micro-usb-depan.png" alt="">
-    <img data-inspection-art="micro-usb-belakang" src="assets/konter/inspeksi-kabel/micro-usb-belakang.png" alt="">
-    <img data-inspection-art="ujung-usb-c" src="assets/konter/inspeksi-kabel/ujung-usb-c.png" alt="">
-    <img data-inspection-art="ujung-micro-usb" src="assets/konter/inspeksi-kabel/ujung-micro-usb.png" alt="">
-  </template>
-
-  <dialog class="pause-menu" id="pause-menu" aria-labelledby="pause-title">
-    <h2 id="pause-title">Jeda</h2>
-    <button type="button" class="primary" id="resume" autofocus>Lanjut jalan</button>
-    <button type="button" class="hud-button" id="resident-wait">Tunggu 1 jam</button>
-    <button type="button" class="hud-button" id="change-trial" aria-haspopup="dialog">Pilih ulang adegan</button>
-    <button type="button" class="hud-button" id="return-title">Kembali ke judul</button>
-    <label class="pause-motion"><input type="checkbox" id="suara-desa" checked> Suara lingkungan</label>
-    <label class="pause-motion"><img class="ui-icon" src="assets/ui/icons/24/pengaturan.png" alt=""><input id="ambient" type="checkbox" checked> Animasi lingkungan</label>
-  </dialog>
-
-  <dialog class="map-menu" id="map-menu" aria-labelledby="map-title">
-    <header class="menu-heading">
-      <div>
-        <h2 id="map-title">Peta komplek</h2>
-        <p id="map-current"></p>
-      </div>
-      <button type="button" class="hud-button" id="map-close" autofocus>Tutup peta</button>
-    </header>
-    <div class="map-content">
-      <img class="map-art" src="assets/komplek.webp" alt="Denah lingkar komplek dengan konter, warung, kios bunga, lapangan, pos ronda, dan gang pintas">
-      <div class="map-routes">
-        <section class="map-route" data-route="gang">
-          <h3>Gang Konter</h3>
-          <p>Dari kost, jalan ke kanan ke konter, kelontong, rumah Bu Rina dan gang sempit. Teruskan ke bengkel, taman dan pos ronda.</p>
-        </section>
-        <section class="map-route" data-route="besar">
-          <h3>Jalan Besar</h3>
-          <p>Dari gapura, lewati Swalayan Mandiri, Kafe Sore, dan Pasar Pagi sampai Plaza Kenanga.</p>
-        </section>
-        <section class="map-route" data-route="melati">
-          <h3>Jalan Melati</h3>
-          <p>Setelah Plaza Kenanga, lewati apotek, laundry, Roti Kenanga, rumah warga, toko buku, dan Balai Warga.</p>
-        </section>
-        <section class="map-route" data-route="komplek">
-          <h3>Sekitar lapangan</h3>
-          <p>Di gang sempit, pilih kiri ke warung dan kios bunga, atau kanan ke lapangan. Temui warga dengan mendekat dan mengetuk sosoknya.</p>
-        </section>
-      </div>
+      <div class="inspect" aria-live="polite"></div>
+      <div class="shortcuts"></div>
     </div>
   </dialog>
-
-  <dialog class="journal-menu" id="mission-journal" aria-labelledby="journal-title">
-    <header class="menu-heading">
-      <div>
-        <h2 id="journal-title">Jurnal Misi</h2>
-        <p id="journal-day"></p>
-      </div>
-      <form method="dialog"><button class="hud-button" type="submit" autofocus>Tutup jurnal</button></form>
-    </header>
-    <div class="journal-content" id="journal-content"></div>
-  </dialog>
-
-  <dialog class="gift-dialog" id="gift-dialog" aria-labelledby="gift-title">
-    <header class="menu-heading">
-      <div><h2 id="gift-title"></h2><p id="gift-info"></p></div>
-      <form method="dialog"><button class="hud-button" type="submit" autofocus>Tutup</button></form>
-    </header>
-    <div class="gift-content">
-      <section id="daily-life" hidden></section>
-      <div class="gift-resident" id="gift-resident" hidden></div>
-      <div class="gift-selection" id="gift-selection"></div>
-    </div>
-    <p class="gift-feedback" id="gift-feedback" role="status"></p>
-  </dialog>
-
-  <template id="gift-art">
-    <img data-gift="mentega" src="assets/roti/mentega.webp" alt="">
-    <img data-gift="cokelat" src="assets/roti/cokelat.webp" alt="">
-    <img data-gift="kelapa" src="assets/roti/kelapa.webp" alt="">
-    <img data-gift="mawar" src="assets/bunga/mawar.webp" alt="">
-    <img data-gift="melati" src="assets/bunga/melati.webp" alt="">
-    <img data-gift="matahari" src="assets/bunga/matahari.webp" alt="">
-  </template>
-
-  <dialog class="agent-phone" id="agent-phone" aria-label="HP agen">
-    <div class="agent-screen">
-      <div class="agent-system">
-        <time id="agent-clock" data-game-time aria-label="Jam">06:30</time>
-        <span class="agent-camera" aria-hidden="true"></span>
-        <span class="agent-signal" aria-label="Sinyal 4G dan baterai">4G <i aria-hidden="true"></i></span>
-      </div>
-      <div class="agent-content">
-        <div id="agent-home">
-          <div class="agent-home-title">
-            <span>Konterku</span>
-            <h3 id="agent-home-title" tabindex="-1">HP agen</h3>
-          </div>
-          <div class="agent-apps" role="group" aria-label="Aplikasi agen">
-            <button type="button" data-agent-app="pulsa"><span><img src="assets/ui/icons/48/pulsa.png" alt=""></span>Pulsa</button>
-            <button type="button" data-agent-app="data"><span aria-hidden="true" class="agent-data-icon">4G</span>Paket Data</button>
-            <button type="button" data-agent-app="topup"><span><img src="assets/ui/icons/48/belanja.png" alt=""></span>Top Up</button>
-            <button type="button" data-agent-app="saldo"><span><img src="assets/ui/icons/48/saldo-agen.png" alt=""></span>Saldo Agen</button>
-            <button type="button" data-agent-app="riwayat"><span><img src="assets/ui/icons/48/struk.png" alt=""></span>Riwayat</button>
-          </div>
-        </div>
-        <div id="agent-app-screen" hidden>
-          <header class="agent-header">
-            <h3 id="agent-service" tabindex="-1"></h3>
-            <span id="agent-balance"></span>
-          </header>
-          <details id="agent-order-note" class="agent-order-note" hidden>
-            <summary id="agent-order-label">Pesanan pelanggan</summary>
-            <p id="agent-order-text"></p>
-          </details>
-          <p id="agent-service-message" hidden></p>
-          <section id="agent-topup" hidden>
-            <div class="agent-shortcuts">
-              <button class="agent-secondary" type="button" data-agent-app="pulsa">Isi pulsa</button>
-              <button class="agent-secondary" type="button" data-agent-app="data">Beli paket data</button>
-              <button class="agent-secondary" type="button" id="agent-voucher">Lihat voucher di rak</button>
-            </div>
-          </section>
-          <section id="agent-wallet" hidden>
-            <span>Saldo tersedia</span>
-            <strong id="agent-wallet-value"></strong>
-            <button id="agent-reload-float" class="agent-secondary" type="button">Pindah Rp10.000 dari kas</button>
-            <p id="agent-reload-feedback" role="status"></p>
-          </section>
-          <section id="agent-history" hidden>
-            <p id="agent-history-empty">Belum ada transaksi.</p>
-            <ol id="agent-history-items"></ol>
-          </section>
-          <form id="agent-entry" novalidate>
-            <fieldset class="agent-wallet-options" id="agent-wallet-options" hidden>
-              <legend>Dompet digital</legend>
-              <label><input type="radio" name="topup-wallet" value="dana"> DANA</label>
-              <label><input type="radio" name="topup-wallet" value="gopay"> GoPay</label>
-              <label><input type="radio" name="topup-wallet" value="ovo"> OVO</label>
-              <label><input type="radio" name="topup-wallet" value="shopeepay"> ShopeePay</label>
-            </fieldset>
-            <label for="agent-number">Nomor tujuan</label>
-            <input id="agent-number" type="tel" inputmode="none" autocomplete="off" placeholder="08…" aria-describedby="agent-feedback">
-            <div class="agent-keypad" id="agent-keypad" role="group" aria-label="Keypad nomor tujuan">
-              <button type="button" data-key="1">1</button>
-              <button type="button" data-key="2">2</button>
-              <button type="button" data-key="3">3</button>
-              <button type="button" data-key="4">4</button>
-              <button type="button" data-key="5">5</button>
-              <button type="button" data-key="6">6</button>
-              <button type="button" data-key="7">7</button>
-              <button type="button" data-key="8">8</button>
-              <button type="button" data-key="9">9</button>
-              <button type="button" data-key="clear" aria-label="Hapus semua angka">Bersihkan</button>
-              <button type="button" data-key="0">0</button>
-              <button type="button" data-key="delete" aria-label="Hapus satu angka">⌫</button>
-            </div>
-            <fieldset class="agent-nominals" id="agent-nominals">
-              <legend id="agent-nominal-label">Nominal pulsa</legend>
-            </fieldset>
-            <button type="submit" class="agent-primary">Cek ulang pesanan</button>
-          </form>
-          <section id="agent-data" aria-labelledby="agent-data-title" hidden>
-            <h4 id="agent-data-title" tabindex="-1">Tanya kebutuhan pelanggan</h4>
-            <div id="data-questions" class="data-questions">
-              <div>
-                <button type="button" class="agent-secondary" data-question="quota" aria-controls="data-answer-quota" aria-expanded="false">Internetnya buat apa?</button>
-                <p id="data-answer-quota" hidden></p>
-              </div>
-              <div>
-                <button type="button" class="agent-secondary" data-question="days" aria-controls="data-answer-days" aria-expanded="false">Butuh aktif berapa lama?</button>
-                <p id="data-answer-days" hidden></p>
-              </div>
-              <div>
-                <button type="button" class="agent-secondary" data-question="budget" aria-controls="data-answer-budget" aria-expanded="false">Anggarannya berapa?</button>
-                <p id="data-answer-budget" hidden></p>
-              </div>
-              <button type="button" class="agent-primary" id="data-compare" disabled>Bandingkan paket</button>
-            </div>
-            <div id="data-comparison" hidden>
-              <p id="data-needs"></p>
-              <table class="data-table" aria-label="Pilihan paket data">
-                <thead><tr><th scope="col">Kuota</th><th scope="col">Masa aktif</th><th scope="col">Harga</th></tr></thead>
-                <tbody id="data-products"></tbody>
-              </table>
-              <div class="agent-review-actions">
-                <button type="button" class="agent-primary" id="data-review">Cek paket pilihan</button>
-                <button type="button" class="agent-secondary" id="data-back">Lihat jawaban pelanggan</button>
-              </div>
-            </div>
-          </section>
-          <section id="agent-review" aria-labelledby="agent-review-title" hidden>
-            <h4 id="agent-review-title" tabindex="-1">Cek ulang pesanan</h4>
-            <dl class="agent-receipt">
-              <div id="agent-review-wallet-row" hidden><dt>Dompet digital</dt><dd id="agent-review-wallet"></dd></div>
-              <div><dt>Nomor tujuan</dt><dd id="agent-review-number"></dd></div>
-              <div><dt id="agent-review-type">Nominal pulsa</dt><dd id="agent-review-nominal"></dd></div>
-              <div id="agent-review-validity" hidden><dt>Masa aktif</dt><dd id="agent-review-days"></dd></div>
-              <div id="agent-review-fee-row" hidden><dt>Biaya admin</dt><dd id="agent-review-fee"></dd></div>
-              <div><dt id="agent-review-price-label">Harga jual</dt><dd id="agent-review-price"></dd></div>
-            </dl>
-            <div class="agent-review-actions">
-              <button type="button" class="agent-primary" id="agent-confirm">Konfirmasi &amp; lanjut bayar</button>
-              <button type="button" class="agent-secondary" id="agent-edit">Ubah nomor atau nominal</button>
-            </div>
-          </section>
-          <p id="agent-feedback" role="status"></p>
-        </div>
-      </div>
-      <nav class="agent-navigation" aria-label="Navigasi HP agen">
-        <button type="button" id="agent-home-button" data-agent-app="home" aria-label="Beranda HP" hidden><span aria-hidden="true">⌂</span> Beranda</button>
-        <button type="button" id="agent-put-down"><span aria-hidden="true">↓</span> Taruh HP</button>
-      </nav>
-    </div>
-  </dialog>
-
-  <dialog class="nara-profile" id="nara-dialog" aria-labelledby="nara-title">
-    <div class="nara-profile-header">
-      <div class="nara-face" aria-hidden="true"><img src="assets/warga/potret/24.webp" alt=""></div>
-      <div><h2 id="nara-title">Nara</h2><p>Penjaga kios bunga</p></div>
-    </div>
-    <dl class="nara-details">
-      <div><dt>Keakraban</dt><dd id="nara-affinity"></dd></div>
-      <div><dt>Romansa</dt><dd id="nara-romance"></dd></div>
-      <div><dt>Kesan</dt><dd id="nara-impression"></dd></div>
-      <div><dt>Suasana hati</dt><dd id="nara-mood" class="icon-label"></dd></div>
-      <div><dt>Kepercayaan</dt><dd id="nara-trust" class="icon-label"></dd></div>
-      <div><dt>Hadiah</dt><dd class="icon-label"><img class="ui-icon" src="assets/ui/indikator-karakter/24/hadiah.png" alt=""><span id="nara-gift-status">Belum ada</span></dd></div>
-    </dl>
-    <form method="dialog"><button class="primary" autofocus>Tutup profil</button></form>
-  </dialog>
-  <template id="profile-icons">
-    <img class="ui-icon" src="assets/ui/indikator-karakter/24/hati-kosong.png" data-variant="hati-kosong" alt="">
-    <img class="ui-icon" src="assets/ui/indikator-karakter/24/hati-setengah.png" data-variant="hati-setengah" alt="">
-    <img class="ui-icon" src="assets/ui/indikator-karakter/24/hati-penuh.png" data-variant="hati-penuh" alt="">
-    <img class="ui-icon" src="assets/ui/indikator-karakter/24/bintang-kosong.png" data-variant="bintang-kosong" alt="">
-    <img class="ui-icon" src="assets/ui/indikator-karakter/24/bintang-setengah.png" data-variant="bintang-setengah" alt="">
-    <img class="ui-icon" src="assets/ui/indikator-karakter/24/bintang-penuh.png" data-variant="bintang-penuh" alt="">
-    <img class="ui-icon" src="assets/ui/indikator-karakter/24/suasana-netral.png" data-variant="suasana-netral" alt="">
-    <img class="ui-icon" src="assets/ui/indikator-karakter/24/suasana-senang.png" data-variant="suasana-senang" alt="">
-    <img class="ui-icon" src="assets/ui/indikator-karakter/24/kepercayaan-kosong.png" data-variant="kepercayaan-kosong" alt="">
-    <img class="ui-icon" src="assets/ui/indikator-karakter/24/kepercayaan-penuh.png" data-variant="kepercayaan-penuh" alt="">
-    <img class="ui-icon" src="assets/ui/icons/24/waktu.png" data-variant="waktu" alt="">
-    <img class="ui-icon" src="assets/ui/icons/24/belanja.png" data-variant="belanja" alt="">
-    <img class="ui-icon" src="assets/ui/icons/24/struk.png" data-variant="struk" alt="">
-  </template>
-
-  <dialog id="messages" aria-labelledby="messages-title">
-    <header>
-      <div><time></time><h2 id="messages-title">Pesan</h2></div>
-      <button class="message-close" type="button" aria-label="Tutup pesan" autofocus>×</button>
-    </header>
-    <nav class="message-tabs" aria-label="Kotak pesan">
-      <button type="button" data-channel="business">Konter</button>
-      <button type="button" data-channel="personal">Pribadi</button>
-    </nav>
-    <div class="message-body">
-      <div class="message-list"></div>
-      <figure id="lantern-photo" hidden>
-        <div class="photo-scene">
-          <span class="photo-companion"><img alt=""></span>
-          <span class="photo-nara"><img src="assets/warga/potret/24.webp" alt=""></span>
-          <img class="photo-light" src="assets/cerita/lampion.webp" alt="Lampion di lapangan">
-          <img class="photo-jasmine" src="assets/bunga/melati.webp" alt="Melati">
-        </div>
-        <figcaption></figcaption>
-      </figure>
-      <div class="message-choices"></div>
-    </div>
-  </dialog>
-  <dialog id="accounts" aria-labelledby="accounts-title">
-    <header class="menu-heading"><h2 id="accounts-title">Buku kas</h2><form method="dialog"><button class="hud-button" autofocus>Tutup</button></form></header>
-    <section></section>
-    <output role="status"></output>
-  </dialog>
-  <dialog id="home-interaction" aria-labelledby="home-interaction-title">
-    <h2 id="home-interaction-title" aria-live="polite"></h2>
-    <p></p>
-    <form method="dialog"><button class="primary" autofocus>Tutup</button></form>
-  </dialog>
-  <dialog id="counter-closing" class="pause-menu" aria-labelledby="counter-closing-title" aria-describedby="counter-closing-note">
-    <h2 id="counter-closing-title">Tutup konter sampai besok?</h2>
-    <p id="counter-closing-note">Kamu bisa lanjut melayani pesanan yang tersisa setelah tidur di kost.</p>
-    <form method="dialog">
-      <button type="submit" class="hud-button" value="cancel" autofocus>Batal</button>
-      <button type="submit" class="primary" value="close">Tutup konter</button>
-    </form>
-  </dialog>
-  <dialog id="resident-cinematic" aria-labelledby="cinematic-name">
-    <div class="cinematic-stage" aria-hidden="true">
-      <canvas class="cinematic-location" id="cinematic-location" hidden></canvas>
-      <div class="cinematic-portrait">
-        <img class="cinematic-sheet" id="cinematic-sheet" src="assets/konter/nara.webp" alt="">
-        <img class="cinematic-reaction" id="cinematic-reaction" width="512" height="512" alt="">
-      </div>
-    </div>
-    <p id="cinematic-meeting" hidden></p>
-    <button class="cinematic-exit" id="cinematic-exit" type="button" aria-label="Tutup dialog">×</button>
-    <section class="cinematic-dialogue">
-      <header class="cinematic-caption">
-        <h2 id="cinematic-name"></h2>
-        <p id="cinematic-affinity" class="cinematic-affinity" role="status" hidden>
-          <img src="assets/ui/adegan-nara/hati-kaca.webp" alt="">
-          <span id="cinematic-affinity-label"></span><span id="cinematic-affinity-value"></span>
-        </p>
-      </header>
-      <div class="cinematic-glass">
-        <p id="cinematic-line" aria-live="polite"></p>
-        <div id="cinematic-answers" class="dialogue-answers" role="group" hidden></div>
-        <div class="cinematic-actions">
-          <button type="button" id="cinematic-gift" class="cinematic-next" hidden>Beri hadiah</button>
-          <button type="button" id="cinematic-next" class="cinematic-next">
-            <span>Lanjut</span><img src="assets/ui/adegan-nara/lanjut.webp" alt="">
-          </button>
-        </div>
-        <p id="cinematic-relationship" hidden></p>
-      </div>
-    </section>
-  </dialog>
-</body>
+  <script type="module" src="kebun.js"></script>
 </html>

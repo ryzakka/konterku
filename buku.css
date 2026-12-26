@@ -1,0 +1,434 @@
+:is(#book, #explore) {
+  position: fixed;
+  right: 1em;
+  top: 5.25em;
+  display: flex;
+  gap: 0.3em;
+  padding: 0.2em 0.65em;
+  color: var(--light);
+  text-shadow: 0 2px #59241d;
+}
+:is(#book, #explore) canvas {
+  width: 1.7em;
+  height: 1.7em;
+}
+body.designing :is(#book, #explore),
+body:has(#animal-room:not([hidden])) :is(#book, #explore) {
+  display: none;
+}
+#journal {
+  width: min(99vw, 1100px, 154dvh);
+  padding: 2.1em 0.6em 0.8em;
+  color: var(--edge);
+  border: 0;
+  background: none;
+  max-width: 100vw;
+  max-height: 100dvh;
+  font-size: clamp(14px, min(1.54vw, 2.6dvh), 21px);
+  overscroll-behavior: contain;
+}
+#journal .board {
+  padding: 1em 1em 0.95em;
+}
+#journal .plaque {
+  width: max-content;
+}
+#journal .plaque h2 {
+  font-size: 1.32em;
+}
+#journal .cross {
+  position: absolute;
+}
+#journal button:disabled,
+.page-slots button:disabled {
+  opacity: 0.62;
+  cursor: default;
+}
+#journal button:hover:not(:disabled) {
+  filter: brightness(1.09);
+}
+#journal button:focus-visible {
+  outline: 3px solid #578b37;
+  outline-offset: -4px;
+}
+#journal input,
+#journal select {
+  background: #ffedbe;
+  font: inherit;
+  color: var(--edge);
+  min-width: 0;
+  border: 2px solid #733521;
+  padding: 0.32em 0.42em;
+  box-shadow: inset 0 3px #edba7c;
+  user-select: auto;
+}
+.jhead,
+.jhead span,
+.jtabs,
+.jfilters,
+.jprices,
+.jprices span,
+.jneeds,
+.jfoot,
+.jactions,
+.jhero,
+.jscene div,
+#pack .page-slots {
+  display: flex;
+  align-items: center;
+  gap: 0.32em;
+}
+.jhead,
+.jfoot,
+#pack .page-slots {
+  justify-content: space-between;
+}
+.jhead {
+  color: #fff0bb;
+  text-shadow: 0 2px #5e2b23;
+  margin: 0.2em 0 0.6em;
+}
+.jhead span,
+.jprices span {
+  background: #74371e;
+  border: 2px solid var(--edge);
+  padding: 0.12em 0.52em;
+  box-shadow:
+    inset 0 -3px #552720,
+    inset 0 2px #ac5831;
+}
+.jhead canvas,
+.jprices canvas,
+.jneeds canvas,
+.jactions canvas {
+  height: 1.48em;
+  width: 1.48em;
+}
+.jtabs {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 0.24em;
+  margin-bottom: 0.55em;
+}
+.jtabs button {
+  font-size: 0.88em;
+  padding: 0.32em 0.05em 0.48em;
+  gap: 0.15em;
+  flex-direction: column;
+  background: #995030;
+  color: #fff2c2;
+  box-shadow:
+    inset 0 3px #d37b43,
+    inset 0 -4px #682c1c,
+    0 2px #753921;
+}
+.jtabs canvas {
+  width: 2.3em;
+  height: 2.3em;
+}
+.jtabs button.sel,
+.jactions button:first-child,
+.jfoot button {
+  background: #b9df64;
+  color: #372011;
+  box-shadow:
+    inset 0 3px #ebff9f,
+    inset 0 -4px #689438;
+}
+.jspread {
+  display: grid;
+  grid-template-columns: minmax(0, 1.54fr) minmax(0, 1fr);
+  gap: 0.6em;
+}
+.jleft,
+.jright {
+  background: #ffdf9c;
+  padding: 0.65em;
+  border: 3px solid #572d1e;
+  box-shadow:
+    inset 0 0 0 3px #fff2c1,
+    inset 0 -6px #eca156,
+    0 3px #883e21;
+}
+.jleft {
+  background: #f7c481;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55em;
+}
+.jfilters {
+  font-size: 0.9em;
+}
+.jfilters > * {
+  flex: 1;
+}
+.jfilters input {
+  flex: 1.4;
+}
+.jgrid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.24em;
+}
+.jgrid > * {
+  aspect-ratio: 1;
+  border: 2px solid #7f4525;
+  border-radius: 8%;
+  position: relative;
+  padding: 0;
+  background: #da985c;
+  box-shadow:
+    inset 0 4px #ba6c3b,
+    0 2px #ffe2a4;
+}
+.jgrid button {
+  background: #ffe1a3;
+  box-shadow:
+    inset 0 3px #e7ac68,
+    inset 0 -4px #ffefbb,
+    0 2px #ffc579;
+}
+.jgrid button.sel {
+  border-color: #422419;
+  background: #ffb742;
+  box-shadow:
+    inset 0 0 0 4px #fff891,
+    0 0 0 2px #c34e1b;
+}
+.jgrid canvas {
+  position: absolute;
+  inset: 4%;
+  width: 92%;
+  height: 92%;
+  filter: drop-shadow(0 2px #723c2d55);
+}
+.jgrid b {
+  position: absolute;
+  bottom: 0.08em;
+  right: 0.17em;
+  font-size: 0.94em;
+  color: #fff9d9;
+  paint-order: stroke fill;
+  -webkit-text-stroke: 3px #402127;
+}
+.jfoot {
+  margin-top: auto;
+  font-size: 0.94em;
+}
+.jfoot button,
+.jscene button {
+  padding: 0.22em 0.88em;
+}
+.jright {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.56em;
+  align-items: stretch;
+}
+.jhero {
+  gap: 0.66em;
+}
+.jhero canvas {
+  width: 4.35em;
+  height: 4.35em;
+  flex-shrink: 0;
+  border: 3px solid #80452a;
+  background: #f4bd74;
+  box-shadow:
+    inset 0 4px #ce884a,
+    0 2px #fff5c6;
+}
+.jhero h3 {
+  margin: 0.08em 0 0;
+  font-size: 1.33em;
+  line-height: 1.04;
+}
+.jhero small,
+.jsource {
+  font-size: 0.86em;
+  color: #804125;
+}
+.jprices,
+.jactions,
+.jneeds {
+  flex-wrap: wrap;
+  font-size: 0.92em;
+}
+.jprices span,
+.jscene div {
+  color: var(--light);
+}
+.jinfo {
+  line-height: 1.28;
+}
+.jmsg {
+  padding: 0.35em 0.5em;
+  background: #e4eea4;
+  border: 2px solid #8f8736;
+  color: #3a451e;
+}
+.jneeds {
+  font-size: 0.86em;
+}
+.jneeds button {
+  border-width: 2px;
+  padding: 0.24em 0.3em;
+  background: #e4eb95;
+}
+.jneeds .lack {
+  background: #ffba84;
+}
+.jactions {
+  padding-top: 0.28em;
+  margin-top: auto;
+}
+.jactions button {
+  padding: 0.46em 0.52em 0.6em;
+  flex-grow: 1;
+}
+.jscene {
+  background: #783e25;
+  border: 3px solid var(--edge);
+}
+.jscene > canvas {
+  width: 100%;
+  height: auto;
+}
+.jscene div {
+  padding: 0.26em;
+  justify-content: space-around;
+  font-size: 0.9em;
+}
+#pack .page-slots {
+  grid-column: 1/-1;
+  color: var(--edge);
+  aspect-ratio: auto;
+  border: none;
+  box-shadow: none;
+  border-radius: 0;
+  padding: 0.1em 0.5em;
+  background: var(--sand);
+}
+@media (max-width: 690px) and (orientation: portrait) {
+  :is(#book, #explore) {
+    top: auto;
+    bottom: 8.6em;
+    font-size: 0.9em;
+    right: 0.7em;
+  }
+  #journal {
+    width: min(100vw, 510px);
+    font-size: clamp(13px, 3.68vw, 17px);
+    padding-inline: 0.27em;
+  }
+  #journal .board {
+    padding: 1.7em 0.6em 0.8em;
+  }
+  .jtabs {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .jtabs button {
+    flex-direction: row;
+    font-size: 0.88em;
+    border-width: 2px;
+  }
+  .jtabs canvas {
+    width: 1.55em;
+    height: 1.55em;
+  }
+  .jspread {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4em;
+  }
+  .jleft,
+  .jright {
+    padding: 0.47em;
+    gap: 0.34em;
+  }
+  .jgrid {
+    grid-template-columns: repeat(8, 1fr);
+    gap: 3px;
+  }
+  .jgrid b {
+    font-size: 0.8em;
+  }
+  .jgrid button.sel {
+    box-shadow: inset 0 0 0 2px #fff690;
+  }
+  .jleft:has(.jscene:not([hidden])) .jgrid {
+    grid-template-columns: repeat(6, 1fr);
+  }
+  .jhero canvas {
+    width: 3.2em;
+    height: 3.2em;
+  }
+  .jhero h3 {
+    font-size: 1.2em;
+  }
+  .jhead {
+    margin-bottom: 0.34em;
+  }
+  .jactions button {
+    min-height: 2.7em;
+  }
+}
+@media (max-height: 550px) and (orientation: landscape) {
+  #journal {
+    font-size: 12px;
+    width: min(99vw, 740px);
+  }
+  .jtabs button {
+    flex-direction: row;
+  }
+  .jgrid {
+    grid-template-columns: repeat(8, 1fr);
+  }
+  .jleft:has(.jscene:not([hidden])) .jgrid {
+    grid-template-columns: repeat(6, 1fr);
+  }
+  .jtabs canvas {
+    width: 1.5em;
+    height: 1.5em;
+  }
+  :is(#book, #explore) {
+    font-size: 0.9em;
+  }
+}
+#menu-panel.workshop .choices,
+#menu-panel.market .choices {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+#menu-panel.workshop .choices button,
+#menu-panel.market .choices button {
+  padding: 0.24em;
+  font-size: 0.95em;
+}
+#menu-panel.workshop .choices button:last-child:nth-child(odd) {
+  grid-column: 1/-1;
+}
+.selling {
+  max-height: 17em;
+  overflow: auto;
+}
+@media (max-height: 510px) and (orientation: landscape) {
+  #menu-panel.market,
+  #menu-panel.workshop,
+  #menu-panel.directory {
+    font-size: 12px;
+    width: min(96vw, 57em);
+  }
+  #menu-panel.workshop section {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.4em;
+  }
+  #menu-panel.workshop section > .resources,
+  #menu-panel.workshop .choices {
+    grid-column: 1/-1;
+  }
+  #menu-panel.directory .choices {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}

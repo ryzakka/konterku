@@ -14,7 +14,7 @@ for (const entry of readdirSync(".", { withFileTypes: true })) {
   }
 }
 
-for (const page of ["mainkan", "denah", "samping", "404"]) {
+for (const page of ["klasik", "mainkan", "denah", "samping", "404"]) {
   copyFileSync(`${page}.html`, `dist/${page}.html`);
 }
 

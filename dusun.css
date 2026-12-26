@@ -1,0 +1,179 @@
+#villagers {
+  font-size: 0.88em;
+}
+#villagers button {
+  height: 3.15em;
+  padding: 0.22em 0.45em;
+  white-space: nowrap;
+}
+#villagers button[id^="v-"] {
+  background: #ffe8a8;
+  padding-inline: 0.6em;
+}
+#villagers [id^="v-"] canvas {
+  width: 1.6em;
+  height: 1.6em;
+  border: none;
+}
+#villagers #v-out {
+  background: #ffb485;
+}
+#villagers #v-act {
+  background: #d7ee83;
+}
+@media (max-width: 850px) {
+  .indoors [id^="find-"] {
+    display: none;
+  }
+}
+.indoors #villagers [id^="find-"] span {
+  display: none;
+}
+.in-town #explore,
+.in-town #book {
+  display: none;
+}
+.in-town output {
+  width: max-content;
+  max-width: 94vw;
+  text-align: center;
+}
+#menu-panel.atlas-town {
+  width: min(96vw, 60em, 128dvh);
+}
+.atlas-town section {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 0.6em;
+  align-items: center;
+}
+#village-atlas {
+  width: 100%;
+  height: auto;
+  border: 3px solid var(--edge);
+  cursor: pointer;
+}
+.atlas-town .hint {
+  grid-column: 1;
+  align-self: start;
+  margin: 0;
+}
+#menu-panel.atlas-town .choices {
+  grid-column: 2;
+  grid-row: 1/3;
+  font-size: 0.82em;
+  margin: 0;
+  gap: 0.21em;
+}
+#menu-panel.atlas-town button {
+  justify-content: flex-start;
+  min-height: 0;
+  padding: 0.22em 0.45em 0.32em;
+}
+.atlas-town button canvas {
+  width: 1.5em;
+  height: 1.5em;
+}
+#menu-panel.locals {
+  width: min(98vw, 45em);
+}
+.locals .choices {
+  grid-template-columns: 1fr 1fr;
+}
+#menu-panel:is(.locals, .metal) button {
+  justify-content: flex-start;
+  text-align: left;
+}
+#menu-panel.locals button canvas {
+  width: 3.3em;
+  height: 3.3em;
+  border: 2px solid var(--edge);
+}
+#menu-panel:is(.locals, .metal) small {
+  display: block;
+  font-size: 0.82em;
+  color: #773924;
+}
+.shift {
+  font-size: 0.84em;
+  display: grid;
+  grid-template-columns: 3.6em 1fr 1.3fr;
+  gap: 0.35em;
+  padding: 0.4em;
+  border-bottom: 2px solid #c99456;
+}
+.shift.present {
+  background: #c8e97c;
+}
+.shifts .choices {
+  grid-template-columns: 1fr 1fr;
+}
+@media (max-width: 1180px) {
+  #villagers [id^="find-"] span {
+    display: none;
+  }
+}
+@media (max-width: 760px), (max-height: 520px) {
+  #villagers {
+    font-size: 12px;
+  }
+  #villagers [id^="v-"] canvas {
+    display: none;
+  }
+  #villagers button {
+    padding-inline: 0.21em;
+  }
+  #villagers button[id^="v-"] {
+    padding-inline: 0.35em;
+  }
+}
+@media (max-width: 495px) {
+  #villagers {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    width: min(90vw, 330px);
+  }
+  #villagers button[id^="v-"] {
+    grid-column: span 2;
+    height: 2.6em;
+  }
+  .indoors #villagers {
+    grid-template-columns: repeat(12, 1fr);
+  }
+  .indoors #villagers button[id^="v-"] {
+    grid-column: span 4;
+  }
+  .indoors #villagers :is(#v-act, #v-out) {
+    grid-column: span 6;
+  }
+  .locals .choices {
+    grid-template-columns: 1fr;
+  }
+  .atlas-town section {
+    display: block;
+  }
+  #menu-panel.atlas-town .choices {
+    grid-template-columns: 1fr 1fr;
+    margin-top: 0.5em;
+    font-size: 0.84em;
+  }
+  .shift {
+    font-size: 0.78em;
+  }
+}
+@media (min-width: 740px) {
+  #menu-panel.town-friends {
+    width: min(95vw, 51em);
+  }
+  .town-friends section {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.35em;
+  }
+  .town-friends .resident {
+    margin: 0;
+  }
+  .town-friends .choices {
+    grid-column: 1/-1;
+  }
+}

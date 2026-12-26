@@ -14,7 +14,7 @@ async function check(browser) {
     await tap("#pause");
     await tap("#return-title");
   };
-  await page.goto("http://127.0.0.1:3000/", { waitUntil:"domcontentloaded" });
+  await page.goto("http://127.0.0.1:3000/klasik.html", { waitUntil:"domcontentloaded" });
 
   for (const [slot, hero] of [[1,"alya"], [2,"arga"]]) {
     await tap("#open-saves");
