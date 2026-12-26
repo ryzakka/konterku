@@ -25,7 +25,7 @@ import {
   center,
   distance,
 } from "./wilayah.js";
-import { backdrop, drawRegion } from "./bentang.js";
+import { backdrop, drawRegion, drawPlants } from "./bentang.js";
 
 const clamp = (v, max) => Math.max(0, Math.min(v, max));
 const near = (points, p) =>
@@ -239,6 +239,10 @@ export function explorer(s, { save, book, stop, line, axe }) {
     const m = c.getContext("2d"),
       scale = c.width / v.scene.width;
     m.drawImage(v.scene, 0, 0, c.width, c.height);
+    m.save();
+    m.scale(scale, c.height / v.scene.height);
+    drawPlants(m, v.scene);
+    m.restore();
     m.fillStyle = "#1a193a35";
     m.fillRect(0, 0, c.width, c.height);
     const dot = (p, color, r) => {

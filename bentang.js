@@ -1,3 +1,5 @@
+import { atmosphere, wind, foliage } from "./udara.js";
+import { regionWater, oceanLife } from "./riak.js";
 import { timber } from "./tebang.js";
 import { beforeImpact } from "./aksi.js";
 import { farmArt } from "./seni.js";
@@ -92,7 +94,42 @@ function tunnel(art, x, y) {
   }
   for (const d of [-1, 1]) box(x + d * 46 - 2, y - 62, 5, 5, "x");
 }
-function cave(ctx, map, s, art, rnd) {
+function cart(art, x, t, stone) {
+  const { box, oval } = art,
+    base = 22 * tile + 12,
+    rnd = randomSource(51);
+  const y = base + Math.round(32 * Math.sin(x * 0.01));
+  for (let a of [-11, 11]) {
+    oval(x + a, y, 6, 6, "#211b35");
+    oval(x + a, y - 1, 3, 3, "k");
+    box(x + a + 2 * Math.cos(x / 6), y - 2 + 2 * Math.sin(x / 6), 2, 2, "s");
+  }
+  for (let a = -14; a <= 16; a += 8)
+    rocks(art, x + a, y - 21, 6 + rnd(6), stone);
+  for (let j = 0; j < 18; j++) {
+    const w = 21 - Math.floor(j / 4);
+    box(x - w, y - 22 + j, 2 * w, 1, "#171a30");
+    box(
+      x - w + 2,
+      y - 22 + j,
+      2 * w - 4,
+      1,
+      j % 7 === 0 ? "#a8a2a8" : "#535172",
+    );
+  }
+  box(x - 3, y - 19, 6, 9, "k");
+  if (t != null) {
+    const d = Math.cos(t * 0.36) > 0 ? 1 : -1;
+    box(x + d * 16 - 2, y - 18, 5, 6, "o");
+    box(x + d * 16 - 1, y - 17, 3, 4, "l");
+    for (let j = 0; j < 3; j++) {
+      const f = (t * 2.7 + j * 0.33) % 1;
+      box(x - d * (11 + 12 * f), y - 5 * Math.sin(f * 3.14), 1, 2, "#ffc977ca");
+    }
+  }
+}
+
+function cave(ctx, map, s, art, rnd, lamps) {
   const { box, oval } = art;
   const { terrain } = map;
   const floor = s.floor;
@@ -143,33 +180,13 @@ function cave(ctx, map, s, art, rnd) {
       if (x % 13 === 2) box(x, y + d + 1, 2, 1, "x");
     }
   }
-  for (let x of [184, 588, 1110]) {
-    const y = base + Math.round(32 * Math.sin(x * 0.01));
-    for (let a of [-11, 11]) {
-      oval(x + a, y, 6, 6, "#211b35");
-      oval(x + a, y - 1, 3, 3, "k");
-    }
-    for (let a = -14; a <= 16; a += 8)
-      rocks(art, x + a, y - 21, 6 + rnd(6), stone);
-    for (let j = 0; j < 18; j++) {
-      const w = 21 - Math.floor(j / 4);
-      box(x - w, y - 22 + j, 2 * w, 1, "#171a30");
-      box(
-        x - w + 2,
-        y - 22 + j,
-        2 * w - 4,
-        1,
-        j % 7 === 0 ? "#a8a2a8" : "#535172",
-      );
-    }
-    box(x - 3, y - 19, 6, 9, "k");
-  }
+  for (const x of [184, 1110]) cart(art, x, null, stone);
   for (const n of map.nodes.filter(
     (n) => n.kind === "down" || n.kind === "up",
   )) {
     const y = n.y - 17;
     tunnel(art, n.x, y);
-    for (const d of [-1, 1]) glow(ctx, n.x + d * 35, y - 35, 50, "#ff852077");
+    for (const d of [-1, 1]) lamps.push([n.x + d * 35, y - 37]);
   }
   for (const [i, cell] of terrain.entries()) {
     if (cell.kind !== "wall" || terrain[i + cols]?.kind !== "land" || rnd(5))
@@ -177,7 +194,7 @@ function cave(ctx, map, s, art, rnd) {
     const { x, y } = center(i);
     post(art, x, y + 12, 32);
     lamp(art, x + 5, y - 8);
-    glow(ctx, x + 6, y, 51, "#ff80216e");
+    lamps.push([x + 6, y]);
   }
 }
 function bridge(art, x, y, vertical, i, map) {
@@ -198,12 +215,14 @@ function bridge(art, x, y, vertical, i, map) {
       post(art, x + (vertical ? d * 11 : 0), y + (vertical ? 0 : d * 11), 13);
     }
 }
+// Keep drawing data with the rendered scene, outside the save and navigation grids.
+const details = new WeakMap();
 export function backdrop(map, s) {
   const c = document.createElement("canvas");
   c.width = cols * tile;
   c.height = rows * tile;
   const ctx = c.getContext("2d"),
-    art = farmArt(ctx),
+    art = farmArt(ctx, map.seed + 1),
     { box, oval, flower, woodland, bush } = art;
   const { id, terrain } = map,
     rnd = randomSource(map.seed + 34);
@@ -228,7 +247,11 @@ export function backdrop(map, s) {
         : shore
           ? "#2baac1"
           : "#329bc3";
-  const bridges = [];
+  const bridges = [],
+    edges = [],
+    lamps = [],
+    plants = [];
+  details.set(c, { edges, lamps, plants });
   for (let i = 0; i < terrain.length; i++) {
     const { x, y } = center(i),
       { kind, water } = terrain[i];
@@ -308,7 +331,7 @@ export function backdrop(map, s) {
       if (rnd(4) === 1) flower(x, y, ["a", "y", "w"][rnd(3)]);
     }
   }
-  if (mine) cave(ctx, map, s, art, rnd);
+  if (mine) cave(ctx, map, s, art, rnd, lamps);
   // Layered banks and pale, broken surf on the water side.
   for (const [i, t] of terrain.entries()) {
     if (t.kind !== "water") continue;
@@ -335,7 +358,7 @@ export function backdrop(map, s) {
           );
         stripe(0, 11 + z, shore ? "#4acecd" : "#56bddd");
         stripe(0, 6 + z, shore ? "#8ee6d4" : "#71d3e4");
-        stripe(2 + z, 2, shore ? "#fff7cc" : "#afe9ec");
+        edges.push([a, b, dx, dy, z]);
         stripe(0, 2 + z, shore ? "#f7dc8c" : snow ? "#98bace" : "#7b533a");
         if (!shore) stripe(-1, rnd(3) + 1, snow ? "#efffff" : "#4e943e");
       }
@@ -441,67 +464,73 @@ export function backdrop(map, s) {
       for (const d of [-1, 1]) box(x + 22, 495 + d * 3, 5, 3, "#e25b41");
     }
   }
+  // Reuse sprites across trees of the same size, palette and silhouette.
+  const sprites = new Map();
   for (const tree of map.trees) {
     const { x, y, type } = tree;
-    if (tree.kind === "tree") {
-      if (map.open[tree.cell]) continue;
-      ctx.save();
-      ctx.translate(x, y);
-      const scale = timber[tree.size].scale;
-      ctx.scale(scale, scale);
-      woodland(0, 0, type === 2 ? 1 : 0, "#31694577");
-      ctx.restore();
-      continue;
-    }
-    if (
+    const chop = tree.kind === "tree";
+    if (chop && map.open[tree.cell]) continue;
+    const low =
+      !chop &&
       map.nodes.some(
         (n) =>
           n.kind === "gather" &&
           Math.abs(n.x - x) < 22 &&
           y > n.y &&
           y - n.y < 70,
-      )
-    ) {
-      bush(x, y);
-      continue;
-    }
-    if (shore && y > 265) {
-      const neighbor = map.trees.find(
-        (t) => t.y === y && Math.abs(x - t.x) === tile,
       );
-      palm(art, x, y, neighbor ? Math.sign(x - neighbor.x) : type % 2 ? 1 : -1);
-      continue;
-    }
-    if (!snow && type === 0) {
-      bush(x, y);
-      continue;
-    }
-    const pine = snow || type === 2;
-    woodland(x, y, pine ? 1 : 0, snow ? "#a8cbd8" : "#31694577");
-    if (snow || season === 2 || (season === 0 && type === 4)) {
-      for (let j = 0; j < 32; j++) {
-        const v = rnd(39),
-          u =
-            rnd(2 * (pine ? Math.floor(5 + v * 0.39) : 20)) -
-            (pine ? Math.floor(5 + v * 0.39) : 20);
-        const a = x + u,
-          b = y - (pine ? 64 : 58) + v;
-        oval(
-          a,
-          b,
-          4,
-          3,
-          snow ? "#b8deee" : season === 2 ? "#ca5d32" : "#d75c94",
-        );
-        box(
-          a - 3,
-          b - 2,
-          5,
-          2,
-          snow ? "#ffffff" : season === 2 ? "#ffa439" : "#ffbcdc",
-        );
+    const coconut = !low && !chop && shore && y > 265;
+    const shrub = low || (!chop && !coconut && !snow && type === 0);
+    const neighbor =
+      coconut && map.trees.find((o) => o.y === y && Math.abs(x - o.x) === tile);
+    const mirror = neighbor ? Math.sign(x - neighbor.x) : type % 2 ? 1 : -1;
+    const pine = type === 2 || (!chop && snow);
+    const scale = chop ? timber[tree.size].scale : 1;
+    const bloom =
+      !chop && (snow || season === 2 || (season === 0 && type === 4));
+    const key = shrub
+      ? "bush"
+      : coconut
+        ? "palm" + mirror
+        : [pine, scale, bloom].join("-");
+    if (!sprites.has(key)) {
+      const image = document.createElement("canvas");
+      image.width = 80;
+      image.height = 88;
+      const pen = image.getContext("2d");
+      farmArt(pen);
+      pen.translate(40, 78);
+      if (shrub) bush(0, 0);
+      else if (coconut) palm(art, 0, 0, mirror);
+      else {
+        pen.scale(scale, scale);
+        woodland(0, 0, pine ? 1 : 0, snow ? "#a8cbd8" : "#31694577");
+        if (bloom)
+          for (let j = 0; j < 32; j++) {
+            const v = rnd(39),
+              r = pine ? Math.floor(5 + v * 0.39) : 20,
+              a = rnd(2 * r) - r,
+              b = v - (pine ? 64 : 58);
+            oval(
+              a,
+              b,
+              4,
+              3,
+              snow ? "#b8deee" : season === 2 ? "#ca5d32" : "#d75c94",
+            );
+            box(
+              a - 3,
+              b - 2,
+              5,
+              2,
+              snow ? "#ffffff" : season === 2 ? "#ffa439" : "#ffbcdc",
+            );
+          }
       }
+      sprites.set(key, image);
+      farmArt(ctx);
     }
+    plants.push({ image: sprites.get(key), x, y, scale: shrub ? 0.34 : scale });
   }
   for (const n of map.nodes)
     if (n.kind === "gather") {
@@ -523,6 +552,30 @@ export function backdrop(map, s) {
       }
     }
   return c;
+}
+export function drawPlants(ctx, scene, box, t, rain) {
+  for (const { image, x, y, scale } of details.get(scene).plants) {
+    if (!box) {
+      ctx.drawImage(image, x - 40, y - 78);
+      continue;
+    }
+    if (
+      x < box.left - 44 ||
+      x > box.left + box.w + 44 ||
+      y < box.top - 11 ||
+      y > box.top + box.h + 78
+    )
+      continue;
+    foliage(
+      ctx,
+      image,
+      x - 40,
+      y - 78,
+      78 - 68 * scale,
+      78 - 9 * scale,
+      wind(x, y, t, rain) * scale * 3.5,
+    );
+  }
 }
 function boat(art, x, y) {
   const { box, oval } = art;
@@ -547,25 +600,26 @@ export function drawRegion(ctx, view, s, t) {
   ctx.setTransform(1, 0, 0, 1, -left, -top);
   ctx.drawImage(scene, 0, 0);
   const mine = map.id === "mine";
+  const { edges, lamps } = details.get(scene);
+  const salt = map.id === "shore" || map.id === "ocean";
   if (!mine) {
-    for (let j = 0; j < 1400; j++) {
-      const i = (j * 217) % map.terrain.length;
-      if (map.terrain[i].kind !== "water") continue;
-      const { x, y } = center(i);
+    regionWater(ctx, art, map, edges, t, s.rain);
+    drawPlants(ctx, scene, { left, top, w, h }, t, s.rain);
+    if (salt) oceanLife(ctx, art, t, actor, route.length, map.id === "ocean");
+  } else {
+    const x = Math.round(765 + 214 * Math.sin(t * 0.36));
+    cart(art, x, t, slate);
+    for (const [u, v] of lamps) {
       if (
-        x < left - 20 ||
-        x > left + w + 20 ||
-        y < top - 20 ||
-        y > top + h + 20
+        u < left - 60 ||
+        u > left + w + 60 ||
+        v < top - 60 ||
+        v > top + h + 60
       )
         continue;
-      box(
-        x + Math.sin(t * 2 + j) * 7,
-        y + (j % 13) - 7,
-        3 + Math.floor(3 * Math.cos(t + j)),
-        1,
-        "#defeffbb",
-      );
+      const f = Math.sin(t * 8 + u) + Math.cos(t * 13 + v);
+      glow(ctx, u, v, 52 + f * 4, "#ff80216e");
+      box(u - 1, v - 3 + f, 3, 4, "#fff5aa");
     }
   }
   const e = actor.effect;
@@ -612,7 +666,8 @@ export function drawRegion(ctx, view, s, t) {
       rocks(art, x - 7, y, 10, slate);
       rocks(art, x + 6, y, 12, slate);
       sprite(n.item, x - 12, y - 26, 2);
-      if (n.item !== "batu-bara") glow(ctx, x, y - 14, 19, "#9eeeff42");
+      if (n.item !== "batu-bara")
+        glow(ctx, x, y - 14, 21 + 4 * Math.sin(t * 3 + x), "#9eeeff52");
     } else if (n.kind === "gather" || n.kind === "supply") {
       oval(x, y, 13, 4, "#13362066");
       sprite(n.item, x - 12, y - 23, 2);
@@ -677,53 +732,11 @@ export function drawRegion(ctx, view, s, t) {
       s.lit ? 145 : 68,
       s.lit ? "#ffaf4244" : "#fbb95c2d",
     );
-    for (let j = 0; j < 38; j++)
-      box(
-        left + ((j * 91) % w),
-        top + ((j * 27 + t * 8) % h),
-        1,
-        2,
-        "#ffcf87aa",
-      );
-  } else {
-    if (s.hour >= 16)
-      box(left, top, w, h, s.hour >= 18 ? "#1d174958" : "#ea553529");
-    if (s.rain || map.id === "lake") {
-      const snow = seasonIndex(s.day) === 3 || map.id === "lake";
-      for (let i = 0; i < 100; i++)
-        box(
-          left + ((i * 123 + Math.sin(t + i) * 8 + w) % w),
-          top + ((i * 47 + t * (snow ? 22 : 110)) % h),
-          2,
-          snow ? 2 : 6,
-          "#faffffc0",
-        );
-    } else if (map.id === "ocean" || map.id === "shore") {
-      for (let i = 0; i < 5; i++) {
-        const a = left + ((i * 157 + t * 18) % (w + 32)) - 16,
-          b = top + 16 + ((i * 93 + Math.sin(t + i) * 8) % (h - 32));
-        if (map.id === "ocean") {
-          oval(a, b, 8, 3, "#10375d77");
-          box(a - 10, b - 2 + Math.sin(t * 6 + i) * 2, 4, 5, "#16446a99");
-        }
-        const x = left + ((i * 169 + t * 30) % (w + 40)) - 20,
-          y = top + 30 + ((i * 49) % 99);
-        oval(x, y + 23, 7, 2, "#28436533");
-        box(x - 3, y, 7, 3, "w");
-        box(x + 4, y, 3, 2, "y");
-        for (const d of [-1, 1])
-          for (let j = 0; j < 6; j++) {
-            const z = y - Math.round(j * Math.sin(t * 4 + i));
-            box(x + j * d, z, 2, 2, j < 5 ? "w" : "x");
-          }
-      }
-    } else
-      for (let i = 0; i < 6; i++) {
-        const x = left + i * 101 + Math.cos(t + i) * 17,
-          y = top + ((i * 77 + Math.sin(t + i) * 14 + h) % h);
-        box(x, y, 2, 4, "x");
-        for (let d of [-1, 1])
-          box(x + d * 2, y + Math.sin(t * 10) * 2, 3, 3, i % 2 ? "y" : "w");
-      }
-  }
+    for (let j = 0; j < 192; j++) {
+      const x = ((j * 373) % scene.width) + Math.sin(t + j) * 6,
+        y = (j * 137 + t * (6 + (j % 6))) % scene.height;
+      if (x >= left && x < left + w && y >= top && y < top + h)
+        box(x, y, 1, 2, "#ffcf87aa");
+    }
+  } else atmosphere(ctx, art, s, t, map.id);
 }

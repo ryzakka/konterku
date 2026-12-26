@@ -295,27 +295,6 @@ export function townAir(ctx, art, s, time, season) {
   }
 }
 
-export function weatherDetail({ box, oval }, s, t, w, h, season) {
-  if (s.rain && season !== 3) {
-    for (let j = 0; j < 30; j++) {
-      const f = (t * 2.3 + j * 0.73) % 1;
-      if (f > 0.52) continue;
-      const x = (j * 127 + Math.floor(t * 2.3 + j * 0.73) * 113) % w,
-        y = (j * 63 + Math.floor(t * 2.3 + j * 0.73) * 23) % h;
-      oval(x, y, Math.floor(2 + f * 8), 1, "#cdf2ff75");
-      for (let d of [-1, 1])
-        box(x + 7 * f * d, y - 6 * Math.sin(f * 6), 1, 2, "#e6faff");
-    }
-  } else if (season === 0 && s.hour < 18) {
-    for (let j = 0; j < 25; j++) {
-      const x = ((j * 193 + t * 14 + Math.sin(t * 2 + j) * 12) % (w + 28)) - 14;
-      const y = ((j * 91 + t * 19 + Math.cos(t * 2 + j) * 5) % (h + 30)) - 15;
-      box(x, y, 3, 2, "#ffadc6");
-      box(x + Math.sin(t * 6 + j) * 2, y - 1, 2, 2, "#fff2da");
-    }
-  }
-}
-
 // Reveal a new room from the doorway without delaying the movement controls.
 export function reveal(ctx, age) {
   if (age < 0 || age >= 0.24) return;

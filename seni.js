@@ -1,7 +1,16 @@
+import {
+  atmosphere,
+  wind,
+  foliage,
+  glow,
+  chimney,
+  gardenBirds,
+} from "./udara.js";
+import { farmWater } from "./riak.js";
 import { dress } from "./petani.js";
 import { timber, treeSize, variant, fruitSize } from "./tebang.js";
 import { beforeImpact, drawAction } from "./aksi.js";
-import { townAir, weatherDetail, fountain, affection } from "./gerak-desa.js";
+import { townAir, fountain, affection } from "./gerak-desa.js";
 import { buildings } from "./jadwal-desa.js";
 import { drawCrowd } from "./warna-desa.js";
 import { stamp, customArt } from "./ikon.js";
@@ -1111,6 +1120,11 @@ function waterside() {
     }
     for (const [x, y, w, h] of pond) oval(x, y, w - j * 2, h - j * 2, c);
   }
+  // Shallows and a deeper blue centre, inside the bank of each pool.
+  for (const [x, y, w, h] of pond) {
+    for (let j = 0; j < 4; j++)
+      oval(x, y, w - 10 - j * 4, h - 10 - j * 4, "#1372ae1f");
+  }
   for (let i = 0; i < 410; i++) {
     const y = rand(1420) - 120;
     box(
@@ -1135,12 +1149,18 @@ function waterside() {
   for (let i = 0; i < 16; i++) {
     const x = 406 + rand(127),
       y = i % 2 ? 262 + rand(24) : 329 + rand(19);
-    oval(x, y, 6, 4, "u");
-    oval(x, y - 1, 6, 4, "g");
-    box(x - 4, y - 3, 6, 2, "h");
+    oval(x, y + 1, 7, 4, "#1d7092");
+    oval(x, y - 1, 7, 4, "#247862");
+    oval(x, y - 2, 6, 3, "#72bc47");
+    box(x - 3, y - 4, 5, 1, "#c3ef5a");
+    box(x + 2, y - 1, 4, 2, "#329598");
     if (i % 4 === 0) {
-      box(x - 2, y - 6, 5, 4, "w");
-      box(x, y - 7, 2, 4, "a");
+      for (const d of [-1, 1]) {
+        box(x + 3 * d - 2, y - 7, 4, 5, "#ba4574");
+        box(x + 3 * d - 2, y - 8, 4, 4, "#ff96b8");
+      }
+      box(x - 2, y - 10, 4, 6, "#fff0dc");
+      box(x - 2, y - 6, 4, 3, "y");
     }
   }
   for (const [x, y] of [
@@ -1430,15 +1450,6 @@ function town(winter) {
     for (let k = 0; k < length; k++) {
       const y = 141 + Math.round(12 * Math.sin((Math.PI * k) / length));
       box(x + k, y, 1, 2, "b");
-      if (k % 18 === 9)
-        for (let j = 0; j < 7; j++)
-          box(
-            x + k + j - 6,
-            y + 2 + j,
-            13 - 2 * j,
-            2,
-            ["a", "l", "c", "w"][Math.floor(k / 18) % 4],
-          );
     }
     box(x + length - 2, 141, 5, 42, "b");
   }
@@ -1527,15 +1538,25 @@ function prepareDebris() {
     }
   ctx = saved;
 }
-function obstacle(type, x, y, time, i) {
-  const v = variant(i);
-  const sway = type === "g" ? Math.round(Math.sin(time * 3 + x)) : 0;
-  const offset = ((i * 137) % 7) - 3;
-  ctx.drawImage(
-    debris.get(type + v),
-    x - 16 + sway + offset,
-    y - 52 + ((i * 17) % 9) - 4,
-  );
+function obstacle(type, x, y, time, i, rain) {
+  const v = variant(i),
+    image = debris.get(type + v);
+  const a = x - 16 + ((i * 137) % 7) - 3,
+    b = y - 52 + ((i * 17) % 9) - 4;
+  if (type === "g")
+    foliage(ctx, image, a, b, 50, 71, wind(x, y, time, rain) * 3.1);
+  else if (type === "t") {
+    const scale = timber[treeSize(v)].scale;
+    foliage(
+      ctx,
+      image,
+      a,
+      b,
+      72 - 68 * scale,
+      72 - 10 * scale,
+      wind(x, y, time, rain) * 3 * scale,
+    );
+  } else ctx.drawImage(image, a, b);
 }
 // Farm structures use world pixels so the toolbar, blueprint and map stay in sync.
 // The ranch fills nine by seven tiles. Keep the older four-row sites within their saved boundaries.
@@ -1980,18 +2001,6 @@ export function blueprint(context, state, plan) {
 }
 
 function animals(time, state, winter) {
-  const t = time * 0.65;
-  ctx.save();
-  ctx.translate(
-    Math.round(472 + Math.sin(t) * 54),
-    Math.round(308 + Math.sin(t * 2) * 5),
-  );
-  ctx.scale(Math.cos(t) < 0 ? -1 : 1, 1);
-  oval(0, 0, 10, 3, "#2489bd");
-  box(-17, 0, 8, 1, "w");
-  box(-21, -3, 6, 1, "c");
-  sprite("duck", -10, -14 + Math.abs(Math.sin(time * 12)) * 2, 2);
-  ctx.restore();
   if (state.barn) {
     const [x, y] =
       state.sites?.barn != null
@@ -2072,26 +2081,67 @@ function farmer(player, target, time) {
   }
   ctx.restore();
 }
-function townsfolk(state, time, player) {
-  for (const b of buildings) {
-    const chimney = b.id === "work4";
-    if (chimney || (b.home && state.hour >= 18)) {
-      for (let j = 0; j < 5; j++) {
-        const phase = (time * 0.5 + j * 0.2) % 1;
-        oval(
-          b.x + (chimney ? 70 : 38) + Math.round(phase * 14),
-          b.y - (chimney ? 83 : 105) - phase * 32,
-          3 + Math.floor(phase * 6),
-          3 + Math.floor(phase * 3),
-          "#fff6d47a",
-        );
+function windowLight(x, y, upper, time, house) {
+  const { e, f } = ctx.getTransform();
+  if (
+    x + e < -78 ||
+    x + e > ctx.canvas.width + 78 ||
+    y + f < -18 ||
+    y + f > ctx.canvas.height + 133
+  )
+    return;
+
+  if (house) {
+    const roof = y - 57 - (upper ? 20 : 0);
+    oval(x - 19, roof + 1, 6, 6, "#ffd972");
+    box(x - 20, roof - 7, 3, 15, "b");
+    box(x - 26, roof - 1, 15, 3, "b");
+    glow(ctx, x - 19, roof, 30, "#ffae474d");
+  }
+  for (let j = 0; j < 4; j++) box(x - 27 + j * 5, y - 29, 4, 8, "#ffde70");
+  for (const a of [-41, 1]) {
+    glow(ctx, x + a, y - 22, 22 + Math.cos(time * 5 + a), "#ff9a1d79");
+    box(x + a, y - 24, 2, 5, "#fff2a4");
+  }
+
+  for (let floor = 0; floor <= (upper ? 1 : 0); floor++) {
+    const b = y - 32 - floor * 25;
+    for (let j = 0; j < 2; j++)
+      for (let k = 0; k < 2; k++) {
+        box(x + 21 + j * 9, b + k * 9, 6, 6, "#ffac49");
+        box(x + 21 + j * 9, b + k * 9 + 2, 6, 3, "#fff1a6");
       }
-    }
-    if (state.hour >= 17) {
-      for (const d of [-41, 0]) oval(b.x + d, b.y - 20, 17, 14, "#ffbb433b");
-      for (let j = 0; j < 2; j++)
-        for (let k = 0; k < 2; k++)
-          box(b.x + 21 + j * 9, b.y - 32 + k * 9, 6, 6, "#ffdd78");
+    glow(ctx, x + 29, b + 7, 41 + Math.sin(time * 3 + x) * 2, "#ffac4970");
+  }
+  glow(ctx, x - 19, y - 22, 29, "#ffb84263");
+}
+function townsfolk(state, time, player) {
+  const art = farmArt(ctx);
+  for (const b of buildings) {
+    const forge = b.id === "work4";
+    if (forge || (b.home && state.hour >= 17))
+      chimney(
+        ctx,
+        art,
+        b.x + (forge ? 70 : 38),
+        b.y - (forge ? 83 : b.owner % 3 === 2 ? 126 : 106),
+        time,
+        state.rain,
+      );
+  }
+  for (const x of [-355, 550, 777]) {
+    const length = x < 0 ? 240 : 177;
+    for (let k = 9; k < length; k += 18) {
+      const y = 141 + Math.round(12 * Math.sin((Math.PI * k) / length));
+      const gust = wind(x + k, y, time, state.rain);
+      for (let j = 0; j < 7; j++)
+        box(
+          x + k + j - 6 + gust * j * 0.72,
+          y + 2 + j,
+          13 - 2 * j,
+          2,
+          ["a", "l", "c", "w"][Math.floor(k / 18) % 4],
+        );
     }
   }
   if (state.hour < 18 && !state.rain) {
@@ -2099,7 +2149,6 @@ function townsfolk(state, time, player) {
     stockSprite("hen", 757 + Math.cos(time * 0.6) * 15, 318, time, 1, true);
     stockSprite("hen", 782 + Math.sin(time * 0.7) * 12, 293, time, 2, true);
   }
-  const art = farmArt(ctx);
   fountain(art, plaza.x, plaza.y, time);
   drawCrowd(ctx, art, state, player.people || [], time);
 }
@@ -2174,6 +2223,18 @@ export function draw(context, state, player, time, target, preview = null) {
   ctx.drawImage(scene, -520, -370);
   if (player.village) townsfolk(state, time, player);
   else {
+    const art = farmArt(ctx);
+    farmWater(ctx, art, time, state.rain);
+    chimney(
+      ctx,
+      art,
+      home.x + 38,
+      home.y - 105 - (state.home === 2 ? 20 : 0),
+      time,
+      state.rain,
+    );
+    if (!state.rain && season !== 3 && state.hour < 17)
+      gardenBirds(ctx, art, time);
     if (
       state.project &&
       (state.project === "home" || state.sites?.barn == null)
@@ -2229,7 +2290,7 @@ export function draw(context, state, player, time, target, preview = null) {
               }
             }
           }
-          obstacle(p.block, x, y, time, i);
+          obstacle(p.block, x, y, time, i, state.rain);
           continue;
         }
         if (!p.tilled) continue;
@@ -2263,6 +2324,7 @@ export function draw(context, state, player, time, target, preview = null) {
           box(-2, -15, 2, 15, "t");
           for (const side of [-1, 1])
             for (let j = 0; j < 6; j++) box(side * j - 1, -10 - j, 3, 3, "b");
+          ctx.translate(Math.round(wind(x, y, time, state.rain) * 1.8), 0);
           const hues = [
             ["#267449", "#479f42", "#91d051"],
             ["#276537", "#439b36", "#88bf37"],
@@ -2288,12 +2350,12 @@ export function draw(context, state, player, time, target, preview = null) {
           ctx.restore();
         } else if (p.crop) {
           if (p.age >= p.days) {
-            const shift = Math.round(Math.sin(time * 1.8 + i) * 1.2);
+            const shift = Math.round(wind(x, y, time, state.rain) * 1.5);
             oval(x + 12, y + 18, 11, 4, "#64382c88");
             box(x + 11, y + 7, 3, 12, "d");
             for (const d of [-1, 1]) {
               for (let k = 0; k < 3; k++) {
-                const a = x + 12 + d * (5 + k),
+                const a = x + 12 + d * (5 + k) + (shift * k) / 2,
                   b = y + 17 - 4 * k;
                 oval(a, b, 5, 3, "d");
                 oval(a - 1, b - 1, 4, 2, k === 1 ? "h" : "g");
@@ -2340,40 +2402,6 @@ export function draw(context, state, player, time, target, preview = null) {
       } else fixture(kind, a, b, state.plots, time, state.barn, season === 3);
     }
     animals(time, state, season === 3);
-    for (let j = 0; j < 72; j++) {
-      const y = ((j * 29 + time * 24) % 1460) - 186;
-      if (Math.abs(y - bridgeY) < 22) continue;
-      box(riverX(y) + ((j * 13) % 27) - 15, y, 6, 1, "c");
-    }
-
-    for (let i = 0; i < 3; i++) {
-      const t = (time * 0.4 + i / 3) % 1;
-      oval(
-        home.x + 38 + Math.sin(t * 8) * 4,
-        home.y - 104 - (state.home === 2 ? 20 : 0) - t * 29,
-        2 + Math.round(t * 4),
-        3,
-        "#fff6dd95",
-      );
-    }
-    if (season !== 3)
-      for (let i = 0; i < 6; i++) {
-        let x = 56 + i * 68 + Math.sin(time + i) * 12,
-          y = 146 + Math.cos(time * 1.6 + i) * 12;
-        if (i % 2) y += 145;
-        const flap = 2 + Math.round(Math.sin(time * 14) * 2);
-        box(x - flap, y, flap, 3, "w");
-        box(x + 1, y, flap, 3, "y");
-        box(x, y, 1, 4, "b");
-      }
-    for (let i = 0; i < 18; i++)
-      box(
-        407 + ((i * 23 + Math.floor(time * 4)) % 132),
-        280 + ((i * 17) % 52),
-        6,
-        1,
-        "c",
-      );
     if (player.focus >= 0) {
       const [x, y] = position(player.focus);
       for (const i of [0, 1])
@@ -2403,43 +2431,27 @@ export function draw(context, state, player, time, target, preview = null) {
     affection(farmArt(ctx), player.x, player.y, time - player.reaction);
   if (state.outfit && state.bag[state.outfit]?.n)
     stamp(ctx, state.outfit, player.x - 7, player.y - 18, 14);
-  ctx.save();
-  ctx.resetTransform();
-  const w = ctx.canvas.width,
-    h = ctx.canvas.height;
-  if (season === 2 || season === 3) {
-    for (let i = 0; i < (state.rain ? 130 : 35); i++) {
-      const x = ((i * 73) % w) + Math.sin(time + i) * 9,
-        y = ((i * 41 + time * (season === 2 ? 16 : 22)) % (h + 40)) - 40;
-      box(x, y, season === 2 ? 4 : 2, 2, season === 2 ? "o" : "w");
-    }
+  atmosphere(
+    ctx,
+    farmArt(ctx),
+    state,
+    time,
+    player.village ? "village" : "farm",
+  );
+  if (state.hour >= 17) {
+    if (player.village) {
+      for (const b of buildings)
+        windowLight(b.x, b.y, b.home && b.owner % 3 === 2, time, b.home);
+    } else windowLight(home.x, home.y, state.home === 2, time, true);
+    // Leave a small pool of light around the player after dark.
+    glow(ctx, player.x, player.y - 17, 49, "#ffbe6436");
   }
-  if (state.rain && season !== 3)
-    for (let i = 0; i < 130; i++)
-      box(
-        (i * 73) % w,
-        ((i * 43 + time * 100) % (h + 30)) - 30,
-        1,
-        6,
-        "#d5f6ff99",
-      );
-  if (player.village) weatherDetail(farmArt(ctx), state, time, w, h, season);
-  if (state.hour >= 16)
-    box(
-      0,
-      0,
-      w,
-      h,
-      player.village && state.hour >= 18 ? "#24204a80" : "#52205c45",
-    );
-  ctx.restore();
   if (player.village) townAir(ctx, farmArt(ctx), state, time, season);
   if (!player.village && state.hour >= 16)
     for (let i = 0; i < state.plots.length; i++) {
       if (state.plots[i].fixture !== "lamp") continue;
       const [x, y] = position(i);
-      for (let j = 0; j < 4; j++)
-        oval(x + 13, y - 7, 12 + j * 8, 12 + j * 8, "#ffce4926");
+      glow(ctx, x + 13, y - 7, 45 + Math.sin(time * 4 + i) * 3, "#ffc84cba");
     }
 }
 
