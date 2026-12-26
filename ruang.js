@@ -1,3 +1,4 @@
+import { atmosphere } from "./udara.js";
 import { farmArt } from "./seni.js";
 import { livestock, slots } from "./ternak.js";
 
@@ -315,6 +316,7 @@ export function roomRenderer() {
         centeredSprite(effect.item, x + left, top);
       }
     }
+    if (outside) atmosphere(ctx, farmArt(ctx), state, time, "field");
     for (let d of [-1, 1])
       for (let i = 0; i < 7; i++)
         box(

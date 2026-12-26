@@ -1,9 +1,10 @@
+import { forecast, timeText } from "./cuaca.js";
 import { actorSounds } from "./suara.js";
 import { arrival, unit } from "./senja.js";
 import { interior } from "./seni-rumah.js";
 import { portrait, villagerPortrait, itemArt } from "./seni.js";
 import { reveal } from "./gerak-desa.js";
-import { date, season, seasonIndex } from "./musim.js";
+import { date, season } from "./musim.js";
 import { byId, catalog } from "./barang.js";
 import { ingredients, quantity, make } from "./ekonomi.js";
 import { pic } from "./antarmuka.js";
@@ -221,17 +222,14 @@ export function createCottage(s, { panel, save, sleep, customize, say, stop }) {
       ]),
     );
   }
-  function forecast() {
+  function showForecast() {
     const d = s.day + 1;
-    const weather =
-      d % season(d).rain === 0
-        ? seasonIndex(d) === 3
-          ? "Salju"
-          : "Hujan"
-        : "Cerah";
+    const weather = forecast(d)
+      .map(([h, type]) => timeText(h || 6) + " · " + type)
+      .join("<br>");
     panel(
       "TV Kenanga",
-      `<div class="sheet">Besok · ${date(d)}<br>${weather} · ${weather === "Cerah" ? "Jangan lupa menyiram tanaman." : "Tanaman akan tersiram otomatis."}</div>Pasar besok memberi bonus 25% untuk ${season(d).bonus}.`,
+      `<div class="sheet">Besok · ${date(d)}<br>${weather}<br>${d % season(d).rain !== 0 ? "Jangan lupa menyiram tanaman." : "Tanaman akan tersiram otomatis."}</div>Pasar besok memberi bonus 25% untuk ${season(d).bonus}.`,
     );
   }
   function rug() {
@@ -250,7 +248,7 @@ export function createCottage(s, { panel, save, sleep, customize, say, stop }) {
   // Each object pairs its walkable approach with a larger pointer hit box.
   const objects = [
     ["Ranjang", 94, 135, [16, 50, 85, 157], sleep],
-    ["TV", 116, 115, [86, 38, 145, 105], forecast],
+    ["TV", 116, 115, [86, 38, 145, 105], showForecast],
     ["Surat Kakek", 187, 117, [149, 49, 230, 105], readLetter],
     ["Dapur", 326, 115, [294, 24, 363, 105], kitchen],
     ["Lemari", 348, 135, [364, 38, 415, 140], customize],

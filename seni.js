@@ -2397,8 +2397,10 @@ export function draw(context, state, player, time, target, preview = null) {
       } else fixture(kind, a, b, state.plots, time, state.barn, season === 3);
     }
     animals(time, state, season === 3);
-    if (player.focus >= 0) {
-      const [x, y] = position(player.focus);
+    const focus =
+      player.focus >= 0 ? player.focus : !target && !preview ? player.aim : -1;
+    if (focus >= 0) {
+      const [x, y] = position(focus);
       for (const i of [0, 1])
         for (const j of [0, 1]) {
           box(x + i * 19, y + j * 24, 7, 2, "l");

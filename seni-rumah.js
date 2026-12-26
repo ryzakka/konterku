@@ -1,3 +1,4 @@
+import { weatherFor, lightning } from "./cuaca.js";
 import { hearth, curledCat, garland, vignette } from "./hangat.js";
 import { farmArt } from "./seni.js";
 import { guest, sparkle, unit } from "./senja.js";
@@ -87,15 +88,35 @@ export function interior(ctx, s, t, hero, to, focus, dawn) {
         ["#80c345", "#438856", "#ec7841", "#d4f7ff"][seasonIndex(s.day)],
       );
     }
-    if (s.rain)
-      for (let j = 0; j < 12; j++)
-        box(x + 7 + ((j * 7) % 28), 26 + ((j * 13 + t * 38) % 30), 1, 4, "w");
+
     ctx.globalAlpha = dusk;
     box(x + 6, 25, 31, 36, "#383777");
     oval(x + 25, 33, 5, 5, cream);
     box(x + 14, 37, 2, 2, cream);
     box(x + 29, 51, 2, 2, cream);
     ctx.globalAlpha = 1;
+    const type = weatherFor(s),
+      snow = seasonIndex(s.day) === 3;
+    if (type === "Kabut") box(x + 6, 25, 31, 36, "#d8e7fb8c");
+    if (s.rain || snow) {
+      const storm = type.startsWith("Badai");
+      for (let j = 0; j < (storm ? 22 : type === "Gerimis" ? 5 : 12); j++)
+        box(
+          x + 7 + ((j * 7 + t * (storm ? 15 : 3)) % 28),
+          26 + ((j * 13 + t * (snow ? 12 : 45)) % 30),
+          snow ? 2 : 1,
+          snow ? 2 : 4,
+          "#e2faffaa",
+        );
+      if (
+        type === "Badai" &&
+        !globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches
+      ) {
+        ctx.globalAlpha = lightning(s.day, performance.now() / 1000).flash;
+        box(x + 6, 25, 31, 36, "#fffedf");
+        ctx.globalAlpha = 1;
+      }
+    }
     box(x + 20, 24, 3, 38, dark);
     box(x + 4, 41, 35, 3, dark);
     panel(x - 5, 62, 53, 10);

@@ -1,3 +1,12 @@
+import { nearbyAction, plotAction } from "./aksi-dekat.js";
+import {
+  worldClock,
+  timeText,
+  updateWeather,
+  weatherAt,
+  forecast,
+} from "./cuaca.js";
+import { sky, skyLabel } from "./langit.js";
 import { trackingCamera } from "./kamera.js";
 import { installAudio, soundPanel, mix, playFx, actorSounds } from "./suara.js";
 import { createCinema } from "./santai.js";
@@ -99,6 +108,7 @@ expand(state);
 initFarm(state);
 initLivestock(state);
 restore(state);
+updateWeather(state);
 const ranch = ranchMenu(state, {
   panel,
   construction,
@@ -170,6 +180,7 @@ function book(tab = "Katalog", focus) {
   );
 }
 function save() {
+  updateWeather(state);
   if (balance !== state.gold) playFx("coin", 0, 0.65);
   balance = state.gold;
   if (state.outfit && !state.bag[byId[state.outfit].name]?.n)
@@ -185,12 +196,11 @@ function save() {
 }
 function hud() {
   $("#day span").textContent =
-    "Hari " +
-    state.day +
-    " · " +
-    String(Math.floor(state.hour)).padStart(2, "0") +
-    ":" +
-    (state.hour % 1 ? "30" : "00");
+    "Hari " + state.day + " · " + timeText(state.hour);
+  $("#sky span").textContent = skyLabel(
+    state.hour,
+    weatherAt(state.day, state.hour),
+  );
   $("#calendar span").textContent = date(state.day);
   const max = capacity(state);
   const gauge = $("#energy .gauge");
@@ -247,7 +257,7 @@ function calendar() {
   const current = season(state.day);
   panel(
     "Kalender",
-    `<div class="ribbon">Tahun ${Math.floor((state.day - 1) / 28) + 1} · Hari ${state.day} · ${state.rain ? (seasonIndex(state.day) === 3 ? "Salju" : "Hujan") : "Cerah"}</div>
+    `<div class="ribbon">Tahun ${Math.floor((state.day - 1) / 28) + 1} · Hari ${state.day} · ${weatherAt(state.day, state.hour)}</div>
  <div class="week">${Array.from({ length: 7 }, (_, i) => `<b class="${i === (state.day - 1) % 7 ? "now" : ""}">${i + 1}</b>`).join("")}</div>
  ${seasons.map((s) => `<div class="season-row ${s === current ? "now" : ""}">${pic(produce[s.bonus])}<b>${s.name}</b><span>${s.bonus} +25%</span></div>`).join("")}
  <p>Musim berganti tiap 7 hari. Tanaman tetap hidup. Hujan dan salju menyiram lahan.</p>`,
@@ -316,6 +326,8 @@ function construction(id) {
   });
 }
 function travel() {
+  aimed = -1;
+  pickNext = false;
   target = null;
   player.effect = null;
   player.village = !player.village;
@@ -560,6 +572,8 @@ function sleep() {
         "Tidur sampai besok",
         () => {
           barnRoom.leave();
+          aimed = -1;
+          pickNext = false;
           const built = morning(state);
           playFx("reward", 0.12, 0.6);
           if (cottage.active) cottage.wake();
@@ -571,13 +585,7 @@ function sleep() {
           say(
             built
               ? (built === "barn" ? "Kandang" : "Rumah") + " selesai!"
-              : date(state.day) +
-                  " · " +
-                  (state.rain
-                    ? seasonIndex(state.day) === 3
-                      ? "Salju"
-                      : "Hujan"
-                    : "Cerah"),
+              : date(state.day) + " · " + weatherAt(state.day, state.hour),
           );
         },
       ],
@@ -585,6 +593,8 @@ function sleep() {
   );
 }
 function go(x, y, action, obstacle = -1) {
+  aimed = -1;
+  pickNext = false;
   player.effect = null;
   const waypoints = route(player, x, y, state.plots, obstacle);
   if (!waypoints) {
@@ -717,10 +727,50 @@ function menu() {
       );
 }
 $("#day").onclick = sleep;
+$("#sky").onclick = () => {
+  const hours = forecast(state.day);
+  const next = hours.find(([h]) => h > state.hour);
+  const wait = (h) => {
+    state.hour = h;
+    save();
+    say(timeText(state.hour) + " · " + weatherAt(state.day, state.hour));
+  };
+  const actions = [];
+  if (state.hour < 23)
+    actions.push(["Tunggu 1 jam", () => wait(state.hour + 1)]);
+  if (next && next[0] - state.hour > 1)
+    actions.push(["Tunggu hingga " + timeText(next[0]), () => wait(next[0])]);
+  panel(
+    "Langit hari ini",
+    '<div class="ribbon">' +
+      date(state.day) +
+      " · " +
+      timeText(state.hour) +
+      '</div><div class="outlook">' +
+      hours
+        .map(
+          ([h, type], i) =>
+            '<div class="' +
+            (state.hour >= h && state.hour < (hours[i + 1]?.[0] ?? 24)
+              ? "now"
+              : "") +
+            '">' +
+            timeText(h || 6) +
+            "<b>" +
+            type +
+            "</b></div>",
+        )
+        .join("") +
+      "</div><small>10 detik bermain = 10 menit di Kenanga. Jam berhenti saat membuka menu atau minigame.</small>",
+    actions,
+  );
+};
 $("#menu").onclick = menu;
 $("#book").onclick = () => book();
 $("#money").onclick = market;
 function select(id) {
+  aimed = -1;
+  pickNext = false;
   target = null;
   notice = "";
   if (id === "bag") return inventory();
@@ -838,7 +888,12 @@ function farm(i) {
   const p = state.plots[i];
   if (p.block) {
     const [name, required, resource, count] = blocks[p.block];
-    if (tool !== required) return say(name + " • Gunakan " + tools[required]);
+    if (tool !== required)
+      return say(
+        p.block === "t"
+          ? "Tekan E atau Tebang pohon"
+          : name + " • Gunakan " + tools[required],
+      );
     if (p.block === "t") {
       axe.begin(
         treeSize(variant(i)),
@@ -936,7 +991,8 @@ function targetPlot(x, y) {
   const tile = fieldIndex(x, y);
   if (
     !state.plots[tile]?.fixture &&
-    tool === "axe" &&
+    (tool === "axe" ||
+      (!state.plots[tile]?.block && !state.plots[tile]?.tilled)) &&
     !["t", "l"].includes(state.plots[tile]?.block)
   ) {
     // The tree crown extends into the row above its trunk.
@@ -945,7 +1001,34 @@ function targetPlot(x, y) {
   }
   return tile;
 }
-function interact(x, y) {
+let aimed = -1,
+  pickNext = false;
+const useFarm = $("#use-farm");
+function actionHere() {
+  return nearbyAction(state, player, tool, aimed);
+}
+function updateAction() {
+  useFarm.hidden = !!(player.village || target || layout.active);
+  if (useFarm.hidden) return;
+  const act = actionHere();
+  const label = pickNext ? "Batal" : act?.name || "Pilih objek";
+  if (useFarm.textContent !== label) useFarm.textContent = label;
+  player.aim = act?.index ?? -1;
+}
+function useNearby() {
+  if (player.village || target || layout.active) return;
+  const act = actionHere();
+  if (pickNext || !act) {
+    pickNext = !pickNext;
+    return say(
+      pickNext ? "Ketuk pohon, air, atau petak" : "Pilihan dibatalkan",
+    );
+  }
+  interact(act.x, act.y, true, act.index);
+}
+useFarm.onclick = useNearby;
+function interact(x, y, auto = pickNext, fixedIndex) {
+  pickNext = false;
   const bounds = player.village ? villageBounds : farmBounds;
   if (player.village) return town.interact(x, y);
   if (
@@ -976,10 +1059,16 @@ function interact(x, y) {
   }
   if (fixture === "gate" || fixture === "path") return go(x, y);
   if (fixture) return say("Bangun · Tata lahan untuk membongkar");
-  const index = targetPlot(x, y);
+  const index = fixedIndex ?? targetPlot(x, y);
   if (index !== -1) {
     const [px, py] = position(index);
+    const choice = plotAction(state, index);
+    if (auto && choice && !state.fertilize) {
+      tool = choice.tool;
+      hud();
+    }
     const stand = () => {
+      aimed = index;
       if (state.fertilize) {
         const previous = { ...state.plots[index] };
         if (fertilize(state, state.plots[index])) {
@@ -1013,11 +1102,10 @@ function interact(x, y) {
       return go(px + 13, py + 13, stand, index);
     }
     if (!state.plots[index].tilled && tool !== "hoe")
-      return go(
-        px + 13,
-        py + 13,
-        tool === "seed" ? () => say("Cangkul tanah ini dulu") : undefined,
-      );
+      return go(px + 13, py + 13, () => {
+        aimed = index;
+        if (tool === "seed") say("Cangkul tanah ini dulu");
+      });
     for (const side of [dir, -dir]) {
       const x = px + 13 + side * 25;
       if (!blocked(x, py + 16, false, state.plots))
@@ -1032,7 +1120,11 @@ function interact(x, y) {
   if (inPond(x, y) || (x >= 340 && x < 405 && Math.abs(y - 300) < 15)) {
     const south = y > 700;
     return go(south ? 772 : 381, south ? 868 : 300, () => {
-      if (tool !== "rod") return say("Pilih pancing lalu ketuk kolam");
+      if (auto) {
+        tool = "rod";
+        hud();
+      }
+      if (tool !== "rod") return say("Tekan E atau Pancing");
       if (!state.energy) return sleep();
       line.begin(
         player,
@@ -1091,11 +1183,14 @@ window.onkeydown = (e) => {
     return cinema.open();
   if (
     !player.village &&
-    ["e", "Enter"].includes(e.key) &&
-    Math.hypot(player.x - home.x + 19, player.y - home.y - 36) < 40
+    ["e", "enter"].includes(e.key.toLowerCase()) &&
+    !e.ctrlKey &&
+    !e.metaKey
   ) {
+    if (e.key === "Enter" && e.target.closest?.("button")) return;
     e.preventDefault();
-    return cottage.enter();
+    if (!e.repeat) useNearby();
+    return;
   }
   if (e.key.toLowerCase() === "j") return $("#explore").click();
   if (e.key.toLowerCase() === "b") return book();
@@ -1116,8 +1211,12 @@ window.onkeydown = (e) => {
     if (e.repeat && target) return;
     const x = player.x + 18 * direction[0],
       y = player.y + 18 * direction[1];
-    if (!player.village && state.plots[fieldIndex(x, y)]?.block)
-      return interact(x, y);
+    if (!player.village && state.plots[fieldIndex(x, y)]?.block) {
+      aimed = fieldIndex(x, y);
+      target = null;
+      player.left = direction[0] < 0;
+      return;
+    }
     if (
       player.room
         ? !roomBlocked(player.room, x, y)
@@ -1128,10 +1227,6 @@ window.onkeydown = (e) => {
   }
   if (!player.village && /^[1-8]$/.test(e.key))
     select(Object.keys(tools)[Number(e.key) - 1]);
-  if (e.key === "Enter") {
-    e.preventDefault();
-    interact(player.x, player.y);
-  }
 };
 function resize() {
   if (player.room) {
@@ -1179,15 +1274,42 @@ function currentPlace() {
   if (player.room) return "room";
   return player.village ? "village" : "farm";
 }
-let prev = 0;
+const tick = worldClock();
+const skyCanvas = $("#sky canvas");
+let prev = 0,
+  skyFrame = -1;
 function frame(ms) {
   const opening = document.documentElement.classList.contains("opening");
   const place = currentPlace();
+  const paused =
+    opening ||
+    cinema.active ||
+    state.intro != null ||
+    document.hidden ||
+    layout.active ||
+    !!document.querySelector("dialog[open]");
+  if (tick(state, ms, paused)) save();
+  if (
+    !opening &&
+    !cinema.active &&
+    (place === "farm" || place === "village" || place === "room") &&
+    Math.floor(ms / 100) !== skyFrame
+  ) {
+    skyFrame = Math.floor(ms / 100);
+    sky(
+      skyCanvas,
+      state.hour,
+      weatherAt(state.day, state.hour),
+      ms / 1000,
+      state.day,
+    );
+  }
   mix(
     state,
     place,
     opening || cinema.active,
     dialog.open || state.intro != null,
+    ms / 1000,
   );
   if (opening) {
     prev = ms;
@@ -1236,6 +1358,7 @@ function frame(ms) {
     requestAnimationFrame(frame);
     return;
   }
+  updateAction();
   actorSounds(player, ms, !!target, !!player.room);
   if (player.room) {
     [cx, cy] = town.inside(ctx, target);

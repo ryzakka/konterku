@@ -1,3 +1,4 @@
+import { timeText } from "./cuaca.js";
 import { hookLabel } from "./kail.js";
 import { regions, regionFor } from "./wilayah.js";
 import { catalog, byId, named, replacements } from "./barang.js";
@@ -159,8 +160,7 @@ export function journal(s, api, tab, focus) {
       pic(s.rain ? "rain" : "sun") +
       date(s.day) +
       " · " +
-      String(Math.floor(s.hour)).padStart(2, "0") +
-      (s.hour % 1 ? ":30" : ":00") +
+      timeText(s.hour) +
       "</span><span>" +
       pic("bolt") +
       s.energy +

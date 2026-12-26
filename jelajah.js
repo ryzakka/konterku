@@ -1,3 +1,4 @@
+import { timeText, weatherAt } from "./cuaca.js";
 import { trackingCamera } from "./kamera.js";
 import { actorSounds } from "./suara.js";
 import { timber } from "./tebang.js";
@@ -340,7 +341,18 @@ export function explorer(s, { save, book, stop, line, axe }) {
   function closest() {
     if (v.bank) return v.bank;
     const n = near(v.visible, v.actor);
-    return n && distance(n, v.actor) <= tile * 2.35 ? n : null;
+    if (n && distance(n, v.actor) <= tile * 2.35) return n;
+    if (v.map.id === "ocean") return null;
+    const i = cell(v.actor.x, v.actor.y);
+    for (const offset of [1, -1, cols, -cols]) {
+      const water = v.map.terrain[i + offset];
+      if (
+        water?.kind === "water" &&
+        distance(v.actor, center(i + offset)) <= tile * 1.56
+      )
+        return { ...center(i + offset), kind: "water", place: water.water };
+    }
+    return null;
   }
   function status() {
     if (ui.hidden) return;
@@ -357,7 +369,7 @@ export function explorer(s, { save, book, stop, line, axe }) {
             "/20 · " +
             Math.min(2, s.samples[s.floor] || 0) +
             "/2 batu"
-          : date(s.day) + " · " + clock(s));
+          : date(s.day) + " · " + weatherAt(s.day, s.hour));
     const label = actionButton(focus),
       busy = !!v.route.length;
     const token = [
@@ -374,8 +386,7 @@ export function explorer(s, { save, book, stop, line, axe }) {
     lastStatus = token;
     $("#exp-time").innerHTML =
       pic(s.rain ? "rain" : s.hour >= 18 ? "moon" : "sun") +
-      String(Math.floor(s.hour)).padStart(2, "0") +
-      (s.hour % 1 ? ":30" : ":00") +
+      timeText(s.hour) +
       pic("bolt") +
       s.energy;
     $(".trail-name").textContent =

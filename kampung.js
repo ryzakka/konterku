@@ -128,7 +128,7 @@ export function morning(s) {
   }
   for (const a of s.herd || []) if (a) a.outside = false;
   s.day++;
-  s.hour = 7;
+  s.hour = 6;
   s.energy = capacity(s);
   s.rain = s.day % season(s.day).rain === 0;
   for (const p of s.plots) {

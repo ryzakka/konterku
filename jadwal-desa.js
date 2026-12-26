@@ -47,8 +47,7 @@ export const buildings = residents.flatMap(({ x, y, name }, owner) => [
 ]);
 export const places = Object.fromEntries(buildings.map((b) => [b.id, b]));
 export const porch = (b) => ({ x: b.x - 19, y: b.y + 16 });
-export const hourLabel = (h) =>
-  String(Math.floor(h)).padStart(2, "0") + (h % 1 ? ":30" : ":00");
+export { timeText as hourLabel } from "./cuaca.js";
 const morning = [
   [115, 205],
   [181, 166],

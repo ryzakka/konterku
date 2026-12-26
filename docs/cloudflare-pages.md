@@ -46,7 +46,7 @@ Ketuk papan **Hutan** di depan rumah atau tekan **J** untuk memilih kawasan jela
 
 Buat beliung, bubu dan perahu di bengkel. Tambang dua batu di lantai terdalam yang sudah terbuka untuk membuka tangga berikutnya. Uji perjalanan dengan `node scripts/cek-jelajah.cjs` dan jalur setiap musim dan lantai dengan `node --test tests/wilayah.test.cjs`.
 
-Di **Desa**, ketuk bangunan untuk masuk, atau tekan **M** untuk memilih tujuan pada peta. **Jadwal** atau **T** menampilkan kegiatan harian enam warga. Tekan **Temui** untuk berjalan ke lokasi mereka. Jam desa maju 30 menit setiap 25 detik saat pemain diam tanpa dialog terbuka. Gunakan **+1 jam** untuk menunggu. Ketuk pemilik untuk mengobrol dan **Meja layanan** untuk bertransaksi saat pemilik bekerja. Gunakan **Keluar** atau **Esc** untuk kembali ke jalan.
+Di **Desa**, ketuk bangunan untuk masuk, atau tekan **M** untuk memilih tujuan pada peta. **Jadwal** atau **T** menampilkan kegiatan harian enam warga. Tekan **Temui** untuk berjalan ke lokasi mereka. Gunakan **+1 jam** untuk menunggu. Ketuk pemilik untuk mengobrol dan **Meja layanan** untuk bertransaksi saat pemilik bekerja. Gunakan **Keluar** atau **Esc** untuk kembali ke jalan.
 
 Uji denah, jam kerja, pertemanan lama dan biaya layanan dengan `node --test tests/kampung.test.cjs`. Jalankan `node scripts/cek-kampung.cjs` untuk menguji kunjungan dan transaksi dalam Chromium. Skrip memakai simpanan uji terpisah dengan tenaga dan bahan contoh untuk klinik dan pandai besi.
 
@@ -55,6 +55,16 @@ Untuk merekam animasi enam warga, jalankan `node scripts/rekam-desa.cjs` dengan 
 Dengan pengaturan yang sama, jalankan `node scripts/rekam-aksi.cjs` untuk merekam `Kenanga-Aksi-Petani.mp4`. Skrip menyiapkan petak, beliung dan ternak dalam profil sementara. Setiap adegan menggunakan kontrol gim dan memeriksa tenaga atau barang yang dihasilkan. Nama aksi di pojok kiri bawah hanya muncul di video.
 
 Saat bermain, ketuk petak atau sasaran dan tunggu petani mendekat. Perubahan tersimpan segera saat aksi berhasil. Petak dan batuan di layar berubah saat alat menyentuh sasaran. Pemain bisa langsung bergerak lagi untuk memotong animasi. Di kandang atau padang, pilih hewan dan gunakan tombol perawatan.
+
+### Waktu, cuaca dan tombol aksi
+
+Setelah tidur, petani bangun pukul 06.00. Sepuluh detik bermain memajukan jam sepuluh menit di semua area. Waktu yang dibutuhkan untuk melakukan pekerjaan tetap berlaku. Jam otomatis menjeda saat dialog, minigame, prolog, tata lahan atau Mode Santai dibuka dan saat tab disembunyikan. Jam berhenti di 23.50 sampai pemain memilih tidur.
+
+Ketuk gambar langit di dekat jam untuk melihat prakiraan hari ini dan menunggu satu jam atau sampai perubahan berikutnya. TV di rumah menampilkan prakiraan besok. Kalender musim menentukan hari hujan. Gerimis dan hujan membasahi petak, tanah tetap basah saat langit cerah kembali. Badai disertai kilat dan suara guntur yang menyusul. Pengaturan **Kurangi gerakan** di perangkat mematikan kilat.
+
+Ketuk kolam atau pohon untuk mendekat. Tekan **E** atau tombol **Pancing** atau **Tebang pohon** di dekat bilah alat. Dengan alat yang tepat di tangan, ketuk langsung objeknya. Saat tidak ada sasaran di dekat petani, tekan **E** atau **Pilih objek** lalu ketuk tujuan. Tombol aksi juga mengikuti tahap pengolahan petak dan jenis rintangan. Di kawasan jelajah, gunakan **E** atau tombol aksi untuk berinteraksi dengan objek terdekat.
+
+Jalankan `node scripts/cek-cuaca.cjs` untuk menguji waktu, guntur dan interaksi lewat Chromium. Jalankan `node scripts/rekam-cuaca.cjs` untuk membuat [pratinjau cuaca](../pratinjau/Kenanga-Cuaca.mp4). Perekam menggunakan profil uji pada hari 1 dan 4, membersihkan jalur menuju pohon contoh dan memakai tombol tunggu untuk mempercepat perubahan cahaya. Aset audio cuaca bisa dibuat ulang dengan `python3 scripts/cuaca.py` menggunakan NumPy, SciPy dan FFmpeg.
 
 ### Suara dan suasana saat bermain
 

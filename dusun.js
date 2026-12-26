@@ -1,3 +1,4 @@
+import { weatherAt } from "./cuaca.js";
 import { residents, capacity } from "./kampung.js";
 import { byId, catalog } from "./barang.js";
 import { pic, face } from "./antarmuka.js";
@@ -47,7 +48,6 @@ export function village(s, p, api) {
     walkers = [];
   let time = 0,
     last = 0,
-    elapsed = 0,
     meeting = -1;
   function button(id, title, content, fn) {
     const b = document.createElement("button");
@@ -90,7 +90,6 @@ export function village(s, p, api) {
     p.people = [];
     meeting = -1;
     walkers.length = 0;
-    elapsed = 0;
     last = 0;
     resize();
     sync();
@@ -281,7 +280,6 @@ export function village(s, p, api) {
   function wait() {
     if (s.hour >= 23) return;
     stop();
-    elapsed = 0;
     s.hour = Math.min(23, s.hour + 1);
     save();
     sync();
@@ -293,7 +291,7 @@ export function village(s, p, api) {
       '<div class="ribbon">' +
         hourLabel(s.hour) +
         " · " +
-        (s.rain ? "Cuaca buruk" : "Cerah") +
+        weatherAt(s.day, s.hour) +
         " · Pilih warga untuk melihat kegiatannya.</div>",
       residents.map((r, i) => {
         const task = currentTask(s, i);
@@ -423,20 +421,12 @@ export function village(s, p, api) {
       delete p.greeted;
     }
     if (!moving) meeting = -1;
-    if (!pause && !moving && s.hour < 23) {
-      elapsed += dt;
-      if (elapsed >= 25) {
-        elapsed = 0;
-        s.hour += 0.5;
-        save();
-        sync();
-      }
-    }
+    $("#v-wait").disabled = s.hour >= 23;
     p.people = [];
     for (const i of residents.keys()) {
       const task = currentTask(s, i);
       const w = (walkers[i] ??= { task, path: [], point: { ...spot(task) } });
-      if (w.task.from !== task.from) {
+      if (w.task.from !== task.from || w.task.room !== task.room) {
         if (w.task.room !== task.room || !task.room) {
           const from = w.path.length ? w.point : spot(w.task),
             to = spot(task);

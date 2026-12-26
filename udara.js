@@ -1,3 +1,4 @@
+import { weatherFor, lightning } from "./cuaca.js";
 import { glow, sunlight, vignette } from "./hangat.js";
 // Effects use world coordinates so that panning reveals the same gust or shower.
 import { seasonIndex } from "./musim.js";
@@ -63,7 +64,8 @@ export function chimney(ctx, { oval }, x, y, time, rain) {
 export function daylight(hour) {
   return {
     sunset: clamp(1 - Math.abs(hour - 16.75) / 2),
-    night: clamp((hour - 16.5) / 2.5),
+    night: Math.max(clamp((hour - 16.75) / 2.25), clamp((6.9 - hour) / 1.65)),
+    dawn: clamp(1 - Math.abs(hour - 6.55) / 1.35),
     morning: clamp((10 - hour) / 3),
   };
 }
@@ -145,10 +147,14 @@ function butterflies({ box, oval }, bounds, t) {
   });
 }
 
-function precipitation(ctx, { box }, bounds, t, snow, heavy) {
-  const size = snow ? (heavy ? 32 : 59) : 31;
+function precipitation(ctx, { box }, bounds, t, snow, heavy, type) {
+  const storm = type.startsWith("Badai"),
+    mist = type === "Gerimis";
+  const size = storm ? 22 : mist ? 46 : snow ? (heavy ? 32 : 59) : 31;
   cells(bounds, size, snow ? 56 : 94, (i, j, x, y, r) => {
-    const rate = snow ? 0.4 + r * 0.35 : 1.55 + r * 0.87;
+    const rate =
+      (snow ? 0.4 + r * 0.35 : 1.55 + r * 0.87) *
+      (storm ? 1.35 : mist ? 0.82 : 1);
     const clock = t * rate + sample(i, j, 7) * 9,
       n = Math.floor(clock),
       u = cycle(clock);
@@ -157,7 +163,7 @@ function precipitation(ctx, { box }, bounds, t, snow, heavy) {
     y += size * (sample(i, j, n + 255) - 0.5);
     if (snow) {
       ctx.globalAlpha = clamp(Math.min(u, 1 - u) * 6) * (0.45 + 0.55 * r);
-      x += u * 17 + Math.sin(t * 2 + j) * 6;
+      x += u * (storm ? 53 : 17) + Math.sin(t * 2 + j) * 6;
       y += u * 44 - 22;
       if (r > 0.89) {
         box(x - 1, y + 1, 5, 1, "#faffff");
@@ -167,15 +173,21 @@ function precipitation(ctx, { box }, bounds, t, snow, heavy) {
     }
     if (u < 0.72) {
       const f = u / 0.72;
-      ctx.globalAlpha = (0.32 + r * 0.52) * clamp(f * 6);
-      x -= 17 * (1 - f);
+      ctx.globalAlpha = (mist ? 0.14 : 0.26) * (1 + r) * clamp(f * 6);
+      x -= (storm ? 43 + 9 * Math.sin(t * 0.85) : mist ? 6 : 17) * (1 - f);
       y -= 72 * (1 - f);
-      const h = r > 0.55 ? 4 : 3;
+      const h = storm ? 6 : mist ? 2 : r > 0.55 ? 4 : 3;
       for (let k = 0; k < h; k++)
-        box(x + k - h, y + k * 3 - h * 3, 1, 3, "#dbf7ff");
+        box(
+          x + (k - h) * (storm ? 2 : 1),
+          y + k * 3 - h * 3,
+          storm ? 2 : 1,
+          3,
+          "#dbf7ff",
+        );
     } else {
       const f = (u - 0.72) / 0.28;
-      ctx.globalAlpha = (1 - f) * 0.72;
+      ctx.globalAlpha = (1 - f) * (mist ? 0.35 : 0.72);
       box(x - 2 - 3 * f, y, 4 + 6 * f, 1, "#c0e9ff");
       if (r > 0.38)
         for (const d of [-1, 1])
@@ -216,7 +228,8 @@ export function atmosphere(ctx, art, s, t, place) {
     frozen = place === "lake",
     snow = frozen || season === 3;
   const land = place !== "shore" && place !== "ocean";
-  const light = exposure(ctx, s, t),
+  const type = weatherFor(s);
+  const light = exposure(ctx, s, t, type),
     { night, sunset, morning } = light;
   ctx.save();
   const tint = (c, alpha) => {
@@ -226,8 +239,8 @@ export function atmosphere(ctx, art, s, t, place) {
     ctx.fillRect(left, top, w, h);
     ctx.globalAlpha = 1;
   };
-  if (s.rain) tint(snow ? "#6573ad" : "#2b4776", snow ? 0.13 : 0.24);
-  else if (!night) {
+  if (light.shade) tint(snow ? "#6573ad" : "#263664", light.shade);
+  if (!s.rain && night < 0.9) {
     const gradient = ctx.createLinearGradient(
       left,
       top,
@@ -251,11 +264,28 @@ export function atmosphere(ctx, art, s, t, place) {
   }
   tint("#ef5b31", sunset * 0.22);
   tint("#17164b", night * 0.59);
+  if (light.dawn && !s.rain) {
+    tint("#cb5279", light.dawn * 0.17);
+    const glow = ctx.createLinearGradient(
+      left,
+      top,
+      left + w * 0.8,
+      top + h * 0.42,
+    );
+    glow.addColorStop(0, "#ffdd86");
+    glow.addColorStop(0.6, "#fa95604d");
+    glow.addColorStop(1, "#f6767500");
+    tint(glow, 0.58 * light.dawn);
+  }
   haze(ctx, bounds, t, light, snow, s.rain);
+  if (light.fog > 0.01) fogBanks(ctx, bounds, t, light.fog);
+  if (type === "Badai" && !frozen)
+    bolt(ctx, bounds, lightning(s.day, t), s.day);
+
   if (!s.rain) sunlight(ctx, bounds, t, morning, sunset, night);
   else vignette(ctx, left, top, w, h, 0.27 + night * 0.17);
   if (s.rain || snow)
-    precipitation(ctx, art, bounds, t, snow, s.rain || frozen);
+    precipitation(ctx, art, bounds, t, snow, s.rain || frozen, type);
   else if (land) {
     if (season === 2 || (season === 0 && s.hour < 18))
       drift(ctx, art, bounds, t, season === 2);
@@ -316,15 +346,30 @@ export function gardenBirds(ctx, { box, oval }, t) {
 
 // Ease clock jumps from work actions, but never carry dusk into the next day.
 const exposures = new WeakMap();
-function exposure(ctx, s, t) {
+function exposure(ctx, s, t, type) {
   const last = exposures.get(ctx);
   let hour = s.hour;
+  let shade =
+    {
+      Gerimis: 0.14,
+      Hujan: 0.27,
+      Badai: 0.47,
+      Mendung: 0.22,
+      Berawan: 0.085,
+      Kabut: 0.13,
+      Salju: 0.15,
+      "Badai salju": 0.34,
+    }[type] || 0;
+  let fog = type === "Kabut" ? 1 : type === "Badai salju" ? 0.65 : 0;
   if (last?.day === s.day && t >= last.t && t - last.t < 0.5) {
-    hour += (last.hour - hour) * Math.exp((last.t - t) * 3.1);
+    const fade = Math.exp((last.t - t) * 1.8);
+    hour += (last.hour - hour) * fade;
+    shade += (last.shade - shade) * fade;
+    fog += (last.fog - fog) * fade;
     if (Math.abs(hour - s.hour) < 0.005) hour = s.hour;
   }
-  exposures.set(ctx, { day: s.day, t, hour });
-  return daylight(hour);
+  exposures.set(ctx, { day: s.day, t, hour, shade, fog });
+  return { ...daylight(hour), shade, fog };
 }
 
 function haze(ctx, bounds, t, light, snow, rain) {
@@ -374,6 +419,68 @@ function haze(ctx, bounds, t, light, snow, rain) {
         ctx.fillRect(x, y - 2, 1, 6);
       }
     });
+  }
+  ctx.restore();
+}
+
+// Separate bands give the mist depth while the area around the farmer stays readable.
+function fogBanks(ctx, { left, top, w, h }, time, alpha) {
+  ctx.save();
+  ctx.globalAlpha = 0.2 * alpha;
+  ctx.fillStyle = "#d7e2ea";
+  ctx.fillRect(left, top, w, h);
+  for (let j = 0; j < 13; j++) {
+    const span = w * 0.51;
+    const x =
+      left -
+      span +
+      cycle(j * 0.381 + time * (j % 2 ? 0.022 : 0.013)) * (w + 2 * span);
+    const y = top + h * ((j * 0.711) % 1) + Math.sin(j + time * 0.4) * 9;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(span, 32 + (j % 4) * 12);
+    const mist = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
+    mist.addColorStop(0, "#f1faff");
+    mist.addColorStop(1, "#e1eeff00");
+    ctx.fillStyle = mist;
+    ctx.globalAlpha = alpha * (j % 2 ? 0.37 : 0.25);
+    ctx.fillRect(-1, -1, 2, 2);
+    ctx.restore();
+  }
+  ctx.restore();
+}
+const reduceFlash = globalThis.matchMedia?.("(prefers-reduced-motion: reduce)");
+function bolt(ctx, { left, top, w, h }, { cycle, age, flash }, day) {
+  if (flash < 0.01 || reduceFlash?.matches) return;
+  const seed = cycle + 17 * day;
+  const x = left + w * (seed % 2 ? 0.78 : 0.22);
+  ctx.save();
+  ctx.globalAlpha = 0.34 * flash;
+  ctx.fillStyle = "#d8ebff";
+  ctx.fillRect(left, top, w, h);
+  ctx.globalAlpha = 0.85 * flash;
+  glow(ctx, x, top, h * 0.78, "#b6dcff");
+  if (age < 0.36) {
+    // Seeded stepped segments keep the forks still as the flash fades.
+    function branch(a, b, steps, drift, main) {
+      for (let i = 0; i < steps; i++) {
+        const dx = Math.round(12 * sample(seed, i, steps) - 6 + drift);
+        const dy = Math.max(3, Math.round(h * 0.013));
+        if (main && (i === 6 || i === 16))
+          branch(a, b, 11, i === 6 ? -5 : 5, false);
+        for (let k = 0; k < dy; k++) {
+          const px = Math.round(a + (dx * k) / dy),
+            py = Math.round(b + k);
+          ctx.fillStyle = "#aac6fe66";
+          ctx.fillRect(px - 2, py, 6, 1);
+          ctx.fillStyle = "#fffef8";
+          ctx.fillRect(px, py, main ? 2 : 1, 1);
+        }
+        a += dx;
+        b += dy;
+      }
+    }
+    branch(x, top, 29, seed % 2 ? -1 : 1, true);
   }
   ctx.restore();
 }

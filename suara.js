@@ -1,3 +1,4 @@
+import { lightning, weatherFor } from "./cuaca.js";
 import { seasonIndex } from "./musim.js";
 import { impact } from "./aksi.js";
 
@@ -22,7 +23,20 @@ export function soundscape(s, place) {
     night = s.hour >= 17,
     cold = season === 3 || place === "lake";
   const inside = ["home", "room", "barn"].includes(place);
-  const weather = s.rain && !cold ? "hujan" : "angin";
+  const type = weatherFor(s);
+  const storm = type.startsWith("Badai");
+  const weather =
+    type === "Kabut"
+      ? "kabut"
+      : cold
+        ? storm
+          ? "badai"
+          : "angin"
+        : type === "Gerimis"
+          ? "gerimis"
+          : s.rain
+            ? "hujan"
+            : "angin";
   const local = {
     home: "perapian",
     room: "perapian",
@@ -38,6 +52,7 @@ export function soundscape(s, place) {
   return {
     music: songs[season],
     nature,
+    gust: storm && !cold && place !== "mine" ? "badai" : null,
     background:
       place === "mine" || nature === weather || (inside && !s.rain)
         ? null
@@ -204,9 +219,39 @@ async function loop(slot, name, level, fade) {
   layer.gain.gain.setTargetAtTime(layer.level, ctx.currentTime, fade / 4);
   source.start(ctx.currentTime);
 }
-export function mix(s, place, cinema, dialogue) {
+let thunder, lastRoll;
+function stormAudio(day, t, inside) {
+  const strike = lightning(day, t);
+  const key = day + "-" + strike.cycle;
+  if (
+    !thunder ||
+    key === lastRoll ||
+    strike.age < strike.delay ||
+    strike.age > strike.delay + 0.22 ||
+    document.hidden
+  )
+    return;
+  lastRoll = key;
+  const roll = ctx.createBufferSource();
+  roll.buffer = thunder;
+  roll.playbackRate.value = 0.95 + 0.07 * Math.sin(strike.cycle * 1.6);
+  roll.connect(
+    gainNode(
+      channels.nature,
+      (inside ? 0.42 : 1) * (1.5 - strike.delay * 0.38),
+    ),
+  );
+  roll.start(ctx.currentTime);
+}
+export function mix(s, place, cinema, dialogue, t) {
   if (!ctx) return;
-  const id = [s.day, s.hour >= 17, !!s.rain, place, cinema, dialogue].join("-");
+  const type = weatherFor(s);
+  if (!cinema && type === "Badai" && place !== "mine" && place !== "lake") {
+    if (!thunder && !cache.has("guntur"))
+      load("guntur").then((b) => (thunder = b));
+    stormAudio(s.day, t, ["barn", "home", "room"].includes(place));
+  }
+  const id = [s.day, s.hour >= 17, type, place, cinema, dialogue].join("-");
   if (previous === id) return;
   previous = id;
   if (cinema) {
@@ -226,10 +271,15 @@ export function mix(s, place, cinema, dialogue) {
   loop(
     "music",
     music,
-    dialogue ? 0.45 : inside || s.hour >= 17 ? 0.74 : 1,
+    dialogue
+      ? 0.45
+      : inside || s.hour >= 17 || type.startsWith("Badai")
+        ? 0.74
+        : 1,
     1.8,
   );
-  loop("nature", nature, inside ? 0.56 : 0.85, 1.2);
+  loop("nature", nature, inside ? 0.56 : type === "Kabut" ? 0.48 : 0.85, 1.2);
+  loop("gust", soundtrack.gust, inside ? 0.36 : 0.88, 1.4);
   loop("background", background, inside ? 0.21 : s.rain ? 0.68 : 0.28, 1.3);
 }
 
