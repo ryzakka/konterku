@@ -1,3 +1,4 @@
+import { gain } from "./keahlian.js";
 import { impact } from "./aksi.js";
 
 // The same variant drives the silhouette, the timing window and the wood yield.
@@ -110,5 +111,6 @@ export function settleChop(s, g, clear) {
   const count = g.wood + Number(bonus);
   clear();
   s.materials.Kayu += count;
+  gain(s, "farm", count);
   return (bonus ? "Sempurna! " : "") + "+" + count + " Kayu";
 }

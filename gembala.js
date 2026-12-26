@@ -156,7 +156,7 @@ export function createBarnRoom(
       work(() => {
         const result = takeProduce(state, index);
         if (!result) return;
-        note = collect(...result);
+        note = collect(...result, a.petted === state.day);
         item = livestock[a.kind].item;
         return note;
       });

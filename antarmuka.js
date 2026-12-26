@@ -51,3 +51,21 @@ export function windowPanel(
   dialog.showModal();
   dialog.scrollTop = 0;
 }
+export function starRow(grade) {
+  if (!grade) return "";
+  const color = ["", "#daecff", "#ffd542", "#f59cfd"][grade];
+  const svg =
+    '<svg aria-hidden="true" viewBox="0 0 15 15"><path stroke="#542338" stroke-width="1.5" fill="' +
+    color +
+    '" d="M7.5 1 9.6 5.1 14 5.8 10.8 9 11.6 13.6 7.5 11.5 3.4 13.6 4.2 9 1 5.8 5.4 5.1Z"/><path fill="white" d="M6 6h2v2H6z"/></svg>';
+  return (
+    '<i class="star-row" aria-label="' +
+    grade +
+    ' bintang">' +
+    svg.repeat(grade) +
+    "</i>"
+  );
+}
+export function badge(entry) {
+  return entry?.stars ? starRow(entry.stars.findLastIndex(Boolean) + 1) : "";
+}

@@ -1,3 +1,4 @@
+import { removeUnits } from "./keahlian.js";
 import { advance } from "./ekonomi.js";
 import { season, capacity } from "./musim.js";
 export { seasons, season, seasonIndex, capacity, date } from "./musim.js";
@@ -144,7 +145,7 @@ export function socialize(s, i, kind) {
   if (friend[kind] === s.day) return false;
   if (kind === "gift") {
     if (!s.bag[gift]?.n) return false;
-    if (--s.bag[gift].n === 0) delete s.bag[gift];
+    removeUnits(s.bag, gift);
   }
   friend[kind] = s.day;
   const before = friend.points;

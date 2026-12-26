@@ -107,8 +107,9 @@ test("14 fasilitas dan 80 resep memakai biaya tepat tanpa menduplikasi hasil", (
       assert.equal(s.gold, old);
     } else {
       const old = s.gold;
+      const grade = (s.bag[x.name].stars?.findIndex(Boolean) ?? -1) + 1;
       e.sell(s, x);
-      assert.equal(s.gold, old + x.sell);
+      assert.equal(s.gold, old + Math.round(x.sell * [1, 1.25, 1.5, 2][grade]));
     }
   }
   e.put(s, by.salmon);

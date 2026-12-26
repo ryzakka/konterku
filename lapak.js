@@ -1,4 +1,5 @@
-import { pic, face } from "./antarmuka.js";
+import { valueOfStack, describe } from "./keahlian.js";
+import { badge, pic, face } from "./antarmuka.js";
 import { catalog } from "./barang.js";
 import { ingredients, quantity, price } from "./ekonomi.js";
 import { residents } from "./kampung.js";
@@ -112,15 +113,19 @@ export function stall(s, dialog, panel, save, game, market) {
     const limit = quantity(s, item);
     if (!limit) return market();
     let n = 1;
+    const entry = s.bag[item.name];
     panel(
       "Jual hasil",
       '<div class="counter">' +
         pic(item.id) +
         "<strong>" +
         item.name +
+        badge(entry) +
         "</strong><small>" +
-        price(s, item) +
-        " koin per item · " +
+        (entry.stars
+          ? describe(entry) + " · Mutu terbaik dijual dulu"
+          : price(s, item) + " koin per item") +
+        " · " +
         limit +
         ' di tas</small><div><button aria-label="Kurangi" id="less">−</button><b id="units"></b><button aria-label="Tambah" id="more">+</button></div><input aria-label="Jumlah dijual" type="range" min="1" max="' +
         limit +
@@ -141,7 +146,7 @@ export function stall(s, dialog, panel, save, game, market) {
       get("#units").textContent = n;
       get("#remain").textContent = "Tersisa " + (limit - n) + " di tas";
       get(".choices button").textContent =
-        "Jual " + n + " · +" + n * price(s, item) + " koin";
+        "Jual " + n + " · +" + valueOfStack(entry, price(s, item), n) + " koin";
     }
     get("#less").onclick = () => set(n - 1);
     get("#more").onclick = () => set(n + 1);
@@ -172,6 +177,7 @@ export function stall(s, dialog, panel, save, game, market) {
               "</strong><div>" +
               pic(id) +
               item.name +
+              badge(s.bag[item.name]) +
               " × " +
               n +
               "<b>" +

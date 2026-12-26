@@ -1,3 +1,13 @@
+import {
+  gain,
+  quality,
+  addUnits,
+  gradedPrice,
+  valueOfStack,
+  qualities,
+} from "./keahlian.js";
+import { spread, multiplier } from "./perkakas.js";
+import { career } from "./profil.js";
 import { practice } from "./rawat.js";
 import { stall } from "./lapak.js";
 import { resetCare, yieldCount } from "./mutu.js";
@@ -49,6 +59,7 @@ import {
 import {
   pic,
   face,
+  badge,
   hearts,
   resources,
   paintUI,
@@ -156,6 +167,7 @@ let target,
   notice,
   timer;
 const activity = practice();
+const journey = career(state, panel, save);
 const stallUI = stall(state, dialog, panel, save, activity, market);
 function book(tab = "Katalog", focus) {
   target = null;
@@ -186,6 +198,7 @@ function book(tab = "Katalog", focus) {
   );
 }
 function save() {
+  journey.sync();
   updateWeather(state);
   if (balance !== state.gold) playFx("coin", 0, 0.65);
   balance = state.gold;
@@ -311,6 +324,7 @@ function construction(id) {
     ["Tata lahan", () => design(state.barn ? "shed" : "barn")],
     ["Peternakan", () => ranch()],
     ["Alat produksi", () => book("Bengkel")],
+    ["Upgrade alat", journey.smith],
   ];
   let body = supplies;
   for (const k of ["barn", "home"]) {
@@ -410,6 +424,7 @@ $("#build").onclick = () => construction();
 $("#calendar").onclick = calendar;
 $("#travel").onclick = travel;
 const town = village(state, player, {
+  smith: journey.smith,
   panel,
   go,
   save,
@@ -512,7 +527,8 @@ function salePrice(name, price) {
 function market() {
   const bonus = season(state.day).bonus;
   const goods = Object.entries(state.bag);
-  const value = ([name, item]) => salePrice(name, item.price) * item.n;
+  const value = ([name, item]) =>
+    valueOfStack(item, salePrice(name, item.price));
   const total = goods.reduce((sum, entry) => sum + value(entry), 0);
   const actions = [];
   if (total)
@@ -557,7 +573,7 @@ function market() {
       actions.push([
         "Pilih jumlah " + name,
         () => stallUI.sell(named[name]),
-        `<div class="sale-row">${pic(produce[name])}<span>${name} × ${item.n}</span><b>${value([name, item])} koin</b></div>`,
+        `<div class="sale-row">${pic(produce[name])}<span>${name} × ${item.n} ${badge(item)}</span><b>${value([name, item])} koin</b></div>`,
       ]);
       return `<i data-action="${key}"></i>`;
     })
@@ -676,6 +692,7 @@ function menu() {
   if (player.village)
     return panel("Desa Kenanga", "Kunjungi warga atau kembali ke kebun.", [
       ["Kembali ke kebun", travel],
+      ["Profil petani", journey.profile],
       ["Peta desa", town.atlas],
       ["Jadwal warga", town.directory],
       ["Tas", inventory],
@@ -700,6 +717,7 @@ function menu() {
       ["Tas & milikku", inventory],
       ["Tidur", sleep],
       ["Buku kebun", () => book()],
+      ["Profil petani", journey.profile],
       ["Ubah Petani", customize],
       ["Beranda", homeScreen],
       ["Mode Santai", cinema.open],
@@ -720,6 +738,7 @@ function menu() {
         "bag",
         "moon",
         "leaf",
+        "carrot",
         "heart",
         "house",
         "moon",
@@ -828,6 +847,7 @@ for (const [i, [id, label]] of Object.entries(tools).entries()) {
   b.onclick = () => select(id);
   $("nav").append(b);
 }
+journey.refresh();
 paintUI(document.body);
 portrait($("#avatar"));
 icon($("#money canvas"), "coin");
@@ -854,29 +874,39 @@ $("#explore").onclick = () => {
   target = null;
   trek.mainMap();
 };
-function collect(name, price, amount = 1) {
-  state.bag[name] ??= { n: 0, price };
-  state.bag[name].n += amount;
+function collect(name, price, amount = 1, precise = false) {
+  const animal = named[name].cat === "Hasil ternak";
+  if (!animal) gain(state, "farm", precise ? 16 : 12);
+  const grade = quality(state, animal ? "ranch" : "farm", precise);
+  addUnits(state.bag, name, price, amount, grade);
   return (
     "+" +
     amount +
     " " +
     name +
+    (grade ? " · " + qualities[grade] : "") +
     " • " +
-    salePrice(name, price) * amount +
+    gradedPrice(salePrice(name, price), grade) * amount +
     " koin di pasar"
   );
 }
 function work(action, index) {
   if (!state.energy) return sleep();
   const previous = index === undefined ? null : { ...state.plots[index] };
-  const result = action();
+  let result = action();
   if (!result) return;
+  const extra = previous ? spread(state, tool, index) : [];
   state.energy--;
   const start = performance.now() / 1000;
   if (previous) {
     const [x, y] = position(index);
+    if (previous.block === "r") gain(state, "mine", 6);
+    else if (previous.block) gain(state, "farm", 2);
+    else if (tool !== "cut")
+      gain(state, "farm", { hoe: 4, water: 5, seed: 6 }[tool]);
+    if (extra.length) result += " · " + (extra.length + 1) + " petak";
     player.effect = {
+      extra,
       x: x + 13,
       y: y + 13,
       index,
@@ -890,8 +920,10 @@ function work(action, index) {
   const plot = state.plots[index];
   const completed =
     state.letter === "active" &&
-    plot?.crop === "carrot" &&
-    plot.wet &&
+    ((plot?.crop === "carrot" && plot.wet) ||
+      extra.some(
+        (i) => state.plots[i].crop === "carrot" && state.plots[i].wet,
+      )) &&
     (tool === "seed" || tool === "water");
   if (completed) state.letter = "ready";
   save();
@@ -958,7 +990,7 @@ function farm(i, precise = false) {
     const x = byId[p.crop];
     if (tool === "cut" && treeReady(state, p)) {
       p.picked = state.day;
-      return collect(x.name, x.sell, precise ? 2 : 1);
+      return collect(x.name, x.sell, precise ? 2 : 1, precise);
     }
     return say(
       treeReady(state, p)
@@ -974,7 +1006,7 @@ function farm(i, precise = false) {
       p.age = 0;
       p.days = byId[p.crop].repeat;
     } else state.plots[i] = { wet: state.rain || state.irrigation };
-    return collect(name, price, amount);
+    return collect(name, price, amount, precise || amount > 1);
   }
   if (!p.tilled) {
     if (tool !== "hoe") return say("Cangkul tanah ini dulu");
@@ -1153,10 +1185,17 @@ function interact(x, y, auto = pickNext, fixedIndex) {
                   ? "Takaran tepat memberi bonus panen +1"
                   : "Siram agar tanaman tumbuh besok";
         const chosen = tool;
-        activity.begin(chosen, item, bonus, (hit) => {
-          tool = chosen;
-          return work(() => farm(index, hit), index);
-        });
+        activity.begin(
+          chosen,
+          item,
+          bonus,
+          (hit) => {
+            tool = chosen;
+            return work(() => farm(index, hit), index);
+          },
+          [],
+          chosen === "cut" ? multiplier(state, "cut") : 1,
+        );
         return;
       }
       work(() => farm(index), index);
@@ -1270,6 +1309,8 @@ window.onkeydown = (e) => {
   if (e.key.toLowerCase() === "b") return book();
   if (!player.village && e.key.toLowerCase() === "m") return overview();
   if (e.key.toLowerCase() === "i") return inventory();
+  if (e.key.toLowerCase() === "p" && !e.ctrlKey && !e.metaKey && !e.repeat)
+    return journey.profile();
   const direction = {
     w: [0, -1],
     a: [-1, 0],
@@ -1354,6 +1395,7 @@ const skyCanvas = $("#sky canvas");
 let prev = 0,
   skyFrame = -1;
 function frame(ms) {
+  journey.frame(ms);
   const opening = document.documentElement.classList.contains("opening");
   const place = currentPlace();
   const paused =

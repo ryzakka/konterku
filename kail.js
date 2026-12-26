@@ -1,3 +1,4 @@
+import { multiplier } from "./perkakas.js";
 import { playFx } from "./suara.js";
 import {
   levels,
@@ -63,6 +64,10 @@ export function fishingGame(state, save) {
     actor.left = node.x < actor.x;
     actor.effect = null;
     cast = actor.cast = castLine(item, node, now());
+    cast.level = {
+      ...cast.level,
+      width: cast.level.width * multiplier(state, "rod"),
+    };
     get(".species").innerHTML =
       pic(item.id) + '<strong id="catch-title">' + item.name + "</strong>";
     get(".rarity").textContent = item.rarity;
@@ -86,7 +91,12 @@ export function fishingGame(state, save) {
   }
   function finish(time) {
     const { node, item, phase } = cast;
-    const result = finishFishing(state, item, phase);
+    const result = finishFishing(
+      state,
+      item,
+      phase,
+      cast.perfect === cast.hits,
+    );
     actor.cast = null;
     actor.effect = {
       x: node.x,

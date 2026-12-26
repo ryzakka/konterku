@@ -1,8 +1,9 @@
+import { valueOfStack, removeUnits } from "./keahlian.js";
 import { byId } from "./barang.js";
-import { make, ingredients, quantity, put, price } from "./ekonomi.js";
+import { make, ingredients, quantity, price } from "./ekonomi.js";
 import { seasonIndex } from "./musim.js";
 
-export function technique(kind, seconds) {
+export function technique(kind, seconds, scale = 1) {
   const wave = (period) => (1 - Math.cos((seconds * Math.PI * 2) / period)) / 2;
   const value =
     kind === "water"
@@ -18,7 +19,13 @@ export function technique(kind, seconds) {
     cut: [0.64, 0.9],
     cook: [0.62, 0.84],
   }[kind];
-  return { value, low, high, hit: value >= low && value <= high };
+  const pad = ((scale - 1) * (high - low)) / 2;
+  return {
+    value,
+    low: low - pad,
+    high: high + pad,
+    hit: value >= low - pad && value <= high + pad,
+  };
 }
 
 export const stoveFee = (s) => (s.owned.dapur ? 0 : 5);
@@ -34,12 +41,12 @@ export function serve(s, x, precise, swap) {
   const error = checkRecipe(s, x, swap);
   if (error) return error;
   const fee = stoveFee(s);
-  const result = make(s, x, swap, "Dapur");
-  if (!result.startsWith("+1 ")) return result;
+  const result = make(s, x, swap, "Dapur", precise);
+  if (!result.startsWith("+")) return result;
   s.gold -= fee;
-  if (precise) put(s, x);
+
   s.hour += 0.5;
-  return "+" + (precise ? 2 : 1) + " " + x.name + " · Masuk tas";
+  return result + " · Masuk tas";
 }
 
 const seasonal = [
@@ -58,7 +65,9 @@ export function requests(s) {
   return ids.map((id, i) => {
     const item = byId[id],
       n = i === 0 ? 2 : 1;
-    const base = price(s, item) * n;
+    const base =
+      valueOfStack(s.bag[item.name], price(s, item), n) +
+      Math.max(0, n - quantity(s, item)) * price(s, item);
     return {
       id,
       item,
@@ -91,9 +100,8 @@ export function sellUnits(s, id, n) {
     entry = s.bag[item?.name];
   if (!item?.sell || !Number.isInteger(n) || n < 1 || !entry || entry.n < n)
     return;
-  const base = price(s, item) * n;
-  entry.n -= n;
-  if (!entry.n) delete s.bag[item.name];
+  const base = valueOfStack(entry, price(s, item), n);
+  removeUnits(s.bag, item.name, n, true);
   s.gold += base;
   return { item, n, base, bonus: 0 };
 }

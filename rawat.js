@@ -37,7 +37,7 @@ export function practice() {
     hint = get("#task-hint"),
     scene = get("canvas#task-scene");
   let g, last, hold;
-  function begin(kind, item, info, commit, parts = []) {
+  function begin(kind, item, info, commit, parts = [], scale = 1) {
     if (d.open) return;
     const [title, help, verb] = prompts[kind];
     g = {
@@ -47,7 +47,8 @@ export function practice() {
       commit,
       time: 0,
       age: 0,
-      level: technique(kind, 0),
+      scale,
+      level: technique(kind, 0, scale),
       started: kind === "seed" || kind === "cut",
       added: 0,
       toss: 1,
@@ -160,7 +161,7 @@ export function practice() {
     g.age += dt;
     g.toss += dt;
     if (!g.done && g.started) {
-      g.level = technique(g.kind, g.age);
+      g.level = technique(g.kind, g.age, g.scale);
       if (g.kind === "water" && g.level.value === 1) finish(false);
     }
     render();

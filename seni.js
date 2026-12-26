@@ -2394,6 +2394,18 @@ export function draw(context, state, player, time, target, preview = null) {
               box(x + 3 + 5 * n, y + 20, 3, 3, "#fff285");
           }
         }
+        if (e?.extra?.includes(i) && time - e.start < 0.96) {
+          const t = Math.max(0, (time - e.start - 0.15) / 0.81);
+          if (t > 0)
+            for (let n = 0; n < 5; n++) {
+              const u = Math.min(1, t * 1.4 - n * 0.09);
+              if (u <= 0 || u >= 1) continue;
+              const a = x + 2 + n * 4,
+                b = y + 15 - Math.round(18 * Math.sin(u * Math.PI));
+              box(a, b, 3, 4, e.tool === "water" ? "#55c2e5" : "#9a4b31");
+              box(a, b, 2, 2, e.tool === "water" ? "#ebffff" : "#ffbc64");
+            }
+        }
       }
 
     if (state.irrigation)

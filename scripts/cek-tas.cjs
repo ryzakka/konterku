@@ -45,6 +45,15 @@ const { chromium } = require("playwright");
       }
       if (x === 212) await tap("#cut");
       await tapMap(p, x, y);
+      // The proximity hint can already name the next corn plant before the
+      // farmer reaches it. Wait for each harvest before opening the menu.
+      if (result === "Jagung")
+        await p.waitForFunction(
+          (n) =>
+            JSON.parse(localStorage.getItem("kenanga.farm.v1")).bag.Jagung
+              ?.n === n,
+          x === 186 ? 1 : 2,
+        );
       await p.locator("output").filter({ hasText: result }).waitFor();
     }
     await p.keyboard.press("i");

@@ -56,6 +56,36 @@ Dengan pengaturan yang sama, jalankan `node scripts/rekam-aksi.cjs` untuk mereka
 
 Saat bermain, ketuk petak atau sasaran dan tunggu petani mendekat. Perubahan tersimpan segera saat aksi berhasil. Petak dan batuan di layar berubah saat alat menyentuh sasaran. Pemain bisa langsung bergerak lagi untuk memotong animasi. Di kandang atau padang, pilih hewan dan gunakan tombol perawatan.
 
+### Profil, keahlian dan mutu hasil
+
+Ketuk bar EXP atau potret di kiri atas, pilih **Profil petani** dari menu, atau tekan **P** di kebun. Profil memakai nama dan penampilan petani di slot aktif. Simpanan lama dimulai dari level 1 tanpa mengubah barang, koin, atau lahan. Pengalaman sebelum pembaruan tidak dihitung surut.
+
+Bertani, beternak, memancing, menambang dan memasak punya bar EXP masing-masing. Jumlah EXP kelimanya menentukan level petani. Level pertama membutuhkan 30 EXP untuk naik dan setiap ambang berikutnya bertambah 15 EXP. Level tertinggi adalah 10. Merawat ternak dihitung sekali per hewan per jenis perawatan per hari. Percobaan gagal atau dibatalkan tidak menghasilkan EXP.
+
+| Mutu | Level keahlian | Level jika tepat | Bonus harga jual |
+| --- | --- | --- | --- |
+| Biasa | 1 | 1 | 0% |
+| Perak ★ | 3 | 2 | 25% |
+| Emas ★★ | 6 | 5 | 50% |
+| Premium ★★★ | 9 | 8 | 100% |
+
+Untuk mendapat mutu lebih awal, lakukan tanam dan siram tepat, panen tepat, elus hewan sebelum mengambil hasil, lakukan semua tarikan atau pukulan dengan sempurna, atau angkat masakan di zona hijau. Bintang di slot tas dan peti menandai mutu tertinggi. Pilih barang untuk melihat rinciannya. Penjualan, pesanan dan transfer mengambil mutu tertinggi lebih dulu. Bahan masakan dan hadiah memakai mutu terendah lebih dulu. Harga musim dihitung sebelum bonus mutu, lalu pesanan menambahkan bonus 50%.
+
+Buka **Upgrade alat** dari profil, bengkel atau layanan pandai besi Jati. Kumpulkan bahan di tas dan periksa biaya sebelum menekan **Tempa**. Setiap alat memiliki tingkat sendiri. Palu dan beliung berbagi tingkat, namun pemain tetap perlu membuat beliung untuk menambang.
+
+| Tingkat | Biaya untuk naik ke tingkat ini | Jangkauan cangkul atau penyiram | Tambahan lebar zona hijau sabit, kapak, palu dan pancing |
+| --- | --- | --- | --- |
+| Kayu | Alat awal | 1 petak | 0% |
+| Tembaga | 55 koin, 3 kayu, 2 batu | 3 petak | 10% |
+| Besi | 120 koin, 2 batangan besi, 5 kayu | 5 petak | 20% |
+| Emas | 240 koin, 2 batangan emas, 1 batangan besi | 7 petak | 30% |
+| Mithril | 480 koin, 3 batangan perak, 1 berlian | 9 petak | 40% |
+
+Satu aksi area memakai satu tenaga. Penyiraman tambahan membasahi tanaman yang belum matang dan masih kering. Bonus ketepatan berlaku untuk petak utama. Cangkul hanya mengolah petak kosong yang bebas halangan.
+
+Jalankan `node --test tests/keahlian.test.cjs` dan `node scripts/cek-profil.cjs` untuk memeriksa perkembangan, harga, perpindahan barang serta kontrol sentuh. Rekam ulang [video profil dan upgrade alat](../pratinjau/Kenanga-Profil.mp4) melalui `node scripts/rekam-profil.cjs`. Skrip memakai simpanan contoh dengan tanaman siap panen, EXP mendekati ambang level, penyiram emas, bahan tempa dan koin. Panen, penempaan, penyiraman dan penjualan dilakukan lewat kontrol gim.
+
+
 ### Dari benih ke pesanan warga
 
 Pilih alat lalu ketuk petak untuk bekerja cepat. Untuk membidik bonus, dekati petak lalu tekan **E** atau tombol aksi. Pilih jenis benih di bilah alat sebelum menanam.

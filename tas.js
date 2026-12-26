@@ -1,3 +1,6 @@
+import { describe, transferUnits, valueOfStack } from "./keahlian.js";
+import { badge } from "./antarmuka.js";
+import { rank, metals, benefit } from "./perkakas.js";
 import { produce, seedFor, byId } from "./barang.js";
 export { produce };
 import { itemArt, portrait } from "./seni.js";
@@ -60,11 +63,14 @@ function move(item, stored, quantity, state) {
   if (item.tool || quantity <= 0 || quantity > count(item, stored, state))
     return;
   const { id, price, store, key } = item;
+  if (price) {
+    if (stored) transferUnits(state.chest, id, store, key, quantity);
+    else transferUnits(store, key, state.chest, id, quantity);
+    return;
+  }
   const change = stored ? quantity : -quantity;
   const n = count(item, false, state) + change;
-  if (!price) store[key] = n;
-  else if (n) store[key] = { n, price };
-  else delete store[key];
+  store[key] = n;
   const remaining = count(item, true, state) - change;
   if (remaining) state.chest[id] = { n: remaining, price };
   else delete state.chest[id];
@@ -102,7 +108,9 @@ export function openPack({
     id,
     name: tools[id],
     tool: true,
-    info,
+    info: rank(state, id)
+      ? metals[rank(state, id)] + " · " + benefit(id, rank(state, id))
+      : info,
   }));
   let selected = gear.find((i) => i.id === active) ?? gear[0],
     stored = false;
@@ -149,6 +157,19 @@ export function openPack({
           " buah"
         : selected.info
       : "Simpan benih, bahan, atau hasil panen.";
+    if (selected?.price) {
+      const entry = stored
+        ? state.chest[selected.id]
+        : state.bag[selected.name];
+      if (entry?.stars) {
+        title.insertAdjacentHTML("beforeend", badge(entry));
+        subtitle.textContent =
+          describe(entry) +
+          " · " +
+          valueOfStack(entry, salePrice(selected.name, entry.price)) +
+          " koin";
+      }
+    }
     info.append(title, subtitle);
     box.append(art(selected?.id ?? "chest"), info);
     if (!selected) return;
@@ -215,6 +236,13 @@ export function openPack({
       b.setAttribute("aria-label", item.name + (item.tool ? "" : " × " + n));
       b.setAttribute("aria-pressed", item === selected && stored === isChest);
       b.append(art(item.id));
+      if (item.price)
+        b.insertAdjacentHTML(
+          "beforeend",
+          badge(isChest ? state.chest[item.id] : state.bag[item.name]),
+        );
+      if (item.tool && rank(state, item.id))
+        b.dataset.rank = rank(state, item.id);
       if (!item.tool) {
         const number = document.createElement("b");
         number.textContent = n;

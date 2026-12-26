@@ -1,3 +1,10 @@
+import {
+  gain,
+  quality,
+  addUnits,
+  removeUnits,
+  valueOfStack,
+} from "./keahlian.js";
 import { resetCare } from "./mutu.js";
 import { catalog, byId, named, plantables, replacements } from "./barang.js";
 import { season, capacity, seasonIndex } from "./musim.js";
@@ -26,10 +33,9 @@ export function quantity(s, x) {
   if (x.id === "hay") return s.hay;
   return 0;
 }
-export function put(s, x, n = 1) {
+export function put(s, x, n = 1, grade = 0) {
   if (x.sell) {
-    const entry = (s.bag[x.name] ??= { price: x.sell, n: 0 });
-    entry.n += n;
+    addUnits(s.bag, x.name, x.sell, n, grade);
   } else if (x.cat === "Bahan") s.materials[x.name] += n;
   else if (x.gear) s.owned[x.id] = s.day;
   else s.stock[named[x.name.slice(6)].id] += n;
@@ -39,14 +45,14 @@ function take(s, x, n = 1) {
     s.materials[x.name] -= n;
     return;
   }
-  if ((s.bag[x.name].n -= n) === 0) delete s.bag[x.name];
+  removeUnits(s.bag, x.name, n);
 }
 export function sell(s, x, all = false) {
   const n = quantity(s, x);
   if (!n || !x.sell) return "Tidak ada di tas";
   const units = all ? n : 1,
-    total = units * price(s, x);
-  take(s, x, units);
+    total = valueOfStack(s.bag[x.name], price(s, x), units);
+  removeUnits(s.bag, x.name, units, true);
   s.gold += total;
   return "Terjual · +" + total + " koin";
 }
@@ -72,7 +78,7 @@ export function ingredients(x, swap) {
     n,
   ]);
 }
-export function make(s, x, swap, borrowedStation) {
+export function make(s, x, swap, borrowedStation, precise = false) {
   if (!x.gear && !x.station) return "Tidak dapat dibuat";
   if (x.gear && s.owned[x.id]) return "Sudah dimiliki";
   if (
@@ -89,7 +95,11 @@ export function make(s, x, swap, borrowedStation) {
       return "Kurang " + (n - quantity(s, item)) + " " + item.name;
   for (const [item, n] of inputs) take(s, item, n);
   s.gold -= x.buy || 0;
-  put(s, x);
+  if (x.station === "Dapur") {
+    gain(s, "cook", precise ? 18 : 12);
+    put(s, x, precise ? 2 : 1, quality(s, "cook", precise));
+    if (precise) return "+2 " + x.name;
+  } else put(s, x);
   return "+1 " + x.name;
 }
 export function treeReady(s, p) {
@@ -153,8 +163,8 @@ export function useGear(s, x) {
   }
   if (x.cat === "Ikan") {
     if (!s.owned["kolam-hias"]) return "Buat kolam hias dahulu";
-    if (s.pondFish) put(s, byId[s.pondFish]);
-    take(s, x);
+    if (s.pondFish) put(s, byId[s.pondFish], 1, s.pondGrade);
+    s.pondGrade = removeUnits(s.bag, x.name)[0].grade;
     s.pondFish = x.id;
     return x.name + " masuk kolam hias";
   }
@@ -201,9 +211,9 @@ export function catchError(s, x) {
     return "Syarat · " + x.time;
 }
 // A whole rod challenge costs one action. Only traps use random catch odds.
-export function finishFishing(s, x, phase) {
+export function finishFishing(s, x, phase, precise = false) {
   if (x.cat !== "Ikan") return "Pilih ikan";
-  if (phase === "caught") return expedition(s, x);
+  if (phase === "caught") return expedition(s, x, Math.random, precise);
   if (!["miss", "timeout"].includes(phase)) return "Pancing diangkat";
   const error = catchError(s, x);
   if (error || !s.energy) return error || "Istirahat dulu";
@@ -213,7 +223,7 @@ export function finishFishing(s, x, phase) {
     (phase === "miss" ? "Meleset" : "Waktu habis") + " · −1 tenaga · coba lagi"
   );
 }
-export function expedition(s, x, rng = Math.random) {
+export function expedition(s, x, rng = Math.random, precise = false) {
   if (!s.energy) return "Istirahat dulu";
   if (!available(s, x)) return "Di luar musim";
   if (x.cat === "Bahan") {
@@ -248,7 +258,9 @@ export function expedition(s, x, rng = Math.random) {
   } else return "Pilih sasaran";
   s.hour += 0.5;
   s.energy--;
-  put(s, x);
+  const skill = x.place ? "fish" : x.low ? "mine" : null;
+  if (skill) gain(s, skill, (skill === "fish" ? 18 : 12) + (precise ? 5 : 0));
+  put(s, x, 1, skill ? quality(s, skill, precise) : 0);
   return "+1 " + x.name;
 }
 
@@ -274,10 +286,10 @@ export function finishMining(s, item, key, game) {
     );
   }
   if (game.phase !== "broken") return;
-  expedition(s, item);
+  const bonus = game.perfect === game.required && !game.misses;
+  expedition(s, item, Math.random, bonus);
   s.takenSites ??= {};
   s.takenSites[key] = true;
-  const bonus = game.perfect === game.required && !game.misses;
-  if (bonus) put(s, item);
+  if (bonus) put(s, item, 1, quality(s, "mine", true));
   return (bonus ? "Sempurna! +2 " : "+1 ") + item.name;
 }

@@ -1,3 +1,4 @@
+import { gain } from "./keahlian.js";
 import { catalog, named } from "./barang.js";
 // An unowned slot is null. Each animal keeps its own last collection day.
 export const livestock = Object.fromEntries(
@@ -63,6 +64,7 @@ export function takeProduce(s, index) {
   if (!animal || animal.fed !== s.day || animal.last === s.day || s.energy <= 0)
     return null;
   animal.last = s.day;
+  gain(s, "ranch", 12);
   const { product, value } = livestock[animal.kind];
   return [product, value, yieldCount(s, animal.kind)];
 }
@@ -85,12 +87,14 @@ export function feed(s, index) {
   if (!a || a.fed === s.day || !s.hay) return false;
   s.hay--;
   a.fed = s.day;
+  gain(s, "ranch", 5);
   return true;
 }
 export function stroke(s, index) {
   const a = s.herd[index];
   if (!a || a.petted === s.day) return false;
   a.petted = s.day;
+  gain(s, "ranch", 6);
   a.bond = Math.min(5, (a.bond || 0) + 1);
   return true;
 }
@@ -98,7 +102,10 @@ export function graze(s, outside, index = null) {
   for (const [i, a] of s.herd.entries()) {
     if (!a || (index !== null && index !== i)) continue;
     a.outside = outside;
-    if (outside) a.fed = s.day;
+    if (outside && a.fed !== s.day) {
+      a.fed = s.day;
+      gain(s, "ranch", 5);
+    }
   }
 }
 export function buyHay(s) {

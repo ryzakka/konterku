@@ -1,3 +1,4 @@
+import { valueOfStack, describe } from "./keahlian.js";
 import { timeText } from "./cuaca.js";
 import { hookLabel } from "./kail.js";
 import { regions, regionFor } from "./wilayah.js";
@@ -278,6 +279,13 @@ export function journal(s, api, tab, focus) {
         "Jual " + pic("coin") + actual + (actual > x.sell ? " ↑25%" : ""),
       );
     if (n) values.push("Punya " + n);
+    if (x.sell && s.bag[x.name]?.stars)
+      values.push(
+        describe(s.bag[x.name]) +
+          " · Total " +
+          valueOfStack(s.bag[x.name], actual) +
+          " koin",
+      );
     if (values.length)
       text(values.map((v) => "<span>" + v + "</span>").join(""), "jprices");
     if (notice) text(notice, "jmsg").setAttribute("role", "status");
@@ -402,7 +410,8 @@ export function journal(s, api, tab, focus) {
         act(
           "Ambil " + byId[s.pondFish].name,
           () => {
-            put(s, byId[s.pondFish]);
+            put(s, byId[s.pondFish], 1, s.pondGrade);
+            delete s.pondGrade;
             s.pondFish = null;
             return "Kembali ke tas";
           },

@@ -207,6 +207,7 @@ export function village(s, p, api) {
             .join(" · ") +
           "</small></span>",
       ]);
+      actions.push(["Upgrade alat", api.smith]);
       actions.push(["Buat beliung", () => book("Bengkel", "beliung")]);
       return panel(
         "Pandai Besi",

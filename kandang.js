@@ -151,7 +151,8 @@ export function ranchMenu(
               return;
             }
             const goods = takeProduce(state, index);
-            if (goods) return (note = collect(...goods));
+            if (goods)
+              return (note = collect(...goods, a.petted === state.day));
           });
           open(note);
         },

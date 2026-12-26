@@ -1,3 +1,4 @@
+import { multiplier } from "./perkakas.js";
 import { playFx } from "./suara.js";
 import { accuracy, beginMining, advanceMining, swing } from "./tambang.js";
 import { mineScene } from "./batu.js";
@@ -7,6 +8,11 @@ import { chopping, grade, swingAxe, chopFrame, settleChop } from "./tebang.js";
 import { treeScene } from "./pohon.js";
 import { seasonIndex } from "./musim.js";
 
+function miningRound(state) {
+  const g = beginMining(state.floor, state.lit);
+  g.margin *= multiplier(state, "hammer");
+  return g;
+}
 export function miningGame(state) {
   const ui = strikeDialog({
     id: "mining",
@@ -27,7 +33,7 @@ export function miningGame(state) {
     frame: ui.frame,
     begin(item, commit) {
       ui.begin(
-        beginMining(state.floor, state.lit),
+        miningRound(state),
         item.id,
         item.name,
         item.rarity,
@@ -59,6 +65,7 @@ export function choppingGame(state, save) {
     begin(size, clear, notify, fruit) {
       if (!state.energy) return notify("Tenaga habis");
       const g = chopping(size);
+      g.margin *= multiplier(state, "axe");
       ui.begin(
         g,
         fruit?.id || "axe",
