@@ -9,10 +9,14 @@ const path = require("node:path");
 const os = require("node:os");
 const assert = require("node:assert/strict");
 const rate = 32000;
-function offline(rate) {
+function offline({ rate, seconds }) {
   window.AudioContext = class {
     constructor() {
-      const ctx = (window.bus = new OfflineAudioContext(2, rate * 16, rate));
+      const ctx = (window.bus = new OfflineAudioContext(
+        2,
+        rate * seconds,
+        rate,
+      ));
       Object.defineProperty(ctx, "currentTime", {
         get: () => Math.max(0, (performance.now() - 1000) / 1000),
       });
@@ -57,7 +61,7 @@ async function samples() {
     text += String.fromCharCode(...bytes.subarray(i, i + 16384));
   return btoa(text);
 }
-module.exports = async function audioVideo(filename, sequence) {
+module.exports = async function audioVideo(filename, sequence, seconds = 16) {
   const dir = process.env.PREVIEW_DIR || "pratinjau";
   fs.mkdirSync(dir, { recursive: true });
   const tmp = (process.env.PREVIEW_DIR = fs.mkdtempSync(
@@ -69,7 +73,7 @@ module.exports = async function audioVideo(filename, sequence) {
     async (page, _, screen) => {
       page.setDefaultTimeout(5000);
       await page.setViewportSize({ width: 1152, height: 720 });
-      await page.addInitScript(offline, rate);
+      await page.addInitScript(offline, { rate, seconds });
       const click = (selector) =>
         page.locator(selector).evaluate((el) => el.click());
       const button = (name) =>
@@ -106,7 +110,7 @@ module.exports = async function audioVideo(filename, sequence) {
         const data = Buffer.from(await page.evaluate(samples), "base64");
         assert.ok(
           data.length > rate * 4 * 2 &&
-            data.length <= rate * 4 * 16 &&
+            data.length <= rate * 4 * seconds &&
             data.some((x) => x),
         );
         fs.appendFileSync(pcm, data);

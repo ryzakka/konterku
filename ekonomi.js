@@ -1,3 +1,4 @@
+import { resetCare } from "./mutu.js";
 import { catalog, byId, named, plantables, replacements } from "./barang.js";
 import { season, capacity, seasonIndex } from "./musim.js";
 
@@ -113,6 +114,7 @@ export function advance(s) {
       delete p.crop;
       delete p.age;
       delete p.days;
+      resetCare(p);
     }
     if (p.boost) {
       p.wet = true;

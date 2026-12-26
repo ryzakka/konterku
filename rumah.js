@@ -26,7 +26,10 @@ export function storyGreeting(s, i) {
   if (s.letter === "ready" && i === 1)
     return "Wortelnya sudah disiram? Coba periksa lagi amplop di meja rumahmu. Kakek suka menyelipkan kejutan di sana.";
 }
-export function createCottage(s, { panel, save, sleep, customize, say, stop }) {
+export function createCottage(
+  s,
+  { panel, save, sleep, customize, say, stop, handsOn },
+) {
   const root = document.createElement("div");
   root.id = "cottage";
   root.hidden = true;
@@ -208,18 +211,23 @@ export function createCottage(s, { panel, save, sleep, customize, say, stop }) {
     panel(
       "Dapur",
       built
-        ? "Pilih resep untuk memasak."
-        : "Pasang kompor untuk mulai memasak. Koinmu " + s.gold + ".",
-      recipes.map((x) => [
-        built ? x.name : "Pasang dapur",
-        () => cook(x),
-        pic(x.id) +
-          "<span>" +
-          (built ? x.name : "Pasang dapur · " + x.buy + " koin") +
-          "<br><small>" +
-          needs(x) +
-          "</small></span>",
-      ]),
+        ? "Pilih Masak sendiri untuk bonus, atau ketuk resep untuk memasak cepat."
+        : "Sewa dapur desa lewat Masak sendiri atau pasang kompor di rumah. Koinmu " +
+            s.gold +
+            ".",
+      [
+        ["Masak sendiri", handsOn],
+        ...recipes.map((x) => [
+          built ? x.name : "Pasang dapur",
+          () => cook(x),
+          pic(x.id) +
+            "<span>" +
+            (built ? x.name : "Pasang dapur · " + x.buy + " koin") +
+            "<br><small>" +
+            needs(x) +
+            "</small></span>",
+        ]),
+      ],
     );
   }
   function showForecast() {

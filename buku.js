@@ -342,6 +342,8 @@ export function journal(s, api, tab, focus) {
         x.tree ? named["Bibit " + x.name] : byId["seed-" + x.id],
       );
     if (x.gear && !n) act("Buat alat", () => make(s, x), "hammer");
+    if (x.station === "Dapur")
+      exit("Masak sendiri", () => api.cook(x, swap), "dapur");
     if (x.station) {
       if (x.station === "Bengkel Rafi" || s.owned[named[x.station].id])
         act("Buat 1", () => make(s, x, swap), "hammer");

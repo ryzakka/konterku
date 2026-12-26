@@ -1,3 +1,6 @@
+import { practice } from "./rawat.js";
+import { stall } from "./lapak.js";
+import { resetCare, yieldCount } from "./mutu.js";
 import { nearbyAction, plotAction } from "./aksi-dekat.js";
 import {
   worldClock,
@@ -152,6 +155,8 @@ let target,
   tool = "cut",
   notice,
   timer;
+const activity = practice();
+const stallUI = stall(state, dialog, panel, save, activity, market);
 function book(tab = "Katalog", focus) {
   target = null;
   if (dialog.open) dialog.close();
@@ -165,6 +170,7 @@ function book(tab = "Katalog", focus) {
       construction,
       inventory,
       market,
+      cook: stallUI.cook,
       sleep,
       travelTo: trek.travelTo,
       equip(k) {
@@ -229,8 +235,8 @@ function hud() {
       " · " +
       {
         hoe: "Ketuk tanah kosong",
-        seed: "Ketuk tanah gembur",
-        water: "Ketuk tanaman",
+        seed: "Ketuk petak · E untuk bonus",
+        water: "Ketuk tanaman · E untuk bonus",
         cut: "Panen atau potong rumput",
         axe: "Ketuk pohon · ayun di zona hijau",
         hammer: "Pecahkan batu",
@@ -540,21 +546,28 @@ function market() {
     })
     .join("");
   actions.push(
+    ["Pesanan warga", stallUI.board, pic("journal") + "Pesanan warga"],
+    ["Masak sendiri", stallUI.kitchen, pic("dapur") + "Masak sendiri"],
     ["Peternakan", () => ranch()],
     ["Benih musim & buah", () => book("Pasar")],
   );
   const rows = goods
-    .map(
-      ([name, item]) =>
+    .map(([name, item]) => {
+      const key = actions.length;
+      actions.push([
+        "Pilih jumlah " + name,
+        () => stallUI.sell(named[name]),
         `<div class="sale-row">${pic(produce[name])}<span>${name} × ${item.n}</span><b>${value([name, item])} koin</b></div>`,
-    )
+      ]);
+      return `<i data-action="${key}"></i>`;
+    })
     .join("");
   panel(
     "Pasar Kenanga",
     `
  <div class="market-top"><strong>${pic("coin")}${state.gold.toLocaleString("id-ID")}</strong><span>${pic(produce[bonus])}${bonus} +25%</span></div>
  <div class="trade">
- <div class="selling"><h3>${pic("bag")} Jual hasil</h3>
+ <div class="selling"><h3>${pic("bag")} Jual hasil</h3>${total ? "<small>Ketuk hasil untuk memilih jumlah.</small>" : ""}
  ${rows || `<div class="empty">${pic("chest")}Belum ada hasil di tas.</div>`}
  ${total ? '<i data-action="0"></i>' : ""}</div>
  <div class="buying"><h3>${pic("seed")} Beli benih</h3>${seeds}</div>
@@ -882,9 +895,13 @@ function work(action, index) {
     (tool === "seed" || tool === "water");
   if (completed) state.letter = "ready";
   save();
-  say(completed ? "Tugas selesai · Ambil hadiah di meja surat" : result);
+  const message = completed
+    ? "Tugas selesai · Ambil hadiah di meja surat"
+    : result;
+  say(message);
+  return message;
 }
-function farm(i) {
+function farm(i, precise = false) {
   const p = state.plots[i];
   if (p.block) {
     const [name, required, resource, count] = blocks[p.block];
@@ -941,7 +958,7 @@ function farm(i) {
     const x = byId[p.crop];
     if (tool === "cut" && treeReady(state, p)) {
       p.picked = state.day;
-      return collect(x.name, x.sell);
+      return collect(x.name, x.sell, precise ? 2 : 1);
     }
     return say(
       treeReady(state, p)
@@ -951,11 +968,13 @@ function farm(i) {
   }
   if (tool === "cut" && p.crop && p.age >= p.days) {
     const [name, , , price] = crops[p.crop];
+    const amount = yieldCount(p, precise);
+    resetCare(p);
     if (byId[p.crop].repeat) {
       p.age = 0;
       p.days = byId[p.crop].repeat;
     } else state.plots[i] = { wet: state.rain || state.irrigation };
-    return collect(name, price);
+    return collect(name, price, amount);
   }
   if (!p.tilled) {
     if (tool !== "hoe") return say("Cangkul tanah ini dulu");
@@ -969,6 +988,8 @@ function farm(i) {
     if (error) return say(error);
     if (byId[state.seed].tree) p.planted = state.day;
     state.stock[state.seed]--;
+    resetCare(p);
+    if (precise) p.sownWell = true;
     p.crop = state.seed;
     p.days = crops[p.crop][1];
     p.age = 0;
@@ -977,6 +998,7 @@ function farm(i) {
   if (p.age >= p.days) return say("Siap dipanen dengan sabit");
   if (tool === "water" && !p.wet) {
     p.wet = true;
+    if (precise) p.wateredWell = true;
     return "Tersiram • Tumbuh besok";
   }
   say(
@@ -1003,7 +1025,9 @@ function targetPlot(x, y) {
 }
 let aimed = -1,
   pickNext = false;
-const useFarm = $("#use-farm");
+const useFarm = $("#use-farm"),
+  output = $("output");
+let cropHint = false;
 function actionHere() {
   return nearbyAction(state, player, tool, aimed);
 }
@@ -1012,6 +1036,21 @@ function updateAction() {
   if (useFarm.hidden) return;
   const act = actionHere();
   const label = pickNext ? "Batal" : act?.name || "Pilih objek";
+  if (!notice && !pickNext) {
+    const plot = state.plots[act?.index];
+    if (plot?.tilled) {
+      const crop = byId[plot.crop];
+      const note = !crop
+        ? "Benih · " + byId[state.seed].name
+        : crop.name +
+          " · " +
+          (act.tool === "cut"
+            ? "Panen × " + yieldCount(plot)
+            : "Tumbuh " + plot.age + "/" + plot.days + " · Perlu air");
+      if (output.textContent !== note) output.textContent = note;
+    } else if (cropHint) hud();
+    cropHint = !!plot?.tilled;
+  }
   if (useFarm.textContent !== label) useFarm.textContent = label;
   player.aim = act?.index ?? -1;
 }
@@ -1085,6 +1124,41 @@ function interact(x, y, auto = pickNext, fixedIndex) {
         } else say("Pilih tanah gembur atau batalkan lewat buku");
         return;
       }
+      const soil = state.plots[index];
+      const item = byId[soil.crop || state.seed];
+      const manual =
+        auto &&
+        choice?.tool === tool &&
+        !soil.block &&
+        ["seed", "water", "cut"].includes(tool);
+      if (
+        manual &&
+        state.energy &&
+        item &&
+        !(
+          tool === "seed" &&
+          (item.tree || !state.stock[state.seed] || plantError(state, item))
+        )
+      ) {
+        const bonus =
+          tool === "cut"
+            ? "Panen " + yieldCount(soil) + " · Tepat dapat 1 ekstra"
+            : tool === "seed"
+              ? "Tumbuh " +
+                item.days +
+                " hari · Tanam dan siram tepat untuk panen +1"
+              : soil.wateredWell
+                ? "Takaran tepat sudah tercatat"
+                : soil.sownWell
+                  ? "Takaran tepat memberi bonus panen +1"
+                  : "Siram agar tanaman tumbuh besok";
+        const chosen = tool;
+        activity.begin(chosen, item, bonus, (hit) => {
+          tool = chosen;
+          return work(() => farm(index, hit), index);
+        });
+        return;
+      }
       work(() => farm(index), index);
     };
     // Sisakan jarak agar hasil kerja terlihat saat petani menghadap petak.
@@ -1156,7 +1230,7 @@ world.onpointerdown = (e) =>
 window.onkeydown = (e) => {
   if (document.documentElement.classList.contains("opening")) return;
   if (cinema.active || e.target.closest?.("#cinema")) return;
-  if (axe.active) return;
+  if (activity.active || axe.active) return;
   if (line.active) return line.keys(e);
   if (dialog.open || $("#pack").open || $("#journal")?.open) return;
   if (
@@ -1253,6 +1327,7 @@ function resize() {
 window.onresize = resize;
 resize();
 const cottage = createCottage(state, {
+  handsOn: stallUI.kitchen,
   panel,
   save,
   sleep,
@@ -1308,7 +1383,7 @@ function frame(ms) {
     state,
     place,
     opening || cinema.active,
-    dialog.open || state.intro != null,
+    dialog.open || activity.active || state.intro != null,
     ms / 1000,
   );
   if (opening) {
@@ -1322,6 +1397,7 @@ function frame(ms) {
     requestAnimationFrame(frame);
     return;
   }
+  activity.frame(ms);
   if (cottage.active) {
     prev = ms;
     cottage.frame(ms);

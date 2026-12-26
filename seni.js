@@ -2361,12 +2361,38 @@ export function draw(context, state, player, time, target, preview = null) {
             else stamp(ctx, p.crop, x + 1 + shift, y - 4, 22);
           } else
             for (let a of [-1, 1]) {
-              let h = p.age ? 8 : 5;
+              const h = 5 + Math.round((4 * p.age) / p.days);
               box(x + 11, y + 11, 2, 8, "d");
               oval(x + 12 + a * 4, y + 10, h - 2, 4, "d");
               oval(x + 12 + a * 4, y + 9, h - 3, 3, "h");
               box(x + 11 + a * 5, y + 7, 3, 2, "i");
             }
+          const mature = p.age >= p.days;
+          if (mature) {
+            const sy = y - 7 + Math.round(2 * Math.sin(time * 3 + i));
+            box(x + 19, sy - 3, 2, 8, "#fff898");
+            box(x + 16, sy, 8, 2, "#fff898");
+            box(x + 19, sy, 2, 2, "#fff");
+          } else {
+            const length = Math.round((18 * p.age) / p.days);
+            box(x + 2, y + 19, 21, 5, "#4a2833");
+            box(x + 3, y + 20, length, 3, "#9cdf4e");
+            if (!p.wet) {
+              const top = y - 2 + Math.round(2 * Math.sin(time * 3 + i));
+              oval(x + 19, top, 4, 4, "#313758");
+              box(x + 18, top - 5, 3, 6, "#3b739e");
+              oval(x + 19, top, 3, 3, "#69d4ff");
+              box(x + 18, top - 1, 2, 2, "#fbffff");
+            }
+          }
+          if (p.sownWell || p.wateredWell) {
+            for (
+              let n = 0;
+              n < Number(!!p.sownWell) + Number(!!p.wateredWell);
+              n++
+            )
+              box(x + 3 + 5 * n, y + 20, 3, 3, "#fff285");
+          }
         }
       }
 

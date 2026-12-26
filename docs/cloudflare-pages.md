@@ -56,6 +56,18 @@ Dengan pengaturan yang sama, jalankan `node scripts/rekam-aksi.cjs` untuk mereka
 
 Saat bermain, ketuk petak atau sasaran dan tunggu petani mendekat. Perubahan tersimpan segera saat aksi berhasil. Petak dan batuan di layar berubah saat alat menyentuh sasaran. Pemain bisa langsung bergerak lagi untuk memotong animasi. Di kandang atau padang, pilih hewan dan gunakan tombol perawatan.
 
+### Dari benih ke pesanan warga
+
+Pilih alat lalu ketuk petak untuk bekerja cepat. Untuk membidik bonus, dekati petak lalu tekan **E** atau tombol aksi. Pilih jenis benih di bilah alat sebelum menanam.
+
+- Jatuhkan benih saat sejajar dengan lubang. Saat menyiram, tahan tombol lalu lepaskan di zona hijau. Bisa juga mengetuk sekali untuk menuang dan sekali lagi untuk berhenti.
+- Tanam tepat dan siram tepat setidaknya sekali untuk mendapat satu hasil tambahan. Tanda emas menunjukkan perawatan yang sudah tercatat. Tetes air berarti tanaman perlu disiram dan kilau menandai panen.
+- Panen saat lingkaran berubah hijau untuk mendapat satu lagi. Maksimal tiga hasil per tanaman dalam sekali panen. Jika meleset atau memilih **Cepat**, hasil dasar tetap masuk tas. Tutup sebelum aksi selesai untuk membatalkannya.
+- Pilih **Pasar → Masak sendiri** atau buka dapur rumah. Masukkan bahan satu per satu lalu angkat di zona hijau agar satu set bahan menghasilkan dua porsi. Memasak dengan cara ini memakai 30 menit waktu gim. Sewa dapur desa 5 koin per masak sampai kompor rumah terpasang.
+- Ketuk hasil di pasar untuk menentukan jumlah yang dijual. **Pesanan warga** menyediakan tiga pesanan sehari dengan bonus 50% dari harga pasar, dibulatkan ke atas. Setiap pesanan hanya dibayar sekali dan berganti setelah tidur.
+
+Jalankan `node --test tests/hasil.test.cjs` untuk menguji aturan hasil dan transaksi, lalu `node scripts/cek-panen.cjs` untuk mencoba kontrol serta penyimpanan di Chromium. Buat ulang [video panen dan pesanan](../pratinjau/Kenanga-Panen.mp4) dengan `node scripts/rekam-panen.cjs`. Rekaman memakai kebun baru selama empat hari dalam gim dan mencakup suara permainan.
+
 ### Waktu, cuaca dan tombol aksi
 
 Setelah tidur, petani bangun pukul 06.00. Sepuluh detik bermain memajukan jam sepuluh menit di semua area. Waktu yang dibutuhkan untuk melakukan pekerjaan tetap berlaku. Jam otomatis menjeda saat dialog, minigame, prolog, tata lahan atau Mode Santai dibuka dan saat tab disembunyikan. Jam berhenti di 23.50 sampai pemain memilih tidur.

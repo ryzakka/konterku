@@ -1,0 +1,306 @@
+#rawat {
+  background: none;
+  border: 0;
+  padding: 0.6em;
+  max-width: 100vw;
+  max-height: 100dvh;
+  width: min(98vw, 38em);
+  font-size: clamp(15px, min(1.54vw, 2.65dvh), 21px);
+  margin: auto;
+  color: var(--edge);
+}
+#rawat::backdrop {
+  background: #24112487;
+}
+.task-card {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.38em;
+  padding: 0.64em;
+}
+.task-head,
+#task-title,
+.task-buttons,
+#task-bonus,
+.counter div,
+.slip div,
+.orders button small,
+.recipe-list button b {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45em;
+}
+.task-head {
+  background: #783325;
+  color: var(--light);
+  padding: 0.22em 0.28em 0.22em 0.52em;
+  border: 2px solid var(--edge);
+  box-shadow: inset 0 2px #bb5d3a;
+}
+#task-title {
+  font-size: 1.1em;
+  flex: 1;
+  justify-content: start;
+  text-shadow: 1px 2px #45202d;
+}
+.task-close {
+  background: #cc5638;
+  color: white;
+  font-size: 1em;
+  min-width: 2.4em;
+  height: 2.3em;
+}
+#task-scene {
+  width: 100%;
+  height: auto;
+  border: 3px solid var(--edge);
+  cursor: pointer;
+  touch-action: none;
+}
+.task-body {
+  border: 3px solid var(--edge);
+  background: #ffdc9a;
+  box-shadow:
+    inset 0 3px #fff3bb,
+    inset 0 -4px #da884e;
+  padding: 0.64em;
+  text-align: center;
+}
+#task-bonus {
+  color: #70331e;
+  font-size: 0.94em;
+}
+#task-bar {
+  margin: 0.8em auto;
+  position: relative;
+  width: 94%;
+  height: 1.18em;
+  background: #9c4d38;
+  border: 3px solid var(--edge);
+  box-shadow: 0 2px #fff2b8;
+}
+#task-bar i,
+#task-bar em {
+  height: 100%;
+  position: absolute;
+  top: 0;
+  box-shadow:
+    inset 0 3px #ffffff53,
+    inset 0 -3px #48264238;
+}
+#task-bar i {
+  z-index: 1;
+  background: #97d74a;
+  border-inline: 2px solid #315437;
+}
+#task-bar em {
+  left: 0;
+  background: #59c9de;
+}
+#task-bar b {
+  position: absolute;
+  z-index: 2;
+  top: 50%;
+  width: 0.95em;
+  height: 1.77em;
+  transform: translate(-50%, -50%);
+  border: 3px solid var(--edge);
+  background: #ffe06f;
+  box-shadow: inset 0 0 0 2px #fff2bc;
+}
+#rawat[data-aim="hit"] #task-bar b {
+  background: #bdff43;
+}
+#rawat[data-stage="done"] #task-bar,
+#rawat[data-stage="prepare"] #task-bar {
+  visibility: hidden;
+}
+#rawat[data-stage="done"] #task-bonus {
+  color: #3d6325;
+}
+#task-hint {
+  font-size: 0.94em;
+  min-height: 1.4em;
+}
+.task-buttons {
+  margin-top: 0.4em;
+}
+.task-buttons button {
+  min-height: 2.65em;
+  padding: 0.48em 0.84em;
+  touch-action: none;
+  box-shadow:
+    inset 0 -4px #b86537,
+    inset 0 3px #fff6c6;
+}
+#task-act {
+  flex: 1;
+  background: #abd346;
+  box-shadow:
+    inset 0 -4px #5d8835,
+    inset 0 3px #f4ffa9;
+}
+#task-act:active {
+  transform: translateY(2px);
+}
+#menu-panel.recipe-list,
+#menu-panel.orders {
+  width: min(98vw, 35em);
+}
+#menu-panel.recipe-list .choices button,
+#menu-panel.orders .choices button {
+  justify-content: flex-start;
+  text-align: left;
+  padding: 0.45em 0.65em;
+  gap: 0.66em;
+}
+#menu-panel.recipe-list .choices button:disabled,
+#menu-panel.orders .choices button:disabled {
+  opacity: 0.74;
+  background: #edc184;
+  box-shadow: inset 0 -3px #c7854a;
+}
+.recipe-list button span,
+.orders button span {
+  flex: 1;
+}
+.recipe-list button small,
+.orders button small {
+  display: block;
+  font-size: 0.79em;
+  margin-top: 0.2em;
+}
+.recipe-list .choices button > canvas,
+.orders .choices button > canvas {
+  width: 2.75em;
+  height: 2.75em;
+}
+.orders .choices button > canvas {
+  border: 2px solid var(--edge);
+}
+.orders .choices button b,
+.recipe-list .choices button b {
+  font-size: 0.91em;
+  text-align: right;
+}
+.orders button small {
+  display: flex;
+  justify-content: flex-start;
+  gap: 0.24em;
+}
+.orders button b small {
+  justify-content: end;
+}
+.orders button small canvas,
+.recipe-list button b canvas {
+  width: 1.45em;
+  height: 1.45em;
+}
+.selling button:has(.sale-row) {
+  margin: 0;
+  padding: 0.32em 0.4em;
+  box-shadow:
+    inset 0 2px #fff1ae,
+    inset 0 -3px #d58b4f;
+  background: #ffcb77;
+}
+.selling .sale-row {
+  width: 100%;
+  border: 0;
+  display: flex;
+  text-align: left;
+}
+.selling .sale-row b {
+  white-space: nowrap;
+  font-size: 0.9em;
+}
+.selling small {
+  font-size: 0.76em;
+  color: #703022;
+}
+#menu-panel.checkout {
+  width: min(98vw, 25em);
+}
+.slip,
+.counter {
+  padding: 0.83em;
+  background: #ffecb8;
+  border: 2px dashed #be7638;
+  text-align: center;
+}
+.slip > canvas,
+.counter > canvas {
+  width: 4em;
+  height: 4em;
+  margin: 0 auto 0.45em;
+}
+.slip strong,
+.counter strong {
+  display: block;
+  margin-bottom: 0.4em;
+}
+.slip div {
+  padding: 0.42em 0;
+  border-top: 2px dashed #d58a4a;
+}
+.slip div b {
+  margin-left: auto;
+}
+.slip-total {
+  color: #406831;
+}
+.counter div {
+  margin-block: 0.6em;
+}
+.counter button {
+  height: 2.4em;
+  width: 2.4em;
+  background: #edac64;
+}
+.counter b {
+  min-width: 3em;
+}
+.counter input {
+  width: 100%;
+  accent-color: #548230;
+  touch-action: none;
+}
+@media (max-width: 510px) {
+  #rawat {
+    width: 100vw;
+    font-size: 15px;
+  }
+  .task-card {
+    padding: 0.36em;
+  }
+  .task-body {
+    padding: 0.62em 0.35em;
+  }
+  #task-hint {
+    min-height: 2.3em;
+  }
+  .task-buttons button {
+    min-height: 44px;
+  }
+}
+@media (max-height: 490px) and (orientation: landscape) {
+  #rawat {
+    width: min(98vw, 45em);
+    font-size: 14px;
+  }
+  .task-card {
+    display: grid;
+    grid-template-columns: 1.3fr 1fr;
+    align-items: center;
+  }
+  .task-head {
+    grid-column: 1/-1;
+  }
+  .task-body {
+    padding: 0.55em;
+  }
+  .task-buttons button {
+    padding: 0.3em;
+  }
+}

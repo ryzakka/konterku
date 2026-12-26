@@ -281,8 +281,10 @@ const path = require("node:path");
         c.id = "sheet";
         c.width = 1800;
         c.height = 29 * 128 + 144;
-        document.body.replaceChildren(c);
-        c.style = "width:auto;height:auto;position:absolute;top:0;left:0";
+        // Keep the live game HUD mounted while its animation loop is running.
+        document.body.append(c);
+        c.style =
+          "width:auto;height:auto;position:absolute;top:0;left:0;z-index:9999";
         const ctx = c.getContext("2d");
         ctx.imageSmoothingEnabled = false;
         function rect(a, b, w, h, color) {
