@@ -1,11 +1,5 @@
-import {
-  atmosphere,
-  wind,
-  foliage,
-  glow,
-  chimney,
-  gardenBirds,
-} from "./udara.js";
+import { garland, glow } from "./hangat.js";
+import { atmosphere, wind, foliage, chimney, gardenBirds } from "./udara.js";
 import { farmWater } from "./riak.js";
 import { dress } from "./petani.js";
 import { timber, treeSize, variant, fruitSize } from "./tebang.js";
@@ -2412,7 +2406,7 @@ export function draw(context, state, player, time, target, preview = null) {
     }
   }
   if (!player.village) trailSign(forestSign.x, forestSign.y, "‹ Hutan");
-  if (target) oval(target.x, target.y, 5, 2, "w");
+  if (target && !target.scenic) oval(target.x, target.y, 5, 2, "w");
   if (!player.village && state.owned) {
     if (state.owned["lampu-kristal"]) {
       if (state.hour >= 16) oval(home.x + 30, home.y + 25, 46, 36, "#ffde7388");
@@ -2438,6 +2432,29 @@ export function draw(context, state, player, time, target, preview = null) {
     time,
     player.village ? "village" : "farm",
   );
+  if (!player.village) {
+    garland(
+      ctx,
+      farmArt(ctx),
+      home.x - 58,
+      home.y - 40,
+      114,
+      5,
+      time,
+      state.hour >= 17 || state.rain,
+    );
+    if (state.hour >= 17) {
+      glow(ctx, home.x - 20, home.y + 4, 71, "#ffae345e");
+      for (let j = 0; j < 19; j++)
+        box(
+          home.x - 34 - j * 0.42,
+          home.y + 13 + j,
+          29 + j * 0.86,
+          1,
+          "#ffcb6624",
+        );
+    }
+  }
   if (state.hour >= 17) {
     if (player.village) {
       for (const b of buildings)

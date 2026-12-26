@@ -1,3 +1,4 @@
+import { createCinema } from "./santai.js";
 import { createCottage, storyGreeting } from "./rumah.js";
 import { startMenu, editFarmer } from "./beranda.js";
 import { choppingGame } from "./ayunan.js";
@@ -667,6 +668,7 @@ function menu() {
       ["Buku kebun", () => book()],
       ["Ubah Petani", customize],
       ["Beranda", homeScreen],
+      ["Mode Santai", cinema.open],
       ...(state.sites?.shed != null
         ? [["Ke gudang", () => visitSite("shed", () => inventory(true))]]
         : []),
@@ -685,6 +687,7 @@ function menu() {
         "leaf",
         "heart",
         "house",
+        "moon",
         "chest",
       ],
     },
@@ -1046,6 +1049,7 @@ world.onpointerdown = (e) =>
   );
 window.onkeydown = (e) => {
   if (document.documentElement.classList.contains("opening")) return;
+  if (cinema.active || e.target.closest?.("#cinema")) return;
   if (axe.active) return;
   if (line.active) return line.keys(e);
   if (dialog.open || $("#pack").open || $("#journal")?.open) return;
@@ -1055,6 +1059,14 @@ window.onkeydown = (e) => {
   if (barnRoom.active) return barnRoom.keys(e);
   if (layout.active) return layout.key(e);
   if (player.village && town.keys(e)) return;
+  if (
+    !player.village &&
+    !e.repeat &&
+    !e.ctrlKey &&
+    !e.metaKey &&
+    e.key.toLowerCase() === "c"
+  )
+    return cinema.open();
   if (
     !player.village &&
     ["e", "Enter"].includes(e.key) &&
@@ -1136,10 +1148,17 @@ const cottage = createCottage(state, {
     player.effect = null;
   },
 });
+const cinema = createCinema(state);
 let prev = 0;
 function frame(ms) {
   if (document.documentElement.classList.contains("opening")) {
     prev = ms;
+    requestAnimationFrame(frame);
+    return;
+  }
+  if (cinema.active) {
+    prev = ms;
+    cinema.frame(ms);
     requestAnimationFrame(frame);
     return;
   }

@@ -9,7 +9,7 @@ const fps = 24;
 module.exports = async function record(
   file,
   sequence,
-  { enter = true, hasTouch = false } = {},
+  { enter = true, hasTouch = false, audio } = {},
 ) {
   const b = await chromium.launch({
     executablePath: process.env.CHROMIUM_PATH,
@@ -32,7 +32,9 @@ module.exports = async function record(
       "png",
       "-i",
       "-",
-      "-an",
+      ...(audio
+        ? ["-i", audio, "-c:a", "aac", "-b:a", "128k", "-shortest"]
+        : ["-an"]),
       "-c:v",
       "libx264",
       "-threads",
@@ -92,20 +94,31 @@ module.exports = async function record(
     async function capture(
       label,
       n,
-      { zoom = 2, canvas = "#world", focus, caption = false, offset = 0 } = {},
+      {
+        zoom = 2,
+        canvas = "#world",
+        focus,
+        caption = false,
+        offset = 0,
+        native = false,
+      } = {},
     ) {
       console.log(label, frames / fps);
       const checks = new Set();
       for (let j = 0; j < n; j++) {
         const uri = await page.evaluate(
-          ({ zoom, canvas, focus, offset, label, caption }) => {
+          ({ zoom, canvas, focus, offset, label, caption, native }) => {
             window.advanceGame();
-            if (document.querySelector("dialog[open]:not(#fishing)"))
+            if (
+              document.querySelector("dialog[open]:not(#fishing)") &&
+              !document.querySelector(canvas).closest("dialog[open]")
+            )
               throw Error(
                 "Tutup dialog " +
                   document.querySelector("dialog[open] h2")?.textContent,
               );
             const c = document.querySelector(canvas);
+            if (native) return c.toDataURL("image/png").split(",")[1];
             const frame = (window.film ??= document.createElement("canvas"));
             if (frame.width !== 1152) {
               frame.width = 1152;
@@ -149,7 +162,7 @@ module.exports = async function record(
             }
             return frame.toDataURL("image/png").split(",")[1];
           },
-          { zoom, canvas, focus, offset, label, caption },
+          { zoom, canvas, focus, offset, label, caption, native },
         );
         const png = Buffer.from(uri, "base64");
         checks.add(png.length);

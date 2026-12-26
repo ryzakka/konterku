@@ -1,3 +1,4 @@
+import { hearth, curledCat, garland, vignette } from "./hangat.js";
 import { farmArt } from "./seni.js";
 import { guest, sparkle, unit } from "./senja.js";
 import { seasonIndex } from "./musim.js";
@@ -244,6 +245,7 @@ export function interior(ctx, s, t, hero, to, focus, dawn) {
   for (let j = 0; j < 5; j++)
     box(207 + j * 2, 205 + j * 2, 18 - j * 4, 2, cream);
   for (const x of [96, 327]) plant(x, 218);
+  curledCat(ctx, art, 279, 168, t);
   if (s.intro === 4) guest(ctx, s, 1, 250, 166, t);
   if (dawn < 0) {
     // The quilt covers the sleeper's body. Use the farmer's closed-eye frame.
@@ -258,7 +260,7 @@ export function interior(ctx, s, t, hero, to, focus, dawn) {
     for (let i = 0; i < 3; i++)
       ctx.fillText("z", 66 + i * 4, 77 - i * 8 - 2 * Math.sin(t * 5 - i));
   } else farmer(hero, to, t);
-  box(0, 0, 432, 232, "rgba(49,28,85," + dusk * 0.49 + ")");
+  box(0, 0, 432, 232, "rgba(49,28,85," + dusk * 0.38 + ")");
   if (!night) {
     ctx.globalAlpha = unit(dawn) * (s.rain ? 0.3 : 1);
     for (const x of [39, 241])
@@ -274,6 +276,9 @@ export function interior(ctx, s, t, hero, to, focus, dawn) {
       );
     ctx.globalAlpha = 1;
   }
+  hearth(ctx, art, t, dusk);
+  garland(ctx, art, 138, 4, 152, 7, t, night || s.rain);
+  vignette(ctx, 0, 0, 432, 232, 0.23 + dusk * 0.21);
   glow(211, 54, 55 + Math.sin(t * 5) * 2, "#ffbd5080");
   glow(211, 54, 13, "#fff68eae");
   if (s.owned.dapur) glow(322, 91, 30, "#ff862973");

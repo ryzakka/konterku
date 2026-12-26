@@ -1,3 +1,4 @@
+import { glow, sunlight } from "./hangat.js";
 // Effects use world coordinates so that panning reveals the same gust or shower.
 import { seasonIndex } from "./musim.js";
 
@@ -45,13 +46,6 @@ export function foliage(ctx, image, x, y, tip, root, bend) {
   }
 }
 
-export function glow(ctx, x, y, r, c) {
-  const light = ctx.createRadialGradient(x, y, 0, x, y, r);
-  light.addColorStop(0, c);
-  light.addColorStop(1, "#ffb43d00");
-  ctx.fillStyle = light;
-  ctx.fillRect(x - r, y - r, 2 * r, 2 * r);
-}
 export function chimney(ctx, { oval }, x, y, time, rain) {
   const w = wind(x, y, time * 0.6, rain);
   for (let j = 0; j < 6; j++) {
@@ -255,7 +249,8 @@ export function atmosphere(ctx, art, s, t, place) {
     });
   }
   tint("#ef5b31", sunset * 0.22);
-  tint("#191947", night * 0.54);
+  tint("#17164b", night * 0.59);
+  if (!s.rain) sunlight(ctx, bounds, t, morning, sunset, night);
   if (s.rain || snow)
     precipitation(ctx, art, bounds, t, snow, s.rain || frozen);
   else if (land) {
